@@ -1,0 +1,382 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/api/api_exception.dart';
+import '../../core/theme/app_colors.dart';
+import '../../data/models/enums.dart';
+import '../../data/models/post.dart';
+import '../../data/repositories/lemmy_repository.dart';
+import '../../widgets/post_card.dart';
+import '../../widgets/state_views.dart';
+import '../auth/auth_gate.dart';
+import '../community/community_screen.dart';
+import '../post/post_detail_screen.dart';
+import '../profile/profile_screen.dart';
+import '../profile/user_profile_screen.dart';
+import '../shell/lemmit_app_bar.dart';
+import '../shell/session_controller.dart';
+import 'post_feed_controller.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({
+    super.key,
+    required this.onOpenMenu,
+    required this.onOpenSearch,
+  });
+
+  final VoidCallback onOpenMenu;
+  final VoidCallback onOpenSearch;
+
+  @override
+  State<HomeScreen> createState() => HomeScreenState();
+}
+
+class HomeScreenState extends State<HomeScreen>
+    with AutomaticKeepAliveClientMixin<HomeScreen> {
+  late final PostFeedController _controller;
+  late final ScrollController _scrollController;
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = PostFeedController(
+      repository: context.read<LemmyRepository>(),
+      session: context.read<SessionController>(),
+    );
+    _scrollController = ScrollController()..addListener(_onScroll);
+    _controller.loadInitial();
+  }
+
+  @override
+  void dispose() {
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    if (_scrollController.position.extentAfter < 700) {
+      _controller.loadMore();
+    }
+  }
+
+  Future<void> _refresh() async {
+    await _controller.refresh();
+    if (!mounted) return;
+    if (_controller.error != null && _controller.posts.isNotEmpty) {
+      _showError(_controller.error!);
+    }
+  }
+
+  Future<void> _openPost(PostView post) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => PostDetailScreen(
+          postId: post.post.id,
+          initialPost: post,
+          onPostChanged: _controller.replacePost,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openCommunity(PostView post) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => CommunityScreen(
+          communityId: post.community.id,
+          communityName: post.community.name,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openUser(PostView post) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => UserProfileScreen(person: post.creator),
+      ),
+    );
+  }
+
+  Future<void> _openProfile() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const ProfileScreen()),
+    );
+  }
+
+  Future<void> _vote(PostView post, int direction) async {
+    final session = context.read<SessionController>();
+    final allowed = await requireAuthentication(
+      context,
+      session,
+      action: 'vote on posts',
+    );
+    if (!allowed || !mounted) return;
+    try {
+      await _controller.vote(post, direction);
+    } on Object catch (error) {
+      if (!mounted) return;
+      _showError(error);
+    }
+  }
+
+  Future<void> _save(PostView post) async {
+    final session = context.read<SessionController>();
+    final allowed = await requireAuthentication(
+      context,
+      session,
+      action: 'save posts',
+    );
+    if (!allowed || !mounted) return;
+    try {
+      await _controller.toggleSave(post);
+    } on Object catch (error) {
+      if (!mounted) return;
+      _showError(error);
+    }
+  }
+
+  Future<void> _selectListing(PostListingType listing) async {
+    final session = context.read<SessionController>();
+    if (listing == PostListingType.subscribed && !session.isAuthenticated) {
+      final allowed = await requireAuthentication(
+        context,
+        session,
+        action: 'see your subscribed feed',
+      );
+      if (!allowed || !mounted) return;
+    }
+    await _controller.setListing(listing);
+  }
+
+  void _showError(Object error) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(ApiException.friendly(error))),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final session = context.watch<SessionController>();
+
+    return Scaffold(
+      appBar: HomeAppBar(
+        session: session,
+        onMenu: widget.onOpenMenu,
+        onSearch: widget.onOpenSearch,
+        onProfile: _openProfile,
+      ),
+      body: SafeArea(
+        top: false,
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _ListingHeader(
+                  listing: _controller.listingType,
+                  onSelected: _selectListing,
+                ),
+                Expanded(child: _buildFeed(context)),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFeed(BuildContext context) {
+    if (_controller.initialLoading && _controller.posts.isEmpty) {
+      return const LoadingView(message: 'Loading your feed…');
+    }
+    if (_controller.error != null && _controller.posts.isEmpty) {
+      return ErrorView(
+        message: ApiException.friendly(_controller.error!),
+        onRetry: _controller.loadInitial,
+      );
+    }
+    if (_controller.posts.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: _refresh,
+        color: AppColors.accent,
+        backgroundColor: AppColors.surface,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            SizedBox(
+              height: MediaQuery.sizeOf(context).height * 0.45,
+              child: EmptyView(
+                icon: Icons.forum_outlined,
+                title: 'Nothing here yet',
+                message: _controller.listingType == PostListingType.subscribed
+                    ? 'Subscribe to communities from Discover to build your feed.'
+                    : 'No posts were returned. Try another listing or refresh.',
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final itemCount = _controller.posts.length + 1;
+    return RefreshIndicator(
+      onRefresh: _refresh,
+      color: AppColors.accent,
+      backgroundColor: AppColors.surface,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: ListView.builder(
+            controller: _scrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
+            itemCount: itemCount,
+            itemBuilder: (context, index) {
+              if (index == _controller.posts.length) {
+                return _FeedFooter(controller: _controller);
+              }
+              final post = _controller.posts[index];
+              return PostCard(
+                key: ValueKey(post.post.id),
+                post: post,
+                session: context.read<SessionController>(),
+                onOpen: () => _openPost(post),
+                onComments: () => _openPost(post),
+                onCommunityTap: () => _openCommunity(post),
+                onUserTap: () => _openUser(post),
+                onVote: (direction) => _vote(post, direction),
+                onSave: () => _save(post),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ListingHeader extends StatelessWidget {
+  const _ListingHeader({required this.listing, required this.onSelected});
+
+  final PostListingType listing;
+  final ValueChanged<PostListingType> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      child: Row(
+        children: [
+          PopupMenuButton<PostListingType>(
+            tooltip: 'Choose feed',
+            initialValue: listing,
+            onSelected: onSelected,
+            color: AppColors.surfaceRaised,
+            constraints: const BoxConstraints(minWidth: 180),
+            itemBuilder: (context) => [
+              for (final value in PostListingType.values)
+                PopupMenuItem<PostListingType>(
+                  value: value,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          value.label,
+                          style: TextStyle(
+                            color: value == listing
+                                ? AppColors.accent
+                                : AppColors.textPrimary,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                      if (value == listing)
+                        const Icon(
+                          Icons.check_rounded,
+                          size: 17,
+                          color: AppColors.accent,
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 0),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    listing.label,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  const Icon(
+                    Icons.expand_more_rounded,
+                    size: 18,
+                    color: AppColors.textMuted,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const Spacer(),
+          if (listing == PostListingType.subscribed)
+            const Padding(
+              padding: EdgeInsets.only(right: 2),
+              child: Text(
+                'Subscribed',
+                style: TextStyle(
+                  color: AppColors.textFaint,
+                  fontSize: 10.5,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FeedFooter extends StatelessWidget {
+  const _FeedFooter({required this.controller});
+
+  final PostFeedController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    if (controller.loadingMore) {
+      return const ListFooterLoading();
+    }
+    if (controller.loadMoreError != null) {
+      return LoadMoreError(
+        message: ApiException.friendly(controller.loadMoreError!),
+        onRetry: controller.loadMore,
+      );
+    }
+    if (!controller.hasMore) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 24),
+        child: Center(
+          child: Text(
+            "You're all caught up",
+            style: TextStyle(color: AppColors.textFaint, fontSize: 11),
+          ),
+        ),
+      );
+    }
+    return const SizedBox(height: 30);
+  }
+}

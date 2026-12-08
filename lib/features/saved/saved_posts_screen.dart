@@ -1,0 +1,260 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/api/api_exception.dart';
+import '../../core/theme/app_colors.dart';
+import '../../data/models/post.dart';
+import '../../data/repositories/lemmy_repository.dart';
+import '../../widgets/post_card.dart';
+import '../../widgets/state_views.dart';
+import '../auth/auth_gate.dart';
+import '../community/community_screen.dart';
+import '../home/post_feed_controller.dart';
+import '../post/post_detail_screen.dart';
+import '../profile/profile_screen.dart';
+import '../profile/user_profile_screen.dart';
+import '../shell/lemmit_app_bar.dart';
+import '../shell/session_controller.dart';
+
+class SavedPostsScreen extends StatefulWidget {
+  const SavedPostsScreen({super.key});
+
+  @override
+  State<SavedPostsScreen> createState() => _SavedPostsScreenState();
+}
+
+class _SavedPostsScreenState extends State<SavedPostsScreen> {
+  PostFeedController? _feed;
+  final ScrollController _scroll = ScrollController();
+  bool _started = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scroll
+      ..removeListener(_onScroll)
+      ..dispose();
+    _feed?.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scroll.hasClients) return;
+    if (_scroll.position.extentAfter < 600) {
+      _feed?.loadMore();
+    }
+  }
+
+  void _ensureLoaded() {
+    if (_feed != null) return;
+    final feed = PostFeedController(
+      repository: context.read<LemmyRepository>(),
+      session: context.read<SessionController>(),
+      savedOnly: true,
+    );
+    feed.loadInitial();
+    _feed = feed;
+  }
+
+  Future<void> _signIn() async {
+    final session = context.read<SessionController>();
+    final allowed = await requireAuthentication(
+      context,
+      session,
+      action: 'see saved posts',
+    );
+    if (allowed && mounted) setState(_ensureLoaded);
+  }
+
+  void _openProfile() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const ProfileScreen()),
+    );
+  }
+
+  void _openPost(PostView post) {
+    final feed = _feed;
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => PostDetailScreen(
+          postId: post.post.id,
+          initialPost: post,
+          onPostChanged: feed?.replacePost,
+        ),
+      ),
+    );
+  }
+
+  void _openUser(PostView post) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => UserProfileScreen(person: post.creator),
+      ),
+    );
+  }
+
+  void _openCommunity(PostView post) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => CommunityScreen(
+          communityId: post.community.id,
+          communityName: post.community.name,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _vote(PostView post, int direction) async {
+    final feed = _feed;
+    if (feed == null) return;
+    try {
+      await feed.vote(post, direction);
+    } on Object catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ApiException.friendly(error))),
+      );
+    }
+  }
+
+  Future<void> _save(PostView post) async {
+    final feed = _feed;
+    if (feed == null) return;
+    final wasSaved = post.saved;
+    try {
+      await feed.toggleSave(post);
+      if (wasSaved && mounted) {
+        await feed.refresh();
+      }
+    } on Object catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ApiException.friendly(error))),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final session = context.watch<SessionController>();
+    if (session.isAuthenticated && !_started) {
+      _started = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        setState(_ensureLoaded);
+      });
+    }
+
+    return Scaffold(
+      appBar: DetailAppBar(
+        title: 'Saved posts',
+        session: session,
+        onProfile: _openProfile,
+      ),
+      body: SafeArea(
+        top: false,
+        child:
+            session.isAuthenticated ? _buildFeed() : _buildSignedOut(session),
+      ),
+    );
+  }
+
+  Widget _buildSignedOut(SessionController session) {
+    return EmptyView(
+      icon: Icons.bookmark_border_rounded,
+      title: 'Sign in to see saved posts',
+      message:
+          'Saved discussions are linked to your account on ${session.instanceHost}.',
+      action: FilledButton(
+        onPressed: _signIn,
+        child: const Text('Sign in'),
+      ),
+    );
+  }
+
+  Widget _buildFeed() {
+    final feed = _feed;
+    if (feed == null) {
+      return const LoadingView(message: 'Loading saved posts…');
+    }
+    return AnimatedBuilder(
+      animation: feed,
+      builder: (context, _) {
+        if (feed.initialLoading && feed.posts.isEmpty) {
+          return const LoadingView(message: 'Loading saved posts…');
+        }
+        if (feed.error != null && feed.posts.isEmpty) {
+          return ErrorView(
+            message: ApiException.friendly(feed.error!),
+            onRetry: feed.loadInitial,
+          );
+        }
+        if (feed.posts.isEmpty) {
+          return RefreshIndicator(
+            color: AppColors.accent,
+            backgroundColor: AppColors.surface,
+            onRefresh: feed.refresh,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: const [
+                SizedBox(
+                  height: 380,
+                  child: EmptyView(
+                    icon: Icons.bookmark_border_rounded,
+                    title: 'No saved posts',
+                    message:
+                        'Tap the bookmark button on a post to keep it here.',
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+        return RefreshIndicator(
+          color: AppColors.accent,
+          backgroundColor: AppColors.surface,
+          onRefresh: feed.refresh,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: ListView.builder(
+                controller: _scroll,
+                physics: const AlwaysScrollableScrollPhysics(),
+                itemCount: feed.posts.length + 1,
+                itemBuilder: (context, index) {
+                  if (index == feed.posts.length) {
+                    if (feed.loadingMore) return const ListFooterLoading();
+                    if (feed.loadMoreError != null) {
+                      return LoadMoreError(
+                        message: ApiException.friendly(feed.loadMoreError!),
+                        onRetry: feed.loadMore,
+                      );
+                    }
+                    return const SizedBox(height: 24);
+                  }
+                  final post = feed.posts[index];
+                  return PostCard(
+                    key: ValueKey(post.post.id),
+                    post: post,
+                    session: context.read<SessionController>(),
+                    onOpen: () => _openPost(post),
+                    onComments: () => _openPost(post),
+                    onCommunityTap: () => _openCommunity(post),
+                    onUserTap: () => _openUser(post),
+                    onVote: (direction) => _vote(post, direction),
+                    onSave: () => _save(post),
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

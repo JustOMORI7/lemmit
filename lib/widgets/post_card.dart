@@ -1,0 +1,338 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+
+import '../core/theme/app_colors.dart';
+import '../core/utils/relative_time.dart';
+import '../data/models/post.dart';
+import '../features/shell/session_controller.dart';
+import 'action_pills.dart';
+import 'avatars.dart';
+import 'markdown_view.dart';
+import 'post_media.dart';
+
+/// Reusable post card matching the supplied home-feed reference.
+class PostCard extends StatelessWidget {
+  const PostCard({
+    super.key,
+    required this.post,
+    required this.onOpen,
+    required this.onComments,
+    this.onCommunityTap,
+    this.onUserTap,
+    this.onVote,
+    this.onSave,
+    this.session,
+  });
+
+  final PostView post;
+  final VoidCallback onOpen;
+  final VoidCallback onComments;
+  final VoidCallback? onCommunityTap;
+  final VoidCallback? onUserTap;
+  final ValueChanged<int>? onVote;
+  final VoidCallback? onSave;
+  final SessionController? session;
+
+  @override
+  Widget build(BuildContext context) {
+    if (post.isNsfw) return const SizedBox.shrink();
+
+    final instanceBase =
+        session?.instanceUrl ?? 'https://${post.community.instanceLabel}';
+    final bodyPreview = plainTextPreview(post.post.body);
+    final imageUrl = post.feedImageUrl;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 8, 6),
+          child: Row(
+            children: [
+              GestureDetector(
+                onTap: onCommunityTap,
+                child: CommunityAvatar(
+                  name: post.community.name,
+                  imageUrl: post.community.icon,
+                  size: 27,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    GestureDetector(
+                      onTap: onCommunityTap,
+                      child: Text(
+                        'c/${post.community.name}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    GestureDetector(
+                      onTap: onUserTap,
+                      child: Text(
+                        'u/${post.creator.name} · ${RelativeTime.short(post.counts.published ?? post.post.published)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w400,
+                          height: 1.2,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              _PostMenu(
+                post: post,
+                instanceBase: instanceBase,
+                onSave: onSave,
+              ),
+            ],
+          ),
+        ),
+        InkWell(
+          onTap: onOpen,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  post.post.name,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.w700,
+                    height: 1.28,
+                    letterSpacing: -0.1,
+                  ),
+                ),
+                if (bodyPreview.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    bodyPreview,
+                    maxLines: 4,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 13,
+                      height: 1.42,
+                    ),
+                  ),
+                ],
+                if (imageUrl == null && post.externalHost != null) ...[
+                  const SizedBox(height: 8),
+                  _LinkChip(host: post.externalHost!),
+                ],
+              ],
+            ),
+          ),
+        ),
+        if (imageUrl != null) ...[
+          const SizedBox(height: 10),
+          PostMedia(
+            imageUrl: imageUrl,
+            altText: post.post.altText,
+            onTap: onOpen,
+          ),
+        ],
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+          child: Row(
+            children: [
+              Expanded(
+                flex: 112,
+                child: VotePill(
+                  score: post.counts.score,
+                  myVote: post.myVote,
+                  onVote: onVote ?? (_) {},
+                  enabled: onVote != null,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 102,
+                child: CountPill(
+                  icon: Icons.mode_comment_outlined,
+                  count: post.counts.comments,
+                  onTap: onComments,
+                  semanticLabel: 'Comments',
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 62,
+                child: IconActionPill(
+                  icon: Icons.ios_share_rounded,
+                  tooltip: 'Copy link',
+                  onTap: post.link.isEmpty
+                      ? null
+                      : () {
+                          Clipboard.setData(ClipboardData(text: post.link));
+                          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                            const SnackBar(content: Text('Link copied')),
+                          );
+                        },
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 62,
+                child: IconActionPill(
+                  icon: post.saved
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_border_rounded,
+                  tooltip: post.saved ? 'Unsave' : 'Save',
+                  active: post.saved,
+                  onTap: onSave,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const Divider(height: 1),
+      ],
+    );
+  }
+}
+
+class _PostMenu extends StatelessWidget {
+  const _PostMenu({
+    required this.post,
+    required this.instanceBase,
+    this.onSave,
+  });
+
+  final PostView post;
+  final String instanceBase;
+  final VoidCallback? onSave;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<String>(
+      tooltip: 'Post options',
+      padding: EdgeInsets.zero,
+      iconSize: 20,
+      icon: const Icon(Icons.more_horiz_rounded, color: AppColors.textFaint),
+      constraints: const BoxConstraints(minWidth: 190),
+      onSelected: (value) {
+        switch (value) {
+          case 'save':
+            onSave?.call();
+          case 'copy':
+            if (post.link.isNotEmpty) {
+              Clipboard.setData(ClipboardData(text: post.link));
+              ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                const SnackBar(content: Text('Link copied')),
+              );
+            }
+          case 'open':
+            final url = post.post.url;
+            if (url != null) {
+              LinkHandler.open(context, url, instanceBase: instanceBase);
+            }
+        }
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: 'save',
+          enabled: onSave != null,
+          child: _MenuRow(
+            icon: post.saved
+                ? Icons.bookmark_remove_outlined
+                : Icons.bookmark_add_outlined,
+            label: post.saved ? 'Unsave post' : 'Save post',
+          ),
+        ),
+        PopupMenuItem(
+          value: 'copy',
+          enabled: post.link.isNotEmpty,
+          child: const _MenuRow(
+            icon: Icons.link_rounded,
+            label: 'Copy link',
+          ),
+        ),
+        if (post.post.url != null)
+          const PopupMenuItem(
+            value: 'open',
+            child: _MenuRow(
+              icon: Icons.open_in_new_rounded,
+              label: 'Open link',
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _MenuRow extends StatelessWidget {
+  const _MenuRow({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: AppColors.textSecondary),
+        const SizedBox(width: 10),
+        Text(label),
+      ],
+    );
+  }
+}
+
+class _LinkChip extends StatelessWidget {
+  const _LinkChip({required this.host});
+
+  final String host;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceRaised,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.link_rounded,
+            size: 13,
+            color: AppColors.textMuted,
+          ),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              host,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: AppColors.textMuted,
+                fontSize: 10.5,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

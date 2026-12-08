@@ -1,0 +1,47 @@
+# local and temporary working files
+*.log
+*.tmp
+*.bak
+*.cache
+
+# dart / flutter build, cache, and dependency outputs
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+coverage/
+**/doc/api/
+app.*.symbols
+app.*.map.json
+.widget_preview/
+
+# ide / editor / os files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# android local config, build artifacts, and signing keys
+# note: android/gradlew and gradlew.bat stay tracked for builds on other machines
+android/.gradle/
+android/captures/
+android/local.properties
+android/**/build/
+android/app/debug/
+android/app/profile/
+android/app/release/
+*.keystore
+*.jks
+key.properties
+
+# nix local build outputs (flake.nix and flake.lock stay tracked)
+result
+result-*
+.direnv/

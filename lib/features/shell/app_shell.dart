@@ -1,0 +1,224 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/theme/app_colors.dart';
+import '../auth/login_screen.dart';
+import '../chat/chat_screen.dart';
+import '../create/create_post_screen.dart';
+import '../discover/discover_screen.dart';
+import '../home/home_screen.dart';
+import '../inbox/inbox_screen.dart';
+import 'app_bottom_navigation.dart';
+import 'app_drawer.dart';
+import 'connectivity_controller.dart';
+import 'session_controller.dart';
+
+class AppShell extends StatefulWidget {
+  const AppShell({super.key});
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  late final SessionController _session;
+  late final ConnectivityController _connectivity;
+  int _index = 0;
+  bool _showingExpiredDialog = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _session = context.read<SessionController>();
+    _session.addListener(_onSessionChanged);
+    _connectivity = context.read<ConnectivityController>();
+    _connectivity.start();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _session.removeListener(_onSessionChanged);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _session.refreshUnreadCounts();
+    }
+  }
+
+  void _onSessionChanged() {
+    if (!mounted || !_session.consumeSessionExpired()) return;
+    if (_showingExpiredDialog) return;
+    _showingExpiredDialog = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final shouldSignIn = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Session expired'),
+          content: const Text(
+            'The instance no longer accepts your saved session. '
+            'Sign in again to keep voting, commenting and messaging.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Not now'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Sign in'),
+            ),
+          ],
+        ),
+      );
+      _showingExpiredDialog = false;
+      if (shouldSignIn == true && mounted) {
+        await Navigator.of(context).push<bool>(
+          MaterialPageRoute(builder: (_) => const LoginScreen()),
+        );
+      }
+    });
+  }
+
+  void _openSearch() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => const DiscoverScreen(
+          showBackButton: true,
+          autofocusSearch: true,
+        ),
+      ),
+    );
+  }
+
+  void _selectTab(int index) {
+    if (index == _index) return;
+    setState(() => _index = index);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final session = context.watch<SessionController>();
+    final connectivity = context.watch<ConnectivityController>();
+
+    return PopScope(
+      canPop: _index == 0,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && _index != 0) {
+          setState(() => _index = 0);
+        }
+      },
+      child: Scaffold(
+        key: _scaffoldKey,
+        drawer: AppDrawer(session: session, onSelectTab: _selectTab),
+        body: Stack(
+          children: [
+            IndexedStack(
+              index: _index,
+              children: [
+                HomeScreen(
+                  onOpenMenu: () => _scaffoldKey.currentState?.openDrawer(),
+                  onOpenSearch: _openSearch,
+                ),
+                const DiscoverScreen(),
+                const CreatePostScreen(),
+                const ChatScreen(),
+                const InboxScreen(),
+              ],
+            ),
+            if (connectivity.offline)
+              const Positioned(
+                left: 16,
+                right: 16,
+                bottom: 12,
+                child: IgnorePointer(child: _OfflineBanner()),
+              ),
+          ],
+        ),
+        bottomNavigationBar: AppBottomNavigation(
+          selectedIndex: _index,
+          onSelected: _selectTab,
+          destinations: [
+            const ShellDestination(
+              label: 'Home',
+              icon: Icons.home_outlined,
+              selectedIcon: Icons.home_rounded,
+            ),
+            const ShellDestination(
+              label: 'Discover',
+              icon: Icons.travel_explore_outlined,
+              selectedIcon: Icons.travel_explore_rounded,
+            ),
+            const ShellDestination(
+              label: 'Create',
+              icon: Icons.add_box_outlined,
+              selectedIcon: Icons.add_box_rounded,
+            ),
+            ShellDestination(
+              label: 'Chat',
+              icon: Icons.chat_bubble_outline_rounded,
+              selectedIcon: Icons.chat_bubble_rounded,
+              badgeCount: session.unread.privateMessages,
+            ),
+            ShellDestination(
+              label: 'Inbox',
+              icon: Icons.inbox_outlined,
+              selectedIcon: Icons.inbox_rounded,
+              badgeCount: session.unread.inboxTotal,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OfflineBanner extends StatelessWidget {
+  const _OfflineBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceHigh,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.borderStrong),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x55000000),
+              blurRadius: 12,
+              offset: Offset(0, 3),
+            ),
+          ],
+        ),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.wifi_off_rounded,
+              size: 15,
+              color: AppColors.textSecondary,
+            ),
+            SizedBox(width: 7),
+            Text(
+              'No internet connection',
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

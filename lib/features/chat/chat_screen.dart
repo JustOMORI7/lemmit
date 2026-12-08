@@ -1,0 +1,398 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/api/api_exception.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/utils/relative_time.dart';
+import '../../data/repositories/lemmy_repository.dart';
+import '../../widgets/avatars.dart';
+import '../../widgets/markdown_view.dart';
+import '../../widgets/state_views.dart';
+import '../auth/auth_gate.dart';
+import '../discover/discover_screen.dart';
+import '../profile/profile_screen.dart';
+import '../shell/lemmit_app_bar.dart';
+import '../shell/session_controller.dart';
+import 'chat_controller.dart';
+import 'conversation_screen.dart';
+
+class ChatScreen extends StatefulWidget {
+  const ChatScreen({super.key});
+
+  @override
+  State<ChatScreen> createState() => _ChatScreenState();
+}
+
+class _ChatScreenState extends State<ChatScreen>
+    with AutomaticKeepAliveClientMixin<ChatScreen> {
+  late final ChatController _controller;
+  final ScrollController _scroll = ScrollController();
+  bool _started = false;
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = ChatController(
+      repository: context.read<LemmyRepository>(),
+      session: context.read<SessionController>(),
+    );
+    _scroll.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scroll
+      ..removeListener(_onScroll)
+      ..dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scroll.hasClients) return;
+    if (_scroll.position.extentAfter < 500) {
+      _controller.loadMore();
+    }
+  }
+
+  Future<void> _signIn() async {
+    final session = context.read<SessionController>();
+    final allowed = await requireAuthentication(
+      context,
+      session,
+      action: 'use private messages',
+    );
+    if (allowed && mounted) {
+      setState(() {});
+      _controller.load();
+    }
+  }
+
+  void _openProfile() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const ProfileScreen()),
+    );
+  }
+
+  void _findPeople() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => const DiscoverScreen(
+          showBackButton: true,
+          autofocusSearch: true,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openConversation(ConversationSummary conversation) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ConversationScreen(person: conversation.person),
+      ),
+    );
+    if (mounted) _controller.refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final session = context.watch<SessionController>();
+    if (session.isAuthenticated && !_started) {
+      _started = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _controller.load();
+      });
+    }
+    if (!session.isAuthenticated) {
+      _started = false;
+    }
+
+    return Scaffold(
+      appBar: LemmitAppBar(
+        title: const Text(
+          'Chat',
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.3,
+          ),
+        ),
+        actions: [
+          if (session.isAuthenticated)
+            IconButton(
+              tooltip: 'Find someone to message',
+              onPressed: _findPeople,
+              icon: const Icon(Icons.person_search_outlined, size: 21),
+            ),
+          Padding(
+            padding: const EdgeInsets.only(right: 14),
+            child: ProfileButton(session: session, onTap: _openProfile),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        top: false,
+        child: session.isAuthenticated
+            ? _buildChat(session)
+            : _SignedOutChat(host: session.instanceHost, onSignIn: _signIn),
+      ),
+    );
+  }
+
+  Widget _buildChat(SessionController session) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760),
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) {
+            if (_controller.loading && _controller.conversations.isEmpty) {
+              return const LoadingView(message: 'Loading messages…');
+            }
+            if (_controller.error != null &&
+                _controller.conversations.isEmpty) {
+              return ErrorView(
+                message: ApiException.friendly(_controller.error!),
+                onRetry: _controller.load,
+              );
+            }
+            final conversations = _controller.conversations;
+            if (conversations.isEmpty) {
+              return EmptyView(
+                icon: Icons.chat_bubble_outline_rounded,
+                title: 'No messages yet',
+                message:
+                    'Private messages with other Lemmy accounts will appear here.',
+                action: OutlinedButton(
+                  onPressed: _findPeople,
+                  child: const Text('Find someone'),
+                ),
+              );
+            }
+            return RefreshIndicator(
+              color: AppColors.accent,
+              backgroundColor: AppColors.surface,
+              onRefresh: _controller.refresh,
+              child: ListView.builder(
+                controller: _scroll,
+                physics: const AlwaysScrollableScrollPhysics(),
+                itemCount: conversations.length + 1,
+                itemBuilder: (context, index) {
+                  if (index == conversations.length) {
+                    if (_controller.loadingMore) {
+                      return const ListFooterLoading();
+                    }
+                    if (_controller.loadMoreError != null) {
+                      return LoadMoreError(
+                        message: ApiException.friendly(
+                          _controller.loadMoreError!,
+                        ),
+                        onRetry: _controller.loadMore,
+                      );
+                    }
+                    return const SizedBox(height: 24);
+                  }
+                  final conversation = conversations[index];
+                  return _ConversationTile(
+                    conversation: conversation,
+                    myId: _controller.myId,
+                    onTap: () => _openConversation(conversation),
+                  );
+                },
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _ConversationTile extends StatelessWidget {
+  const _ConversationTile({
+    required this.conversation,
+    required this.myId,
+    required this.onTap,
+  });
+
+  final ConversationSummary conversation;
+  final int myId;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final person = conversation.person;
+    final latest = conversation.latest;
+    final mine = latest.message.creatorId == myId;
+    final preview = plainTextPreview(latest.message.content, maxLength: 90);
+    final unread = conversation.unreadCount;
+
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        color: unread > 0
+            ? AppColors.accent.withValues(alpha: 0.045)
+            : Colors.transparent,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              child: Row(
+                children: [
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      UserAvatar(
+                        name: person.name,
+                        imageUrl: person.avatar,
+                        size: 44,
+                      ),
+                      if (unread > 0)
+                        Positioned(
+                          right: -2,
+                          top: -2,
+                          child: Container(
+                            constraints: const BoxConstraints(
+                              minWidth: 16,
+                              minHeight: 16,
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 1,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.accent,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: AppColors.background,
+                                width: 1.5,
+                              ),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              unread > 99 ? '99+' : '$unread',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 8,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                person.displayNameOrName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: AppColors.textPrimary,
+                                  fontSize: 13.5,
+                                  fontWeight: unread > 0
+                                      ? FontWeight.w800
+                                      : FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              RelativeTime.short(latest.message.published),
+                              style: const TextStyle(
+                                color: AppColors.textFaint,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          '${mine ? 'You: ' : ''}$preview',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: unread > 0
+                                ? AppColors.textSecondary
+                                : AppColors.textMuted,
+                            fontSize: 11.5,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SignedOutChat extends StatelessWidget {
+  const _SignedOutChat({required this.host, required this.onSignIn});
+
+  final String host;
+  final VoidCallback onSignIn;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 66,
+              height: 66,
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.border),
+              ),
+              child: const Icon(
+                Icons.forum_outlined,
+                size: 30,
+                color: AppColors.accent,
+              ),
+            ),
+            const SizedBox(height: 18),
+            Text(
+              'Private messages on $host',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Sign in to read and send private messages.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+            ),
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: onSignIn,
+              child: const Text('Sign in'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

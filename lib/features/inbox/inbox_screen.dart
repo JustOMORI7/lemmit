@@ -1,0 +1,570 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/api/api_exception.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/utils/relative_time.dart';
+import '../../data/models/notifications.dart';
+import '../../data/repositories/lemmy_repository.dart';
+import '../../widgets/avatars.dart';
+import '../../widgets/markdown_view.dart';
+import '../../widgets/state_views.dart';
+import '../auth/auth_gate.dart';
+import '../post/post_detail_screen.dart';
+import '../profile/profile_screen.dart';
+import '../profile/user_profile_screen.dart';
+import '../shell/lemmit_app_bar.dart';
+import '../shell/session_controller.dart';
+import 'inbox_controller.dart';
+
+class InboxScreen extends StatefulWidget {
+  const InboxScreen({super.key});
+
+  @override
+  State<InboxScreen> createState() => _InboxScreenState();
+}
+
+class _InboxScreenState extends State<InboxScreen>
+    with AutomaticKeepAliveClientMixin<InboxScreen> {
+  late final InboxController _controller;
+  final ScrollController _scroll = ScrollController();
+  bool _started = false;
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = InboxController(
+      repository: context.read<LemmyRepository>(),
+      session: context.read<SessionController>(),
+    );
+    _scroll.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scroll
+      ..removeListener(_onScroll)
+      ..dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scroll.hasClients) return;
+    if (_scroll.position.extentAfter < 600) {
+      _controller.loadMore();
+    }
+  }
+
+  Future<void> _signIn() async {
+    final session = context.read<SessionController>();
+    final allowed = await requireAuthentication(
+      context,
+      session,
+      action: 'use your inbox',
+    );
+    if (allowed && mounted) {
+      setState(() {});
+      _controller.load();
+    }
+  }
+
+  void _openProfile() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const ProfileScreen()),
+    );
+  }
+
+  Future<void> _openItem(NotificationItem item) async {
+    try {
+      await _controller.markRead(item);
+    } on Object {
+      // Reading the post is more important than the read receipt.
+    }
+    if (!mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => PostDetailScreen(postId: item.commentView.post.id),
+      ),
+    );
+  }
+
+  Future<void> _markAllRead() async {
+    try {
+      await _controller.markAllRead();
+    } on Object catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ApiException.friendly(error))),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final session = context.watch<SessionController>();
+    if (session.isAuthenticated && !_started) {
+      _started = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _controller.load();
+      });
+    }
+    if (!session.isAuthenticated) {
+      _started = false;
+    }
+
+    return Scaffold(
+      appBar: LemmitAppBar(
+        title: const Text(
+          'Inbox',
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.3,
+          ),
+        ),
+        actions: [
+          if (session.isAuthenticated)
+            IconButton(
+              tooltip: 'Mark all read',
+              onPressed: _markAllRead,
+              icon: const Icon(Icons.done_all_rounded, size: 21),
+            ),
+          Padding(
+            padding: const EdgeInsets.only(right: 14),
+            child: ProfileButton(session: session, onTap: _openProfile),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        top: false,
+        child: session.isAuthenticated
+            ? _buildInbox(session)
+            : _SignedOutView(
+                host: session.instanceHost,
+                onSignIn: _signIn,
+              ),
+      ),
+    );
+  }
+
+  Widget _buildInbox(SessionController session) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: _InboxTabs(
+                tab: _controller.tab,
+                replies: session.unread.replies,
+                mentions: session.unread.mentions,
+                onChanged: _controller.setTab,
+              ),
+            ),
+            Expanded(
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) => _buildList(session),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildList(SessionController session) {
+    if (_controller.loading && _controller.items.isEmpty) {
+      return const LoadingView(message: 'Loading your inbox…');
+    }
+    if (_controller.error != null && _controller.items.isEmpty) {
+      return ErrorView(
+        message: ApiException.friendly(_controller.error!),
+        onRetry: _controller.load,
+      );
+    }
+    if (_controller.items.isEmpty) {
+      return RefreshIndicator(
+        color: AppColors.accent,
+        backgroundColor: AppColors.surface,
+        onRefresh: _controller.refresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            SizedBox(
+              height: MediaQuery.sizeOf(context).height * 0.5,
+              child: EmptyView(
+                icon: _controller.tab == InboxTab.replies
+                    ? Icons.reply_rounded
+                    : Icons.alternate_email_rounded,
+                title: _controller.tab == InboxTab.replies
+                    ? 'No replies yet'
+                    : 'No mentions yet',
+                message: 'When someone responds to you, it will show up here.',
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      color: AppColors.accent,
+      backgroundColor: AppColors.surface,
+      onRefresh: _controller.refresh,
+      child: ListView.builder(
+        controller: _scroll,
+        physics: const AlwaysScrollableScrollPhysics(),
+        itemCount: _controller.items.length + 1,
+        itemBuilder: (context, index) {
+          if (index == _controller.items.length) {
+            if (_controller.loadingMore) return const ListFooterLoading();
+            if (_controller.loadMoreError != null) {
+              return LoadMoreError(
+                message: ApiException.friendly(_controller.loadMoreError!),
+                onRetry: _controller.loadMore,
+              );
+            }
+            return const SizedBox(height: 24);
+          }
+          final item = _controller.items[index];
+          return _NotificationTile(
+            key: ValueKey(item.key),
+            item: item,
+            instanceBase: session.instanceUrl ?? '',
+            onTap: () => _openItem(item),
+            onUser: () => Navigator.of(context).push<void>(
+              MaterialPageRoute(
+                builder: (_) =>
+                    UserProfileScreen(person: item.commentView.creator),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _InboxTabs extends StatelessWidget {
+  const _InboxTabs({
+    required this.tab,
+    required this.replies,
+    required this.mentions,
+    required this.onChanged,
+  });
+
+  final InboxTab tab;
+  final int replies;
+  final int mentions;
+  final ValueChanged<InboxTab> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          _InboxTabButton(
+            label: 'Replies',
+            count: replies,
+            selected: tab == InboxTab.replies,
+            onTap: () => onChanged(InboxTab.replies),
+          ),
+          _InboxTabButton(
+            label: 'Mentions',
+            count: mentions,
+            selected: tab == InboxTab.mentions,
+            onTap: () => onChanged(InboxTab.mentions),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InboxTabButton extends StatelessWidget {
+  const _InboxTabButton({
+    required this.label,
+    required this.count,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final int count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Material(
+        color: selected ? AppColors.surfaceRaised : Colors.transparent,
+        borderRadius: BorderRadius.circular(9),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(9),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 9),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    color:
+                        selected ? AppColors.textPrimary : AppColors.textMuted,
+                    fontSize: 12,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+                if (count > 0) ...[
+                  const SizedBox(width: 6),
+                  Container(
+                    constraints:
+                        const BoxConstraints(minWidth: 15, minHeight: 15),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                    decoration: BoxDecoration(
+                      color: AppColors.accent,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      count > 99 ? '99+' : '$count',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 8,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NotificationTile extends StatelessWidget {
+  const _NotificationTile({
+    super.key,
+    required this.item,
+    required this.instanceBase,
+    required this.onTap,
+    required this.onUser,
+  });
+
+  final NotificationItem item;
+  final String instanceBase;
+  final VoidCallback onTap;
+  final VoidCallback onUser;
+
+  @override
+  Widget build(BuildContext context) {
+    final view = item.commentView;
+    final creator = view.creator;
+    final action = item.isMention ? 'mentioned you' : 'replied to your comment';
+
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        color: item.isRead
+            ? Colors.transparent
+            : AppColors.accent.withValues(alpha: 0.05),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      GestureDetector(
+                        onTap: onUser,
+                        child: UserAvatar(
+                          name: creator.name,
+                          imageUrl: creator.avatar,
+                          size: 34,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: creator.displayNameOrName,
+                                    style: const TextStyle(
+                                      color: AppColors.textPrimary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: ' $action',
+                                    style: const TextStyle(
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'c/${view.community.name} · ${RelativeTime.short(view.comment.published)}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppColors.textMuted,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (!item.isRead)
+                        Container(
+                          width: 7,
+                          height: 7,
+                          decoration: const BoxDecoration(
+                            color: AppColors.accent,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 9),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 44),
+                    child: view.comment.isDeleted || view.comment.isRemoved
+                        ? const Text(
+                            '[comment removed]',
+                            style: TextStyle(
+                              color: AppColors.textFaint,
+                              fontSize: 12,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          )
+                        : MarkdownView(
+                            data: view.comment.content,
+                            instanceBase: instanceBase,
+                            compact: true,
+                          ),
+                  ),
+                  const SizedBox(height: 9),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 44),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.article_outlined,
+                          size: 13,
+                          color: AppColors.accent,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            view.post.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.accent,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          size: 17,
+                          color: AppColors.textFaint,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SignedOutView extends StatelessWidget {
+  const _SignedOutView({required this.host, required this.onSignIn});
+
+  final String host;
+  final VoidCallback onSignIn;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 66,
+              height: 66,
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.border),
+              ),
+              child: const Icon(
+                Icons.inbox_outlined,
+                size: 30,
+                color: AppColors.accent,
+              ),
+            ),
+            const SizedBox(height: 18),
+            Text(
+              'Your inbox on $host',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Sign in to see replies and mentions.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+            ),
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: onSignIn,
+              child: const Text('Sign in'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

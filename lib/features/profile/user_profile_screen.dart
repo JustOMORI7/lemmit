@@ -1,0 +1,655 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/api/api_exception.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/utils/relative_time.dart';
+import '../../data/models/comment.dart';
+import '../../data/models/person.dart';
+import '../../data/models/post.dart';
+import '../../data/repositories/lemmy_repository.dart';
+import '../../widgets/avatars.dart';
+import '../../widgets/markdown_view.dart';
+import '../../widgets/post_card.dart';
+import '../../widgets/state_views.dart';
+import '../auth/auth_gate.dart';
+import '../chat/conversation_screen.dart';
+import '../post/post_detail_screen.dart';
+import '../profile/profile_screen.dart';
+import '../shell/lemmit_app_bar.dart';
+import '../shell/session_controller.dart';
+
+class UserProfileScreen extends StatefulWidget {
+  const UserProfileScreen({super.key, required this.person});
+
+  final Person person;
+
+  @override
+  State<UserProfileScreen> createState() => _UserProfileScreenState();
+}
+
+class _UserProfileScreenState extends State<UserProfileScreen> {
+  PersonView? _personView;
+  List<PostView> _posts = <PostView>[];
+  List<CommentView> _comments = <CommentView>[];
+  bool _loading = true;
+  Object? _error;
+  int _tab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final response = await context.read<LemmyRepository>().getUser(
+            id: widget.person.id,
+          );
+      if (!mounted) return;
+      setState(() {
+        _personView = response.personView;
+        _posts = response.posts.where((post) => !post.isNsfw).toList();
+        _comments = response.comments
+            .where((view) => !view.post.isNsfw && !view.community.isNsfw)
+            .toList();
+        _loading = false;
+      });
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = error;
+      });
+    }
+  }
+
+  void _openProfile() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const ProfileScreen()),
+    );
+  }
+
+  Future<void> _message() async {
+    final session = context.read<SessionController>();
+    final allowed = await requireAuthentication(
+      context,
+      session,
+      action: 'send private messages',
+    );
+    if (!allowed || !mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) =>
+            ConversationScreen(person: _personView?.person ?? widget.person),
+      ),
+    );
+  }
+
+  void _openPost(int postId, [PostView? initial]) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => PostDetailScreen(
+          postId: postId,
+          initialPost: initial,
+          onPostChanged: (updated) {
+            final index =
+                _posts.indexWhere((post) => post.post.id == updated.post.id);
+            if (index == -1) return;
+            setState(() => _posts[index] = updated);
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<void> _votePost(PostView post, int direction) async {
+    final session = context.read<SessionController>();
+    final allowed = await requireAuthentication(
+      context,
+      session,
+      action: 'vote on posts',
+    );
+    if (!allowed || !mounted) return;
+    final newVote = post.myVote == direction ? 0 : direction;
+    final delta = newVote - post.myVote;
+    final optimistic = post.copyWith(
+      myVote: newVote,
+      counts: post.counts.copyWith(score: post.counts.score + delta),
+    );
+    _replacePost(optimistic);
+    try {
+      final updated =
+          await context.read<LemmyRepository>().votePost(post.post.id, newVote);
+      _replacePost(updated);
+    } on Object catch (error) {
+      _replacePost(post);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ApiException.friendly(error))),
+      );
+    }
+  }
+
+  Future<void> _savePost(PostView post) async {
+    final session = context.read<SessionController>();
+    final allowed = await requireAuthentication(
+      context,
+      session,
+      action: 'save posts',
+    );
+    if (!allowed || !mounted) return;
+    final target = !post.saved;
+    _replacePost(post.copyWith(saved: target));
+    try {
+      final updated =
+          await context.read<LemmyRepository>().savePost(post.post.id, target);
+      _replacePost(updated);
+    } on Object catch (error) {
+      _replacePost(post);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ApiException.friendly(error))),
+      );
+    }
+  }
+
+  void _replacePost(PostView post) {
+    final index = _posts.indexWhere((item) => item.post.id == post.post.id);
+    if (index == -1) return;
+    setState(() => _posts[index] = post);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final session = context.watch<SessionController>();
+    final person = _personView?.person ?? widget.person;
+
+    return Scaffold(
+      appBar: DetailAppBar(
+        title: 'u/${person.name}',
+        session: session,
+        onProfile: _openProfile,
+        actions: [
+          IconButton(
+            tooltip: 'Send message',
+            onPressed: _message,
+            icon: const Icon(Icons.mail_outline_rounded, size: 21),
+          ),
+        ],
+      ),
+      body: _loading
+          ? const LoadingView(message: 'Loading profile…')
+          : _error != null
+              ? ErrorView(
+                  message: ApiException.friendly(_error!),
+                  onRetry: _load,
+                )
+              : _buildContent(person, session),
+    );
+  }
+
+  Widget _buildContent(Person person, SessionController session) {
+    return RefreshIndicator(
+      color: AppColors.accent,
+      backgroundColor: AppColors.surface,
+      onRefresh: _load,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverToBoxAdapter(
+                child: _UserHeader(
+                  person: person,
+                  counts: _personView?.counts,
+                  isAdmin: _personView?.isAdmin ?? false,
+                  host: session.instanceHost,
+                  onMessage: _message,
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                  child: _TabSwitcher(
+                    selected: _tab,
+                    postCount: _posts.length,
+                    commentCount: _comments.length,
+                    onChanged: (value) => setState(() => _tab = value),
+                  ),
+                ),
+              ),
+              if (_tab == 0)
+                ..._buildPosts(session)
+              else
+                ..._buildComments(session),
+              const SliverToBoxAdapter(child: SizedBox(height: 24)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildPosts(SessionController session) {
+    if (_posts.isEmpty) {
+      return const [
+        SliverToBoxAdapter(
+          child: EmptyView(
+            icon: Icons.article_outlined,
+            title: 'No posts',
+            message: 'This account has no visible posts.',
+          ),
+        ),
+      ];
+    }
+    return [
+      SliverList.builder(
+        itemCount: _posts.length,
+        itemBuilder: (context, index) {
+          final post = _posts[index];
+          return PostCard(
+            key: ValueKey(post.post.id),
+            post: post,
+            session: session,
+            onOpen: () => _openPost(post.post.id, post),
+            onComments: () => _openPost(post.post.id, post),
+            onCommunityTap: () {},
+            onVote: (direction) => _votePost(post, direction),
+            onSave: () => _savePost(post),
+          );
+        },
+      ),
+    ];
+  }
+
+  List<Widget> _buildComments(SessionController session) {
+    if (_comments.isEmpty) {
+      return const [
+        SliverToBoxAdapter(
+          child: EmptyView(
+            icon: Icons.mode_comment_outlined,
+            title: 'No comments',
+            message: 'This account has no visible comments.',
+          ),
+        ),
+      ];
+    }
+    return [
+      SliverList.builder(
+        itemCount: _comments.length,
+        itemBuilder: (context, index) {
+          final view = _comments[index];
+          return _UserCommentTile(
+            view: view,
+            instanceBase: session.instanceUrl ?? '',
+            onTap: () => _openPost(view.post.id),
+          );
+        },
+      ),
+    ];
+  }
+}
+
+class _UserHeader extends StatelessWidget {
+  const _UserHeader({
+    required this.person,
+    required this.counts,
+    required this.isAdmin,
+    required this.host,
+    required this.onMessage,
+  });
+
+  final Person person;
+  final PersonCounts? counts;
+  final bool isAdmin;
+  final String host;
+  final VoidCallback onMessage;
+
+  @override
+  Widget build(BuildContext context) {
+    final bio = person.bio?.trim() ?? '';
+    final instance = person.instanceLabel.isEmpty ? host : person.instanceLabel;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              UserAvatar(
+                name: person.name,
+                imageUrl: person.avatar,
+                size: 64,
+                showBorder: true,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            person.displayNameOrName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        if (person.isBot) ...[
+                          const SizedBox(width: 6),
+                          const _PersonBadge(label: 'BOT'),
+                        ],
+                        if (isAdmin) ...[
+                          const SizedBox(width: 6),
+                          const _PersonBadge(label: 'ADMIN', accent: true),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'u/${person.name}@$instance',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 11.5,
+                      ),
+                    ),
+                    if (person.published != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        'Joined ${RelativeTime.long(person.published)}',
+                        style: const TextStyle(
+                          color: AppColors.textFaint,
+                          fontSize: 10.5,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (bio.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Text(
+              bio,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12.5,
+                height: 1.5,
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              _UserStat(
+                value: RelativeTime.compactCount(counts?.postCount ?? 0),
+                label: 'posts',
+              ),
+              const SizedBox(width: 24),
+              _UserStat(
+                value: RelativeTime.compactCount(counts?.commentCount ?? 0),
+                label: 'comments',
+              ),
+              const Spacer(),
+              SizedBox(
+                height: 36,
+                child: OutlinedButton.icon(
+                  onPressed: onMessage,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(48, 36),
+                    padding: const EdgeInsets.symmetric(horizontal: 13),
+                  ),
+                  icon: const Icon(Icons.mail_outline_rounded, size: 16),
+                  label: const Text('Message'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          const Divider(height: 1),
+        ],
+      ),
+    );
+  }
+}
+
+class _PersonBadge extends StatelessWidget {
+  const _PersonBadge({required this.label, this.accent = false});
+
+  final String label;
+  final bool accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = accent ? AppColors.accent : AppColors.textMuted;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(5),
+        border: Border.all(color: color.withValues(alpha: 0.45)),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontSize: 7.5,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
+class _UserStat extends StatelessWidget {
+  const _UserStat({required this.value, required this.label});
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+        ),
+      ],
+    );
+  }
+}
+
+class _TabSwitcher extends StatelessWidget {
+  const _TabSwitcher({
+    required this.selected,
+    required this.postCount,
+    required this.commentCount,
+    required this.onChanged,
+  });
+
+  final int selected;
+  final int postCount;
+  final int commentCount;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          _TabButton(
+            label: 'Posts ($postCount)',
+            selected: selected == 0,
+            onTap: () => onChanged(0),
+          ),
+          _TabButton(
+            label: 'Comments ($commentCount)',
+            selected: selected == 1,
+            onTap: () => onChanged(1),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TabButton extends StatelessWidget {
+  const _TabButton({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Material(
+        color: selected ? AppColors.surfaceRaised : Colors.transparent,
+        borderRadius: BorderRadius.circular(9),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(9),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 9),
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: selected ? AppColors.textPrimary : AppColors.textMuted,
+                fontSize: 11.5,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _UserCommentTile extends StatelessWidget {
+  const _UserCommentTile({
+    required this.view,
+    required this.instanceBase,
+    required this.onTap,
+  });
+
+  final CommentView view;
+  final String instanceBase;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    CommunityAvatar(
+                      name: view.community.name,
+                      imageUrl: view.community.icon,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: Text(
+                        'c/${view.community.name} · ${RelativeTime.short(view.comment.published)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 10.5,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      Icons.arrow_upward_rounded,
+                      size: 13,
+                      color: view.myVote == 1
+                          ? AppColors.accent
+                          : AppColors.textFaint,
+                    ),
+                    const SizedBox(width: 3),
+                    Text(
+                      RelativeTime.compactCount(view.counts.score),
+                      style: const TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 10.5,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 7),
+                MarkdownView(
+                  data: view.comment.content,
+                  instanceBase: instanceBase,
+                  compact: true,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'On: ${view.post.name}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.accent,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1),
+        ],
+      ),
+    );
+  }
+}

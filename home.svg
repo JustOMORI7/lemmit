@@ -1,0 +1,127 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+  <rect width="390" height="844" fill="#0e1113"/>
+
+  <!-- status bar -->
+  <text x="22" y="24" fill="#eee" font-size="13" font-family="Arial">9:41</text>
+  <g stroke="#eee" fill="none" stroke-width="1.5">
+    <path d="M318 19h3m-1-3v3 M330 17q7 0 7 7"/>
+    <rect x="350" y="14" width="22" height="12" rx="3"/>
+    <rect x="352" y="16" width="16" height="8" rx="1" fill="#eee"/>
+  </g>
+
+  <!-- top app bar -->
+  <g stroke="#e8e8e8" fill="none" stroke-width="2">
+    <path d="M18 49h20 M18 57h20 M18 65h20"/>
+    <circle cx="325" cy="57" r="8"/>
+    <path d="m331 63 6 6"/>
+  </g>
+
+  <!-- reddit wordmark -->
+  <g transform="translate(51 43)">
+    <circle cx="12" cy="14" r="12" fill="#ff4500"/>
+    <path d="M5 14q7 10 14 0" stroke="white" fill="none" stroke-width="1.5"/>
+    <circle cx="8" cy="11" r="1.5" fill="white"/>
+    <circle cx="16" cy="11" r="1.5" fill="white"/>
+    <path d="M12 3l3-4 5 1" stroke="white" fill="none" stroke-width="1.3"/>
+    <circle cx="20" cy="0" r="2" fill="white"/>
+    <text x="30" y="21" font-family="Arial" font-size="23" font-weight="bold" fill="#f5f5f5">reddit</text>
+  </g>
+
+  <!-- profile avatar -->
+  <circle cx="367" cy="57" r="16" fill="#6e4db7"/>
+  <circle cx="367" cy="52" r="5" fill="#e8d9ff"/>
+  <path d="M357 67q2-10 10-10t10 10" fill="#e8d9ff"/>
+
+  <path d="M0 87h390" stroke="#303639"/>
+
+  <!-- feed -->
+  <g font-family="Arial">
+    <text x="15" y="119" fill="#f5f5f5" font-size="16" font-weight="bold">Home</text>
+    <path d="m65 112 5 5 5-5" fill="none" stroke="#aaa" stroke-width="1.5"/>
+
+    <circle cx="29" cy="155" r="13" fill="#6250a8"/>
+    <text x="29" y="159" text-anchor="middle" font-size="12" fill="white">N</text>
+    <text x="49" y="151" fill="#eee" font-size="12" font-weight="bold">c/linux</text>
+    <text x="49" y="168" fill="#899195" font-size="10">u/terminaluser · 2h</text>
+    <circle cx="365" cy="155" r="2" fill="#aaa"/>
+    <circle cx="365" cy="161" r="2" fill="#aaa"/>
+    <circle cx="365" cy="167" r="2" fill="#aaa"/>
+
+    <text x="15" y="207" fill="#f5f5f5" font-size="17" font-weight="bold">finally got my nixos setup</text>
+    <text x="15" y="229" fill="#f5f5f5" font-size="17" font-weight="bold">exactly how i wanted it</text>
+
+    <text x="15" y="255" fill="#b0b7ba" font-size="13">spent the entire weekend configuring this.</text>
+    <text x="15" y="273" fill="#b0b7ba" font-size="13">still worth it.</text>
+  </g>
+
+  <!-- media preview -->
+  <rect x="0" y="290" width="390" height="222" fill="#202a39"/>
+  <circle cx="195" cy="400" r="75" fill="#293c57"/>
+  <text x="195" y="398" text-anchor="middle" font-size="29" font-weight="bold" fill="#8ab4f8" font-family="Arial">NixOS</text>
+  <text x="195" y="422" text-anchor="middle" font-size="12" fill="#c4d1e4" font-family="Arial">declarative linux</text>
+
+  <!-- post actions -->
+  <g font-family="Arial">
+    <rect x="14" y="526" width="112" height="36" rx="18" fill="#252b2e"/>
+    <path d="M30 549l6-9 6 9" stroke="#ff6038" stroke-width="2" fill="none"/>
+    <text x="51" y="549" font-size="12" fill="#ff6038">248</text>
+    <path d="M88 540l6 9 6-9" stroke="#ddd" stroke-width="1.5" fill="none"/>
+
+    <rect x="134" y="526" width="102" height="36" rx="18" fill="#252b2e"/>
+    <path d="M148 539h16v11h-9l-5 4v-4h-2z" fill="none" stroke="#ddd"/>
+    <text x="174" y="549" fill="#ddd" font-size="12">36</text>
+
+    <rect x="244" y="526" width="62" height="36" rx="18" fill="#252b2e"/>
+    <path d="M265 538v14m-5-5 5 5 5-5" fill="none" stroke="#ddd" stroke-width="1.5"/>
+
+    <rect x="314" y="526" width="62" height="36" rx="18" fill="#252b2e"/>
+    <path d="M332 543q-5-6 0-8q4-2 7 3q3-5 7-3q5 3 0 8l-7 6z" fill="none" stroke="#ddd"/>
+  </g>
+
+  <path d="M0 580h390" stroke="#303639"/>
+
+  <!-- second post -->
+  <circle cx="29" cy="608" r="13" fill="#287b62"/>
+  <text x="29" y="612" text-anchor="middle" fill="white" font-size="11" font-family="Arial">T</text>
+  <text x="49" y="605" fill="#eee" font-size="12" font-family="Arial" font-weight="bold">c/technology</text>
+  <text x="49" y="622" fill="#899195" font-size="10" font-family="Arial">u/techfan · 4h</text>
+  <text x="15" y="660" fill="#f5f5f5" font-size="16" font-family="Arial" font-weight="bold">what are you currently working on?</text>
+  <text x="15" y="685" fill="#aeb6b9" font-size="12" font-family="Arial">share your latest projects with the community.</text>
+
+  <rect x="14" y="704" width="112" height="34" rx="17" fill="#252b2e"/>
+  <text x="29" y="726" fill="#ddd" font-size="12" font-family="Arial">↑ 124 ↓</text>
+  <rect x="134" y="704" width="102" height="34" rx="17" fill="#252b2e"/>
+  <text x="149" y="726" fill="#ddd" font-size="12" font-family="Arial">◯ 19</text>
+
+  <!-- bottom navigation -->
+  <rect x="0" y="754" width="390" height="90" fill="#171b1e"/>
+  <path d="M0 754h390" stroke="#303639"/>
+
+  <g font-family="Arial" font-size="10" text-anchor="middle">
+    <g fill="#ff6038">
+      <path d="M30 781l13-11 13 11v14H45v-9h-5v9H30z"/>
+      <text x="43" y="817">Home</text>
+    </g>
+    <g fill="#929a9e">
+      <circle cx="121" cy="781" r="9" fill="none" stroke="#929a9e" stroke-width="2"/>
+      <path d="m128 788 6 6" stroke="#929a9e" stroke-width="2"/>
+      <text x="121" y="817">Discover</text>
+    </g>
+    <g fill="#929a9e">
+      <circle cx="211" cy="781" r="12" fill="none" stroke="#929a9e" stroke-width="1.8"/>
+      <path d="M211 774v14m-7-7h14" stroke="#929a9e" stroke-width="1.8"/>
+      <text x="211" y="817">Create</text>
+    </g>
+    <g fill="#929a9e">
+      <path d="M287 774h24v17h-10l-6 6v-6h-8z" fill="none" stroke="#929a9e" stroke-width="1.7"/>
+      <text x="299" y="817">Chat</text>
+    </g>
+    <g fill="#929a9e">
+      <path d="M355 773v16m-6-6 6 6 6-6" stroke="#929a9e" stroke-width="1.7" fill="none"/>
+      <circle cx="355" cy="781" r="10" fill="none" stroke="#929a9e" stroke-width="1.5"/>
+      <text x="355" y="817">Inbox</text>
+    </g>
+  </g>
+</svg>
+

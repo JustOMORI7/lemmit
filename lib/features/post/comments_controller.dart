@@ -1,0 +1,242 @@
+import '../../core/api/api_exception.dart';
+import '../../core/state/base_controller.dart';
+import '../../data/models/comment.dart';
+import '../../data/models/enums.dart';
+import '../../data/repositories/lemmy_repository.dart';
+import '../shell/session_controller.dart';
+
+/// A comment plus its visible child comments.
+class CommentNode {
+  CommentNode({required this.view, List<CommentNode>? children})
+      : children = children ?? <CommentNode>[];
+
+  CommentView view;
+  List<CommentNode> children;
+}
+
+/// Loads, threads and mutates the comments for a single post.
+class CommentsController extends BaseController {
+  CommentsController({
+    required LemmyRepository repository,
+    required SessionController session,
+    required this.postId,
+    CommentSortType sort = CommentSortType.hot,
+  })  : _repository = repository,
+        _session = session,
+        _sort = sort;
+
+  final LemmyRepository _repository;
+  final SessionController _session;
+  final int postId;
+
+  CommentSortType _sort;
+  List<CommentNode> _roots = <CommentNode>[];
+  final Set<int> _collapsed = <int>{};
+  bool _loading = true;
+  Object? _error;
+  bool _submitting = false;
+
+  List<CommentNode> get roots => List<CommentNode>.unmodifiable(_roots);
+  bool get loading => _loading;
+  Object? get error => _error;
+  bool get submitting => _submitting;
+  CommentSortType get sort => _sort;
+
+  int get loadedCount => _flattened.length;
+
+  List<CommentNode> get _flattened {
+    final output = <CommentNode>[];
+    void walk(List<CommentNode> nodes) {
+      for (final node in nodes) {
+        output.add(node);
+        walk(node.children);
+      }
+    }
+
+    walk(_roots);
+    return output;
+  }
+
+  bool isCollapsed(int id) => _collapsed.contains(id);
+
+  void toggleCollapsed(int id) {
+    if (!_collapsed.add(id)) _collapsed.remove(id);
+    notifySafely();
+  }
+
+  Future<void> load() async {
+    _loading = true;
+    _error = null;
+    notifySafely();
+    try {
+      final page = await _repository.getComments(
+        postId: postId,
+        sort: _sort,
+        limit: 80,
+        maxDepth: 20,
+      );
+      _roots = _buildTree(page.comments);
+      _loading = false;
+      notifySafely();
+    } on Object catch (error) {
+      _loading = false;
+      _error = error;
+      notifySafely();
+    }
+  }
+
+  Future<void> refresh() => _loadQuietly();
+
+  Future<void> setSort(CommentSortType sort) async {
+    if (_sort == sort) return;
+    _sort = sort;
+    await _loadQuietly();
+  }
+
+  Future<void> _loadQuietly() async {
+    _error = null;
+    notifySafely();
+    try {
+      final page = await _repository.getComments(
+        postId: postId,
+        sort: _sort,
+        limit: 80,
+        maxDepth: 20,
+      );
+      _roots = _buildTree(page.comments);
+      notifySafely();
+    } on Object catch (error) {
+      _error = error;
+      notifySafely();
+    }
+  }
+
+  Future<void> vote(CommentView comment, int direction) async {
+    if (!_session.isAuthenticated) {
+      throw const ApiException('Sign in to vote on comments.');
+    }
+    final current = _find(comment.comment.id) ?? comment;
+    final newVote = current.myVote == direction ? 0 : direction;
+    final delta = newVote - current.myVote;
+    final optimistic = current.copyWith(
+      myVote: newVote,
+      counts: current.counts.copyWith(score: current.counts.score + delta),
+    );
+    _replace(optimistic);
+    try {
+      final updated =
+          await _repository.voteComment(comment.comment.id, newVote);
+      _replace(updated);
+    } on Object {
+      _replace(current);
+      rethrow;
+    }
+  }
+
+  Future<void> toggleSave(CommentView comment) async {
+    if (!_session.isAuthenticated) {
+      throw const ApiException('Sign in to save comments.');
+    }
+    final current = _find(comment.comment.id) ?? comment;
+    final target = !current.saved;
+    _replace(current.copyWith(saved: target));
+    try {
+      final updated = await _repository.saveComment(comment.comment.id, target);
+      _replace(updated);
+    } on Object {
+      _replace(current);
+      rethrow;
+    }
+  }
+
+  Future<CommentView> reply({
+    required String content,
+    required int postId,
+    int? parentId,
+  }) async {
+    if (!_session.isAuthenticated) {
+      throw const ApiException('Sign in to comment.');
+    }
+    _submitting = true;
+    notifySafely();
+    try {
+      final created = await _repository.createComment(
+        postId: postId,
+        content: content,
+        parentId: parentId,
+      );
+      await _loadQuietly();
+      return created;
+    } finally {
+      _submitting = false;
+      notifySafely();
+    }
+  }
+
+  List<CommentNode> _buildTree(List<CommentView> comments) {
+    final nodes = <int, CommentNode>{
+      for (final view in comments) view.comment.id: CommentNode(view: view),
+    };
+    final roots = <CommentNode>[];
+    for (final view in comments) {
+      final node = nodes[view.comment.id]!;
+      final parentId = view.comment.parentId;
+      final parent = parentId == null ? null : nodes[parentId];
+      if (parent != null) {
+        parent.children.add(node);
+      } else {
+        roots.add(node);
+      }
+    }
+    void sortNodes(List<CommentNode> list) {
+      list.sort(_compare);
+      for (final node in list) {
+        sortNodes(node.children);
+      }
+    }
+
+    sortNodes(roots);
+    return roots;
+  }
+
+  int _compare(CommentNode a, CommentNode b) {
+    final timeA = a.view.comment.published ?? a.view.counts.published;
+    final timeB = b.view.comment.published ?? b.view.counts.published;
+    switch (_sort) {
+      case CommentSortType.newest:
+        return (timeB ?? DateTime(0)).compareTo(timeA ?? DateTime(0));
+      case CommentSortType.old:
+        return (timeA ?? DateTime(0)).compareTo(timeB ?? DateTime(0));
+      case CommentSortType.top:
+        return b.view.counts.score.compareTo(a.view.counts.score);
+      case CommentSortType.controversial:
+        return a.view.counts.score.compareTo(b.view.counts.score);
+      case CommentSortType.hot:
+        final score = b.view.counts.score.compareTo(a.view.counts.score);
+        if (score != 0) return score;
+        return (timeB ?? DateTime(0)).compareTo(timeA ?? DateTime(0));
+    }
+  }
+
+  CommentView? _find(int id) {
+    for (final node in _flattened) {
+      if (node.view.comment.id == id) return node.view;
+    }
+    return null;
+  }
+
+  void _replace(CommentView view) {
+    void walk(List<CommentNode> nodes) {
+      for (final node in nodes) {
+        if (node.view.comment.id == view.comment.id) {
+          node.view = view;
+          return;
+        }
+        walk(node.children);
+      }
+    }
+
+    walk(_roots);
+    notifySafely();
+  }
+}

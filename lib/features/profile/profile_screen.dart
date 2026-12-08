@@ -1,0 +1,599 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/theme/app_colors.dart';
+import '../../core/utils/relative_time.dart';
+import '../../data/models/site.dart';
+import '../../widgets/avatars.dart';
+import '../auth/login_screen.dart';
+import '../saved/saved_posts_screen.dart';
+import '../settings/settings_screen.dart';
+import '../shell/lemmit_app_bar.dart';
+import '../shell/session_controller.dart';
+
+class ProfileScreen extends StatefulWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  bool _refreshing = false;
+
+  Future<void> _refresh() async {
+    if (_refreshing) return;
+    setState(() => _refreshing = true);
+    await context.read<SessionController>().refreshProfile();
+    if (mounted) setState(() => _refreshing = false);
+  }
+
+  Future<void> _signIn() async {
+    final session = context.read<SessionController>();
+    final signedIn = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+    );
+    if (!mounted || signedIn != true) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Signed in as ${session.myUser?.person.name ?? 'your account'}',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _signOut() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Sign out?'),
+        content: const Text(
+          'Your saved session token will be removed from this device. '
+          'You can keep browsing anonymously.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Sign out'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await context.read<SessionController>().logout();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Signed out')),
+    );
+  }
+
+  void _openSaved() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const SavedPostsScreen()),
+    );
+  }
+
+  void _openSettings() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const SettingsScreen()),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final session = context.watch<SessionController>();
+    final user = session.myUser;
+
+    return Scaffold(
+      appBar: DetailAppBar(
+        title: 'Profile',
+        session: session,
+        actions: [
+          IconButton(
+            tooltip: 'Refresh profile',
+            onPressed: _refreshing ? null : _refresh,
+            icon: _refreshing
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.refresh_rounded, size: 21),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        top: false,
+        child: RefreshIndicator(
+          color: AppColors.accent,
+          backgroundColor: AppColors.surface,
+          onRefresh: _refresh,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
+            children: [
+              if (session.profileError != null) ...[
+                _InlineError(
+                  message: session.profileError!,
+                  onRetry: _refresh,
+                ),
+                const SizedBox(height: 14),
+              ],
+              if (user == null)
+                _AnonymousCard(
+                  host: session.instanceHost,
+                  onSignIn: _signIn,
+                )
+              else
+                _ProfileCard(user: user, session: session),
+              const SizedBox(height: 22),
+              _MenuSection(
+                children: [
+                  _MenuItem(
+                    icon: Icons.bookmark_border_rounded,
+                    title: 'Saved posts',
+                    subtitle: 'Posts and discussions you kept for later',
+                    onTap: _openSaved,
+                  ),
+                  _MenuItem(
+                    icon: Icons.settings_outlined,
+                    title: 'Settings',
+                    subtitle: 'Instance, account and privacy',
+                    onTap: _openSettings,
+                  ),
+                  _MenuItem(
+                    icon: Icons.swap_horiz_rounded,
+                    title: 'Switch instance',
+                    subtitle: session.instanceUrl ?? 'No instance connected',
+                    onTap: _openSettings,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              _MenuSection(
+                children: [
+                  if (user != null)
+                    _MenuItem(
+                      icon: Icons.logout_rounded,
+                      title: 'Sign out',
+                      subtitle: 'Remove the session token from this device',
+                      destructive: true,
+                      onTap: _signOut,
+                    )
+                  else
+                    _MenuItem(
+                      icon: Icons.login_rounded,
+                      title: 'Sign in',
+                      subtitle:
+                          'Vote, comment and follow on ${session.instanceHost}',
+                      onTap: _signIn,
+                    ),
+                ],
+              ),
+              const SizedBox(height: 26),
+              const _PrivacyNote(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileCard extends StatelessWidget {
+  const _ProfileCard({required this.user, required this.session});
+
+  final MyUser user;
+  final SessionController session;
+
+  @override
+  Widget build(BuildContext context) {
+    final person = user.person;
+    final joined = person.published;
+    final site = session.site;
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              UserAvatar(
+                name: person.name,
+                imageUrl: person.avatar,
+                size: 58,
+                showBorder: true,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      person.displayNameOrName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'u/${person.name}@${person.instanceLabel.isEmpty ? session.instanceHost : person.instanceLabel}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 11.5,
+                      ),
+                    ),
+                    if (joined != null) ...[
+                      const SizedBox(height: 5),
+                      Text(
+                        'Joined ${RelativeTime.long(joined)}',
+                        style: const TextStyle(
+                          color: AppColors.textFaint,
+                          fontSize: 10.5,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (user.isAdmin)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: AppColors.accent.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: AppColors.accent.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  child: const Text(
+                    'ADMIN',
+                    style: TextStyle(
+                      color: AppColors.accent,
+                      fontSize: 8,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          if ((person.bio ?? '').trim().isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Text(
+              person.bio!.trim(),
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12.5,
+                height: 1.5,
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          const Divider(height: 1),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              _ProfileStat(
+                value: RelativeTime.compactCount(
+                  user.personView.counts.postCount,
+                ),
+                label: 'posts',
+              ),
+              const SizedBox(width: 26),
+              _ProfileStat(
+                value: RelativeTime.compactCount(
+                  user.personView.counts.commentCount,
+                ),
+                label: 'comments',
+              ),
+              const Spacer(),
+              if (site != null)
+                Text(
+                  site.name,
+                  style: const TextStyle(
+                    color: AppColors.textFaint,
+                    fontSize: 10.5,
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProfileStat extends StatelessWidget {
+  const _ProfileStat({required this.value, required this.label});
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+        ),
+      ],
+    );
+  }
+}
+
+class _AnonymousCard extends StatelessWidget {
+  const _AnonymousCard({required this.host, required this.onSignIn});
+
+  final String host;
+  final VoidCallback onSignIn;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.surfaceRaised,
+                  border: Border.all(color: AppColors.borderStrong),
+                ),
+                child: const Icon(
+                  Icons.person_outline_rounded,
+                  color: AppColors.textMuted,
+                  size: 26,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Browsing anonymously',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      host,
+                      style: const TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 11.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'Sign in to vote, comment, create posts, follow communities and use the inbox.',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12.5,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: onSignIn,
+            child: const Text('Sign in'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MenuSection extends StatelessWidget {
+  const _MenuSection({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var index = 0; index < children.length; index++) ...[
+            children[index],
+            if (index != children.length - 1)
+              const Padding(
+                padding: EdgeInsets.only(left: 52),
+                child: Divider(height: 1),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _MenuItem extends StatelessWidget {
+  const _MenuItem({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.destructive = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final bool destructive;
+
+  @override
+  Widget build(BuildContext context) {
+    final color =
+        destructive ? const Color(0xFFFF8A8A) : AppColors.textSecondary;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            Icon(icon, size: 21, color: color),
+            const SizedBox(width: 15),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: destructive
+                          ? const Color(0xFFFF8A8A)
+                          : AppColors.textPrimary,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.textMuted,
+                      fontSize: 10.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.chevron_right_rounded,
+              size: 19,
+              color: AppColors.textFaint,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _InlineError extends StatelessWidget {
+  const _InlineError({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0x22FF7A7A),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0x55FF7A7A)),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.error_outline_rounded,
+            size: 18,
+            color: Color(0xFFFF9B9B),
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                color: Color(0xFFFFC1C1),
+                fontSize: 12,
+                height: 1.4,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: onRetry,
+            child: const Text('Retry'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PrivacyNote extends StatelessWidget {
+  const _PrivacyNote();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.shield_outlined, size: 15, color: AppColors.textFaint),
+        SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            'lemmit stores only your session token, in Android secure storage. '
+            'Passwords are never saved, and NSFW content is always hidden.',
+            style: TextStyle(
+              color: AppColors.textFaint,
+              fontSize: 10.5,
+              height: 1.45,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

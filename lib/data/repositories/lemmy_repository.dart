@@ -1,0 +1,344 @@
+import '../../core/api/api_client.dart';
+import '../../core/utils/json.dart';
+import '../models/comment.dart';
+import '../models/community.dart';
+import '../models/enums.dart';
+import '../models/messaging.dart';
+import '../models/notifications.dart';
+import '../models/post.dart';
+import '../models/responses.dart';
+import '../models/site.dart';
+
+/// All Lemmy HTTP calls live here. UI and application state never build URLs
+/// or parse raw JSON directly.
+class LemmyRepository {
+  LemmyRepository(this._api);
+
+  final ApiClient _api;
+
+  static const int _defaultLimit = 20;
+
+  Future<SiteResponse> getSite() async {
+    return SiteResponse.fromJson(await _api.get('/api/v3/site'));
+  }
+
+  Future<LoginResponse> login({
+    required String usernameOrEmail,
+    required String password,
+    String? totpToken,
+  }) async {
+    final json = await _api.post(
+      '/api/v3/user/login',
+      body: <String, Object?>{
+        'username_or_email': usernameOrEmail.trim(),
+        'password': password,
+        if (totpToken != null && totpToken.trim().isNotEmpty)
+          'totp_2fa_token': totpToken.trim(),
+      },
+    );
+    return LoginResponse.fromJson(json);
+  }
+
+  Future<PostPage> getPosts({
+    PostListingType listingType = PostListingType.all,
+    PostSortType sort = PostSortType.hot,
+    int page = 1,
+    int limit = _defaultLimit,
+    int? communityId,
+    bool savedOnly = false,
+    String? pageCursor,
+  }) async {
+    final json = await _api.get(
+      '/api/v3/post/list',
+      query: <String, Object?>{
+        'type_': listingType.apiValue,
+        'sort': sort.apiValue,
+        'page': page,
+        'limit': limit,
+        if (communityId != null) 'community_id': communityId,
+        if (savedOnly) 'saved_only': true,
+        if (pageCursor != null && pageCursor.isNotEmpty)
+          'page_cursor': pageCursor,
+      },
+    );
+    return PostPage.fromJson(json);
+  }
+
+  Future<PostView> getPost(int id) async {
+    final json = await _api.get('/api/v3/post', query: {'id': id});
+    return PostView.fromJson(jsonMap(json['post_view']));
+  }
+
+  Future<CommunityView> getCommunity({int? id, String? name}) async {
+    final json = await _api.get(
+      '/api/v3/community',
+      query: <String, Object?>{
+        if (id != null) 'id': id,
+        if (name != null) 'name': name,
+      },
+    );
+    return CommunityView.fromJson(jsonMap(json['community_view']));
+  }
+
+  Future<CommunityPage> listCommunities({
+    PostListingType listingType = PostListingType.all,
+    PostSortType sort = PostSortType.hot,
+    int page = 1,
+    int limit = _defaultLimit,
+  }) async {
+    final json = await _api.get(
+      '/api/v3/community/list',
+      query: <String, Object?>{
+        'type_': listingType.apiValue,
+        'sort': sort.apiValue,
+        'page': page,
+        'limit': limit,
+      },
+    );
+    return CommunityPage.fromJson(json);
+  }
+
+  Future<SearchResults> search({
+    required String query,
+    required SearchType type,
+    SearchSortType sort = SearchSortType.topAll,
+    PostListingType listingType = PostListingType.all,
+    int page = 1,
+    int limit = _defaultLimit,
+  }) async {
+    final json = await _api.get(
+      '/api/v3/search',
+      query: <String, Object?>{
+        'q': query,
+        'type_': type.apiValue,
+        'sort': sort.apiValue,
+        'listing_type': listingType.apiValue,
+        'page': page,
+        'limit': limit,
+      },
+    );
+    return SearchResults.fromJson(json);
+  }
+
+  Future<CommentPage> getComments({
+    required int postId,
+    CommentSortType sort = CommentSortType.hot,
+    int page = 1,
+    int limit = 50,
+    int maxDepth = 20,
+  }) async {
+    final json = await _api.get(
+      '/api/v3/comment/list',
+      query: <String, Object?>{
+        'post_id': postId,
+        'sort': sort.apiValue,
+        'page': page,
+        'limit': limit,
+        'max_depth': maxDepth,
+      },
+    );
+    return CommentPage.fromJson(json);
+  }
+
+  Future<UserResponse> getUser({int? id, String? username}) async {
+    final json = await _api.get(
+      '/api/v3/user',
+      query: <String, Object?>{
+        if (id != null) 'person_id': id,
+        if (username != null) 'username': username,
+      },
+    );
+    return UserResponse.fromJson(json);
+  }
+
+  Future<PostView> votePost(int postId, int score) async {
+    final json = await _api.post(
+      '/api/v3/post/like',
+      body: {'post_id': postId, 'score': score},
+    );
+    return PostView.fromJson(jsonMap(json['post_view']));
+  }
+
+  Future<PostView> savePost(int postId, bool save) async {
+    final json = await _api.post(
+      '/api/v3/post/save',
+      body: {'post_id': postId, 'save': save},
+    );
+    return PostView.fromJson(jsonMap(json['post_view']));
+  }
+
+  Future<CommentView> voteComment(int commentId, int score) async {
+    final json = await _api.post(
+      '/api/v3/comment/like',
+      body: {'comment_id': commentId, 'score': score},
+    );
+    return CommentView.fromJson(jsonMap(json['comment_view']));
+  }
+
+  Future<CommentView> saveComment(int commentId, bool save) async {
+    final json = await _api.post(
+      '/api/v3/comment/save',
+      body: {'comment_id': commentId, 'save': save},
+    );
+    return CommentView.fromJson(jsonMap(json['comment_view']));
+  }
+
+  Future<CommunityView> followCommunity(int communityId, bool follow) async {
+    final json = await _api.post(
+      '/api/v3/community/follow',
+      body: {'community_id': communityId, 'follow': follow},
+    );
+    return CommunityView.fromJson(jsonMap(json['community_view']));
+  }
+
+  Future<PostView> createPost({
+    required String name,
+    required int communityId,
+    String? body,
+    String? url,
+    bool nsfw = false,
+  }) async {
+    final json = await _api.post(
+      '/api/v3/post',
+      body: <String, Object?>{
+        'name': name.trim(),
+        'community_id': communityId,
+        if (body != null && body.trim().isNotEmpty) 'body': body.trim(),
+        if (url != null && url.trim().isNotEmpty) 'url': url.trim(),
+        'nsfw': nsfw,
+      },
+    );
+    return PostView.fromJson(jsonMap(json['post_view']));
+  }
+
+  Future<CommentView> createComment({
+    required int postId,
+    required String content,
+    int? parentId,
+  }) async {
+    final json = await _api.post(
+      '/api/v3/comment',
+      body: <String, Object?>{
+        'post_id': postId,
+        'content': content.trim(),
+        if (parentId != null) 'parent_id': parentId,
+      },
+    );
+    return CommentView.fromJson(jsonMap(json['comment_view']));
+  }
+
+  Future<NotificationPage> getReplies({
+    int page = 1,
+    int limit = _defaultLimit,
+    bool unreadOnly = false,
+  }) async {
+    final json = await _api.get(
+      '/api/v3/user/replies',
+      query: <String, Object?>{
+        'sort': CommentSortType.newest.apiValue,
+        'page': page,
+        'limit': limit,
+        'unread_only': unreadOnly,
+      },
+    );
+    final items = jsonMapList(json['replies'])
+        .map(NotificationItem.fromReplyJson)
+        .toList();
+    return NotificationPage(
+      items: items,
+      nextPage: _nextPage(json, page, limit, 'replies'),
+    );
+  }
+
+  Future<NotificationPage> getMentions({
+    int page = 1,
+    int limit = _defaultLimit,
+    bool unreadOnly = false,
+  }) async {
+    final json = await _api.get(
+      '/api/v3/user/mention',
+      query: <String, Object?>{
+        'sort': CommentSortType.newest.apiValue,
+        'page': page,
+        'limit': limit,
+        'unread_only': unreadOnly,
+      },
+    );
+    final items = jsonMapList(json['mentions'])
+        .map(NotificationItem.fromMentionJson)
+        .toList();
+    return NotificationPage(
+      items: items,
+      nextPage: _nextPage(json, page, limit, 'mentions'),
+    );
+  }
+
+  Future<void> markReplyRead(int replyId, bool read) async {
+    await _api.post(
+      '/api/v3/user/reply/mark_as_read',
+      body: {'comment_reply_id': replyId, 'read': read},
+    );
+  }
+
+  Future<void> markMentionRead(int mentionId, bool read) async {
+    await _api.post(
+      '/api/v3/user/mention/mark_as_read',
+      body: {'person_mention_id': mentionId, 'read': read},
+    );
+  }
+
+  Future<PrivateMessagePage> getPrivateMessages({
+    int page = 1,
+    int limit = 50,
+    bool unreadOnly = false,
+  }) async {
+    final json = await _api.get(
+      '/api/v3/private_message/list',
+      query: <String, Object?>{
+        'page': page,
+        'limit': limit,
+        'unread_only': unreadOnly,
+      },
+    );
+    final parsed = PrivateMessagePage.fromJson(json);
+    return PrivateMessagePage(
+      messages: parsed.messages,
+      nextPage: _nextPage(json, page, limit, 'private_messages'),
+    );
+  }
+
+  Future<PrivateMessageView> sendPrivateMessage({
+    required int recipientId,
+    required String content,
+  }) async {
+    final json = await _api.post(
+      '/api/v3/private_message',
+      body: {
+        'recipient_id': recipientId,
+        'content': content.trim(),
+      },
+    );
+    return PrivateMessageView.fromJson(
+      jsonMap(json['private_message_view']),
+    );
+  }
+
+  Future<void> markPrivateMessageRead(int messageId, bool read) async {
+    await _api.post(
+      '/api/v3/private_message/mark_as_read',
+      body: {'private_message_id': messageId, 'read': read},
+    );
+  }
+
+  Future<UnreadCount> getUnreadCount() async {
+    return UnreadCount.fromJson(await _api.get('/api/v3/user/unread_count'));
+  }
+
+  int? _nextPage(JsonMap json, int currentPage, int limit, String key) {
+    final raw = jsonIntOrNull(json['next_page']);
+    if (raw != null) return raw;
+    final list = json[key];
+    if (list is List && list.length >= limit) return currentPage + 1;
+    return null;
+  }
+}

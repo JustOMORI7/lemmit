@@ -1,0 +1,221 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../core/theme/app_colors.dart';
+import '../core/utils/relative_time.dart';
+
+class VotePill extends StatelessWidget {
+  const VotePill({
+    super.key,
+    required this.score,
+    required this.myVote,
+    required this.onVote,
+    this.enabled = true,
+    this.compact = false,
+  });
+
+  final int score;
+  final int myVote;
+  final ValueChanged<int> onVote;
+  final bool enabled;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final upColor = myVote == 1 ? AppColors.accent : AppColors.textSecondary;
+    final downColor =
+        myVote == -1 ? AppColors.downvote : AppColors.textSecondary;
+
+    return _PillSurface(
+      child: Row(
+        children: [
+          Expanded(
+            child: _VoteButton(
+              semanticLabel: 'Upvote',
+              onTap: enabled ? () => onVote(1) : null,
+              child: Icon(
+                Icons.arrow_upward_rounded,
+                size: compact ? 18 : 19,
+                color: upColor,
+              ),
+            ),
+          ),
+          Text(
+            RelativeTime.compactCount(score),
+            style: TextStyle(
+              color: myVote == 0
+                  ? AppColors.textSecondary
+                  : myVote == 1
+                      ? AppColors.accent
+                      : AppColors.downvote,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          Expanded(
+            child: _VoteButton(
+              semanticLabel: 'Downvote',
+              onTap: enabled ? () => onVote(-1) : null,
+              child: Icon(
+                Icons.arrow_downward_rounded,
+                size: compact ? 18 : 19,
+                color: downColor,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class CountPill extends StatelessWidget {
+  const CountPill({
+    super.key,
+    required this.icon,
+    required this.count,
+    required this.onTap,
+    this.active = false,
+    this.compact = false,
+    this.semanticLabel,
+  });
+
+  final IconData icon;
+  final int count;
+  final VoidCallback? onTap;
+  final bool active;
+  final bool compact;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return _PillSurface(
+      onTap: onTap,
+      semanticLabel: semanticLabel ?? 'Comments',
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            icon,
+            size: compact ? 18 : 19,
+            color: active ? AppColors.accent : AppColors.textSecondary,
+          ),
+          if (count > 0) ...[
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                RelativeTime.compactCount(count),
+                maxLines: 1,
+                overflow: TextOverflow.clip,
+                style: TextStyle(
+                  color: active ? AppColors.accent : AppColors.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class IconActionPill extends StatelessWidget {
+  const IconActionPill({
+    super.key,
+    required this.icon,
+    required this.onTap,
+    this.active = false,
+    this.semanticLabel,
+    this.tooltip,
+  });
+
+  final IconData icon;
+  final VoidCallback? onTap;
+  final bool active;
+  final String? semanticLabel;
+  final String? tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final button = _PillSurface(
+      onTap: onTap,
+      semanticLabel: semanticLabel ?? tooltip,
+      child: Center(
+        child: Icon(
+          icon,
+          size: 18,
+          color: active ? AppColors.accent : AppColors.textSecondary,
+        ),
+      ),
+    );
+    if (tooltip == null) return button;
+    return Tooltip(message: tooltip!, child: button);
+  }
+}
+
+class _PillSurface extends StatelessWidget {
+  const _PillSurface({
+    this.child,
+    this.onTap,
+    this.semanticLabel,
+  });
+
+  final Widget? child;
+  final VoidCallback? onTap;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: onTap != null,
+      label: semanticLabel,
+      child: Material(
+        color: AppColors.surfaceRaised,
+        borderRadius: BorderRadius.circular(19),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            height: 38,
+            width: double.infinity,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _VoteButton extends StatelessWidget {
+  const _VoteButton({
+    required this.child,
+    required this.onTap,
+    required this.semanticLabel,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final String semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      child: InkResponse(
+        onTap: onTap,
+        radius: 20,
+        containedInkWell: true,
+        child: SizedBox(
+          height: 38,
+          width: 38,
+          child: Center(child: child),
+        ),
+      ),
+    );
+  }
+}
