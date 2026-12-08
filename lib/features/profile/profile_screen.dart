@@ -110,8 +110,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       body: SafeArea(
         top: false,
         child: RefreshIndicator(
-          color: AppColors.accent,
-          backgroundColor: AppColors.surface,
+          color: context.colors.accent,
+          backgroundColor: context.colors.surface,
           onRefresh: _refresh,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -200,9 +200,9 @@ class _ProfileCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -225,8 +225,8 @@ class _ProfileCard extends StatelessWidget {
                       person.displayNameOrName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
+                      style: TextStyle(
+                        color: context.colors.textPrimary,
                         fontSize: 19,
                         fontWeight: FontWeight.w800,
                       ),
@@ -236,8 +236,8 @@ class _ProfileCard extends StatelessWidget {
                       'u/${person.name}@${person.instanceLabel.isEmpty ? session.instanceHost : person.instanceLabel}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
+                      style: TextStyle(
+                        color: context.colors.textMuted,
                         fontSize: 11.5,
                       ),
                     ),
@@ -245,8 +245,8 @@ class _ProfileCard extends StatelessWidget {
                       const SizedBox(height: 5),
                       Text(
                         'Joined ${RelativeTime.long(joined)}',
-                        style: const TextStyle(
-                          color: AppColors.textFaint,
+                        style: TextStyle(
+                          color: context.colors.textFaint,
                           fontSize: 10.5,
                         ),
                       ),
@@ -259,16 +259,16 @@ class _ProfileCard extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                   decoration: BoxDecoration(
-                    color: AppColors.accent.withValues(alpha: 0.14),
+                    color: context.colors.accent.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
-                      color: AppColors.accent.withValues(alpha: 0.4),
+                      color: context.colors.accent.withValues(alpha: 0.4),
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     'ADMIN',
                     style: TextStyle(
-                      color: AppColors.accent,
+                      color: context.colors.accent,
                       fontSize: 8,
                       fontWeight: FontWeight.w800,
                     ),
@@ -280,8 +280,8 @@ class _ProfileCard extends StatelessWidget {
             const SizedBox(height: 14),
             Text(
               person.bio!.trim(),
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.colors.textSecondary,
                 fontSize: 12.5,
                 height: 1.5,
               ),
@@ -309,8 +309,8 @@ class _ProfileCard extends StatelessWidget {
               if (site != null)
                 Text(
                   site.name,
-                  style: const TextStyle(
-                    color: AppColors.textFaint,
+                  style: TextStyle(
+                    color: context.colors.textFaint,
                     fontSize: 10.5,
                   ),
                 ),
@@ -337,8 +337,8 @@ class _ProfileStat extends StatelessWidget {
       children: [
         Text(
           value,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
+          style: TextStyle(
+            color: context.colors.textPrimary,
             fontSize: 16,
             fontWeight: FontWeight.w800,
           ),
@@ -346,7 +346,7 @@ class _ProfileStat extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           label,
-          style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+          style: TextStyle(color: context.colors.textMuted, fontSize: 10.5),
         ),
       ],
     );
@@ -364,9 +364,9 @@ class _AnonymousCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -378,12 +378,12 @@ class _AnonymousCard extends StatelessWidget {
                 height: 52,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.surfaceRaised,
-                  border: Border.all(color: AppColors.borderStrong),
+                  color: context.colors.surfaceRaised,
+                  border: Border.all(color: context.colors.borderStrong),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.person_outline_rounded,
-                  color: AppColors.textMuted,
+                  color: context.colors.textMuted,
                   size: 26,
                 ),
               ),
@@ -392,10 +392,10 @@ class _AnonymousCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Browsing anonymously',
                       style: TextStyle(
-                        color: AppColors.textPrimary,
+                        color: context.colors.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                       ),
@@ -403,8 +403,8 @@ class _AnonymousCard extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       host,
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
+                      style: TextStyle(
+                        color: context.colors.textMuted,
                         fontSize: 11.5,
                       ),
                     ),
@@ -414,10 +414,10 @@ class _AnonymousCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Sign in to vote, comment, create posts, follow communities and use the inbox.',
             style: TextStyle(
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
               fontSize: 12.5,
               height: 1.5,
             ),
@@ -442,9 +442,9 @@ class _MenuSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -481,7 +481,7 @@ class _MenuItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color =
-        destructive ? const Color(0xFFFF8A8A) : AppColors.textSecondary;
+        destructive ? const Color(0xFFFF8A8A) : context.colors.textSecondary;
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -499,7 +499,7 @@ class _MenuItem extends StatelessWidget {
                     style: TextStyle(
                       color: destructive
                           ? const Color(0xFFFF8A8A)
-                          : AppColors.textPrimary,
+                          : context.colors.textPrimary,
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -509,18 +509,18 @@ class _MenuItem extends StatelessWidget {
                     subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textMuted,
+                    style: TextStyle(
+                      color: context.colors.textMuted,
                       fontSize: 10.5,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
               size: 19,
-              color: AppColors.textFaint,
+              color: context.colors.textFaint,
             ),
           ],
         ),
@@ -577,17 +577,18 @@ class _PrivacyNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(Icons.shield_outlined, size: 15, color: AppColors.textFaint),
+        Icon(Icons.shield_outlined, size: 15, color: context.colors.textFaint),
         SizedBox(width: 8),
         Expanded(
           child: Text(
             'lemmit stores only your session token, in Android secure storage. '
-            'Passwords are never saved, and NSFW content is always hidden.',
+            'Passwords are never saved, and sensitive content is hidden by '
+            'default (change it in Settings → Content).',
             style: TextStyle(
-              color: AppColors.textFaint,
+              color: context.colors.textFaint,
               fontSize: 10.5,
               height: 1.45,
             ),

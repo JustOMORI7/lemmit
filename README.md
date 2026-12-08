@@ -6,19 +6,28 @@ the real Lemmy v3 HTTP API. The interface is dark-only and tuned to the supplied
 
 ## Features
 
+- **Customization**: six full themes (Ember, Midnight, AMOLED, Forest, Rosé and
+  a light Paper theme), eight accent colors, text scaling, compact cards,
+  default feed/sort choices, haptics and remembered tabs.
+- **Content controls**: sensitive content can be hidden, blurred behind a
+  tap-to-reveal overlay, or shown. Feed images can load always, on Wi-Fi only,
+  or never. Markdown images can optionally render inline.
 - **Home feed** with All / Local / Subscribed listings, sort selection, pull to
   refresh and cursor-based infinite scrolling (page-number fallback for older
   instances).
 - **Discover** with popular-community browsing, debounced search across posts,
   comments, communities and users, and paginated results.
 - **Post detail** with vote/save actions, markdown rendering, cached images,
-  threaded comments, sorting, collapsing and inline replies.
+  threaded comments with pagination ("load more"), sorting, collapsing and
+  inline replies. Comment actions use larger, easier tap targets.
 - **Create** posts with community picking, optional URL or markdown body.
 - **Chat** built on Lemmy private messages, grouped into conversations with
   read state and sending.
 - **Inbox** with replies and mentions, unread badges and mark-as-read.
+- **Drawer communities**: communities you follow and locally favorited
+  communities are listed in the hamburger menu, with instant cached rendering.
 - **Profile and settings**: session view, saved posts, instance switching,
-  sign out and privacy information.
+  sign out, cache controls, settings reset and privacy information.
 - **Onboarding** with recommended instances or any custom HTTPS instance, then
   anonymous browsing or sign-in.
 - Loading, empty, error and offline states throughout, plus badge counts,
@@ -33,11 +42,13 @@ the real Lemmy v3 HTTP API. The interface is dark-only and tuned to the supplied
   are never persisted.
 - No analytics, telemetry or ad SDKs. No tokens, passwords or response bodies
   are logged.
-- NSFW posts and communities are filtered client-side everywhere, including
-  feeds, comments, search, community pages, profiles and inbox. There is no
-  NSFW bypass control.
-- Images embedded in federated markdown are rendered as tappable placeholders
-  instead of loading automatically, preventing tracking pixels.
+- Sensitive content defaults to **hidden** and is filtered client-side
+  everywhere (feeds, search, community pages, profiles, inbox). Users can
+  optionally blur or show it in Settings.
+- Images embedded in federated markdown render as tap-to-open placeholders by
+  default, preventing tracking pixels. Inline loading is opt-in.
+- Releases are signed with a local release keystore (`android/key.properties`,
+  git-ignored) when present; the build falls back to debug signing otherwise.
 
 ## Architecture
 
@@ -48,15 +59,18 @@ lib/
   core/
     api/                        HTTP transport and typed API errors
     config/                     Recommended instances
+    content/                    Sensitive-content policy
+    settings/                   Persisted user settings
     state/                      Shared ChangeNotifier base
     storage/                    Secure token and preference stores
-    theme/                      Colors and Material 3 dark theme
-    utils/                      URL validation, JSON and time helpers
+    theme/                      Palettes, ThemeExtension and Material 3 themes
+    utils/                      URL validation, JSON, time and haptics helpers
   data/
     models/                     Typed Lemmy v3 models
     repositories/               All Lemmy endpoint calls
   features/
     auth/                       Login and auth gate
+    communities/                Joined and favorite communities
     chat/                       Private-message controllers/screens
     community/                  Community screen
     create/                     Post composer
@@ -85,7 +99,8 @@ never build API URLs or parse raw JSON; all HTTP calls go through
 - `shared_preferences` – instance and onboarding preferences
 - `cached_network_image` – image loading and caching
 - `flutter_markdown` – federated markdown rendering
-- `connectivity_plus` – offline banner
+- `connectivity_plus` – offline banner and Wi-Fi image policy
+- `flutter_cache_manager` – clears cached images from Settings
 - `url_launcher` – external links
 - `material_ui` – Material 3 widgets used by this Flutter version
 
@@ -126,9 +141,9 @@ does not return `next_page`.
 - Automated verification here covered formatting, static analysis, unit/widget
   tests and APK builds. The app was **not** run on a physical Android device or
   emulator in this environment.
-- Comment threads fetch the first 80 comments; deeper paging is not implemented.
+- Comment threads paginate 50 at a time with an explicit "load more" action.
 - Federated search and feeds are limited to the connected instance's API.
-- No push notifications; unread badges refresh on launch, sign-in, app resume
-  and explicit refresh.
-- The release APK is debug-signed until a distribution keystore is configured.
-- NSFW content is always hidden and cannot be enabled.
+- No push notifications yet. Lemmy v3 has no push API; real push requires a
+  UnifiedPush distributor plus a gateway. Unread badges refresh on launch,
+  sign-in, app resume and explicit refresh. A local release keystore is used
+  for this build.

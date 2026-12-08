@@ -21,9 +21,10 @@ class VotePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final upColor = myVote == 1 ? AppColors.accent : AppColors.textSecondary;
+    final upColor =
+        myVote == 1 ? context.colors.accent : context.colors.textSecondary;
     final downColor =
-        myVote == -1 ? AppColors.downvote : AppColors.textSecondary;
+        myVote == -1 ? context.colors.downvote : context.colors.textSecondary;
 
     return _PillSurface(
       child: Row(
@@ -43,10 +44,10 @@ class VotePill extends StatelessWidget {
             RelativeTime.compactCount(score),
             style: TextStyle(
               color: myVote == 0
-                  ? AppColors.textSecondary
+                  ? context.colors.textSecondary
                   : myVote == 1
-                      ? AppColors.accent
-                      : AppColors.downvote,
+                      ? context.colors.accent
+                      : context.colors.downvote,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
@@ -97,7 +98,8 @@ class CountPill extends StatelessWidget {
           Icon(
             icon,
             size: compact ? 18 : 19,
-            color: active ? AppColors.accent : AppColors.textSecondary,
+            color:
+                active ? context.colors.accent : context.colors.textSecondary,
           ),
           if (count > 0) ...[
             const SizedBox(width: 6),
@@ -107,7 +109,9 @@ class CountPill extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.clip,
                 style: TextStyle(
-                  color: active ? AppColors.accent : AppColors.textSecondary,
+                  color: active
+                      ? context.colors.accent
+                      : context.colors.textSecondary,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -145,7 +149,7 @@ class IconActionPill extends StatelessWidget {
         child: Icon(
           icon,
           size: 18,
-          color: active ? AppColors.accent : AppColors.textSecondary,
+          color: active ? context.colors.accent : context.colors.textSecondary,
         ),
       ),
     );
@@ -171,7 +175,7 @@ class _PillSurface extends StatelessWidget {
       button: onTap != null,
       label: semanticLabel,
       child: Material(
-        color: AppColors.surfaceRaised,
+        color: context.colors.surfaceRaised,
         borderRadius: BorderRadius.circular(19),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

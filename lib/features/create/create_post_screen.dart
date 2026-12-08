@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/content/content_policy.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/community.dart';
 import '../../data/models/enums.dart';
@@ -46,7 +47,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     final selected = await showModalBottomSheet<CommunityView>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.colors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -115,7 +116,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         title: const Text('Post published'),
         content: Text(
           'Your post is live in c/${post.community.name}.',
-          style: const TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: context.colors.textSecondary),
         ),
         actions: [
           TextButton(
@@ -153,10 +154,10 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
 
     return Scaffold(
       appBar: LemmitAppBar(
-        title: const Text(
+        title: Text(
           'Create post',
           style: TextStyle(
-            color: AppColors.textPrimary,
+            color: context.colors.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.3,
@@ -263,8 +264,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                   maxLines: 16,
                   textCapitalization: TextCapitalization.sentences,
                   keyboardType: TextInputType.multiline,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: context.colors.textPrimary,
                     fontSize: 13.5,
                     height: 1.5,
                   ),
@@ -278,25 +279,25 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: context.colors.surface,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: context.colors.border),
                   ),
-                  child: const Row(
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Icon(
                         Icons.visibility_off_outlined,
                         size: 17,
-                        color: AppColors.textMuted,
+                        color: context.colors.textMuted,
                       ),
                       SizedBox(width: 9),
                       Expanded(
                         child: Text(
-                          'NSFW posts and communities are hidden in lemmit. '
-                          'Posts created here are always marked safe.',
+                          'Posts created here are always marked safe. You can '
+                          'adjust how sensitive content is shown in Settings.',
                           style: TextStyle(
-                            color: AppColors.textMuted,
+                            color: context.colors.textMuted,
                             fontSize: 10.5,
                             height: 1.45,
                           ),
@@ -341,7 +342,7 @@ class _CommunitySelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surface,
+      color: context.colors.surface,
       borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -352,8 +353,8 @@ class _CommunitySelector extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: community == null
-                  ? AppColors.borderStrong
-                  : AppColors.accent.withValues(alpha: 0.5),
+                  ? context.colors.borderStrong
+                  : context.colors.accent.withValues(alpha: 0.5),
             ),
           ),
           child: Row(
@@ -363,14 +364,14 @@ class _CommunitySelector extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceRaised,
+                    color: context.colors.surfaceRaised,
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: context.colors.border),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.groups_2_outlined,
                     size: 19,
-                    color: AppColors.textMuted,
+                    color: context.colors.textMuted,
                   ),
                 )
               else
@@ -390,8 +391,8 @@ class _CommunitySelector extends StatelessWidget {
                           : 'c/${community!.community.name}',
                       style: TextStyle(
                         color: community == null
-                            ? AppColors.textSecondary
-                            : AppColors.textPrimary,
+                            ? context.colors.textSecondary
+                            : context.colors.textPrimary,
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
                       ),
@@ -403,18 +404,18 @@ class _CommunitySelector extends StatelessWidget {
                           : community!.community.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
+                      style: TextStyle(
+                        color: context.colors.textMuted,
                         fontSize: 10.5,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
                 size: 20,
-                color: AppColors.textFaint,
+                color: context.colors.textFaint,
               ),
             ],
           ),
@@ -442,14 +443,14 @@ class _SignedOutPrompt extends StatelessWidget {
               width: 66,
               height: 66,
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: context.colors.surface,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: context.colors.border),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.edit_outlined,
                 size: 30,
-                color: AppColors.accent,
+                color: context.colors.accent,
               ),
             ),
             const SizedBox(height: 18),
@@ -459,11 +460,11 @@ class _SignedOutPrompt extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Sign in to create posts and start new discussions.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColors.textMuted,
+                color: context.colors.textMuted,
                 fontSize: 12,
               ),
             ),
@@ -567,10 +568,9 @@ class _CommunityPickerSheetState extends State<_CommunityPickerSheet> {
         );
       }
       if (!mounted) return;
+      final policy = ContentPolicy.of(context);
       setState(() {
-        _communities = page.communities
-            .where((community) => !community.community.isNsfw)
-            .toList();
+        _communities = policy.visibleCommunities(page.communities);
         _loading = false;
       });
     } on Object catch (error) {
@@ -606,10 +606,9 @@ class _CommunityPickerSheetState extends State<_CommunityPickerSheet> {
             limit: 30,
           );
       if (!mounted || _query.trim() != text) return;
+      final policy = ContentPolicy.of(context);
       setState(() {
-        _communities = results.communities
-            .where((community) => !community.community.isNsfw)
-            .toList();
+        _communities = policy.visibleCommunities(results.communities);
         _loading = false;
       });
     } on Object catch (error) {
@@ -635,18 +634,18 @@ class _CommunityPickerSheetState extends State<_CommunityPickerSheet> {
               width: 38,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.borderStrong,
+                color: context.colors.borderStrong,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(18, 14, 18, 8),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Choose a community',
                   style: TextStyle(
-                    color: AppColors.textPrimary,
+                    color: context.colors.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),
@@ -703,8 +702,8 @@ class _CommunityPickerSheetState extends State<_CommunityPickerSheet> {
           ),
           title: Text(
             'c/${community.community.name}',
-            style: const TextStyle(
-              color: AppColors.textPrimary,
+            style: TextStyle(
+              color: context.colors.textPrimary,
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -713,16 +712,16 @@ class _CommunityPickerSheetState extends State<_CommunityPickerSheet> {
             community.community.title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.textMuted,
+            style: TextStyle(
+              color: context.colors.textMuted,
               fontSize: 10.5,
             ),
           ),
           trailing: community.isSubscribed
-              ? const Icon(
+              ? Icon(
                   Icons.check_circle_rounded,
                   size: 18,
-                  color: AppColors.accent,
+                  color: context.colors.accent,
                 )
               : null,
           onTap: () => Navigator.pop(context, community),

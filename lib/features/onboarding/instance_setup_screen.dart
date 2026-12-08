@@ -169,7 +169,7 @@ class _ConnectView extends StatelessWidget {
           'A native Lemmy client for Android',
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.textMuted,
+                color: context.colors.textMuted,
                 fontSize: 13,
               ),
         ),
@@ -182,7 +182,7 @@ class _ConnectView extends StatelessWidget {
         Text(
           'Lemmy is federated. Any instance can follow communities across the network.',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.textMuted,
+                color: context.colors.textMuted,
                 height: 1.45,
               ),
         ),
@@ -202,10 +202,10 @@ class _ConnectView extends StatelessWidget {
             suffixIcon: hasExistingInstance
                 ? Tooltip(
                     message: 'Current instance',
-                    child: const Icon(
+                    child: Icon(
                       Icons.check_circle_rounded,
                       size: 18,
-                      color: AppColors.accent,
+                      color: context.colors.accent,
                     ),
                   )
                 : null,
@@ -242,7 +242,7 @@ class _ConnectView extends StatelessWidget {
             Text(
               'Popular instances',
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: AppColors.textMuted,
+                    color: context.colors.textMuted,
                     letterSpacing: 0.2,
                   ),
             ),
@@ -261,17 +261,17 @@ class _ConnectView extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.shield_outlined,
               size: 14,
-              color: AppColors.textFaint,
+              color: context.colors.textFaint,
             ),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
                 'HTTPS only. No analytics or telemetry.',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.textFaint,
+                      color: context.colors.textFaint,
                       fontSize: 10.5,
                     ),
               ),
@@ -312,9 +312,9 @@ class _ConnectedView extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: context.colors.surface,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: context.colors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -325,15 +325,15 @@ class _ConnectedView extends StatelessWidget {
                     width: 46,
                     height: 46,
                     decoration: BoxDecoration(
-                      color: AppColors.accent.withValues(alpha: 0.16),
+                      color: context.colors.accent.withValues(alpha: 0.16),
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: AppColors.accent.withValues(alpha: 0.4),
+                        color: context.colors.accent.withValues(alpha: 0.4),
                       ),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.check_rounded,
-                      color: AppColors.accent,
+                      color: context.colors.accent,
                       size: 26,
                     ),
                   ),
@@ -353,7 +353,7 @@ class _ConnectedView extends StatelessWidget {
                           session.instanceHost,
                           style:
                               Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: AppColors.textMuted,
+                                    color: context.colors.textMuted,
                                   ),
                         ),
                       ],
@@ -386,8 +386,8 @@ class _ConnectedView extends StatelessWidget {
                 const SizedBox(height: 14),
                 Text(
                   'Lemmy ${site.version}',
-                  style: const TextStyle(
-                    color: AppColors.textFaint,
+                  style: TextStyle(
+                    color: context.colors.textFaint,
                     fontSize: 10.5,
                   ),
                 ),
@@ -430,8 +430,8 @@ class _Stat extends StatelessWidget {
       children: [
         Text(
           value,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
+          style: TextStyle(
+            color: context.colors.textPrimary,
             fontSize: 16,
             fontWeight: FontWeight.w700,
           ),
@@ -439,7 +439,7 @@ class _Stat extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           label,
-          style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
+          style: TextStyle(color: context.colors.textMuted, fontSize: 11),
         ),
       ],
     );
@@ -463,8 +463,8 @@ class _InstanceTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: selected
-            ? AppColors.accent.withValues(alpha: 0.1)
-            : AppColors.surface,
+            ? context.colors.accent.withValues(alpha: 0.1)
+            : context.colors.surface,
         borderRadius: BorderRadius.circular(14),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -474,7 +474,7 @@ class _InstanceTile extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: selected ? AppColors.accent : AppColors.border,
+                color: selected ? context.colors.accent : context.colors.border,
               ),
             ),
             child: Row(
@@ -483,15 +483,15 @@ class _InstanceTile extends StatelessWidget {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceRaised,
+                    color: context.colors.surfaceRaised,
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: context.colors.border),
                   ),
                   alignment: Alignment.center,
                   child: Text(
                     instance.name.substring(0, 1).toUpperCase(),
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
+                    style: TextStyle(
+                      color: context.colors.textPrimary,
                       fontWeight: FontWeight.w700,
                       fontSize: 15,
                     ),
@@ -504,8 +504,8 @@ class _InstanceTile extends StatelessWidget {
                     children: [
                       Text(
                         instance.name,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
+                        style: TextStyle(
+                          color: context.colors.textPrimary,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                         ),
@@ -515,8 +515,8 @@ class _InstanceTile extends StatelessWidget {
                         instance.description,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textMuted,
+                        style: TextStyle(
+                          color: context.colors.textMuted,
                           fontSize: 11,
                         ),
                       ),
@@ -524,16 +524,16 @@ class _InstanceTile extends StatelessWidget {
                   ),
                 ),
                 if (selected)
-                  const Icon(
+                  Icon(
                     Icons.check_circle_rounded,
-                    color: AppColors.accent,
+                    color: context.colors.accent,
                     size: 19,
                   )
                 else
                   Text(
                     InstanceUrl.hostOf(instance.url),
-                    style: const TextStyle(
-                      color: AppColors.textFaint,
+                    style: TextStyle(
+                      color: context.colors.textFaint,
                       fontSize: 10,
                     ),
                   ),

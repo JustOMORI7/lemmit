@@ -1,30 +1,49 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lemmit/core/theme/app_theme.dart';
+import 'package:lemmit/core/theme/lemmit_colors.dart';
+import 'package:lemmit/widgets/sensitive_reveal.dart';
+import 'package:lemmit/widgets/state_views.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:lemmit/main.dart';
-
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('renders an empty state inside a themed app', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.build(LemmitColors.base(LemmitThemeId.ember)),
+        home: const Scaffold(
+          body: EmptyView(
+            icon: Icons.forum_outlined,
+            title: 'Nothing here yet',
+            message: 'Try another listing.',
+          ),
+        ),
+      ),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('Nothing here yet'), findsOneWidget);
+    expect(find.text('Try another listing.'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+  testWidgets('sensitive reveal blurs then reveals on tap', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.build(LemmitColors.base(LemmitThemeId.ember)),
+        home: const Scaffold(
+          body: SensitiveReveal(
+            child: SizedBox(height: 220, child: Text('secret post')),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Sensitive content'), findsOneWidget);
+    expect(find.text('Tap to reveal'), findsOneWidget);
+
+    await tester.tap(find.byType(SensitiveReveal));
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Sensitive content'), findsNothing);
+    expect(find.text('secret post'), findsOneWidget);
   });
 }

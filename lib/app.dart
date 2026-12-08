@@ -1,12 +1,14 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'core/api/api_client.dart';
+import 'core/settings/settings_controller.dart';
 import 'core/storage/preferences_store.dart';
 import 'core/storage/secure_token_store.dart';
 import 'core/theme/app_colors.dart';
-import 'core/theme/app_theme.dart';
 import 'data/repositories/lemmy_repository.dart';
+import 'features/communities/communities_controller.dart';
 import 'features/onboarding/instance_setup_screen.dart';
 import 'features/shell/app_shell.dart';
 import 'features/shell/connectivity_controller.dart';
@@ -14,12 +16,15 @@ import 'features/shell/lemmit_app_bar.dart';
 import 'features/shell/session_controller.dart';
 
 class LemmitApp extends StatelessWidget {
-  const LemmitApp({super.key});
+  const LemmitApp({super.key, required this.settings});
+
+  final SettingsController settings;
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider<SettingsController>.value(value: settings),
         Provider<ApiClient>(
           create: (_) => ApiClient(),
           dispose: (_, client) => client.close(),
@@ -41,17 +46,48 @@ class LemmitApp extends StatelessWidget {
             return controller;
           },
         ),
+        ChangeNotifierProvider<CommunitiesController>(
+          create: (context) => CommunitiesController(
+            repository: context.read<LemmyRepository>(),
+            session: context.read<SessionController>(),
+          ),
+        ),
         ChangeNotifierProvider<ConnectivityController>(
           create: (_) => ConnectivityController(),
         ),
       ],
-      child: MaterialApp(
-        title: 'lemmit',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.dark(),
-        darkTheme: AppTheme.dark(),
-        themeMode: ThemeMode.dark,
-        home: const _RootGate(),
+      child: ListenableBuilder(
+        listenable: settings,
+        builder: (context, _) {
+          final theme = settings.theme;
+          return MaterialApp(
+            title: 'lemmit',
+            debugShowCheckedModeBanner: false,
+            theme: theme,
+            darkTheme: theme,
+            themeMode: settings.isLight ? ThemeMode.light : ThemeMode.dark,
+            builder: (context, child) {
+              final media = MediaQuery.of(context);
+              final overlay = (settings.isLight
+                      ? SystemUiOverlayStyle.dark
+                      : SystemUiOverlayStyle.light)
+                  .copyWith(
+                statusBarColor: Colors.transparent,
+                systemNavigationBarColor: theme.scaffoldBackgroundColor,
+                systemNavigationBarIconBrightness:
+                    settings.isLight ? Brightness.dark : Brightness.light,
+              );
+              return AnnotatedRegion<SystemUiOverlayStyle>(
+                value: overlay,
+                child: MediaQuery(
+                  data: media.copyWith(textScaler: settings.textScaler),
+                  child: child ?? const SizedBox.shrink(),
+                ),
+              );
+            },
+            home: const _RootGate(),
+          );
+        },
       ),
     );
   }
@@ -78,19 +114,22 @@ class _SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      backgroundColor: AppColors.background,
+    return Scaffold(
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              LemmitWordmark(fontSize: 34),
-              SizedBox(height: 26),
+              const LemmitWordmark(fontSize: 34),
+              const SizedBox(height: 26),
               SizedBox(
                 width: 22,
                 height: 22,
-                child: CircularProgressIndicator(strokeWidth: 2.2),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.2,
+                  color: context.colors.accent,
+                ),
               ),
             ],
           ),

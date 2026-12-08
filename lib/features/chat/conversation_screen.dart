@@ -136,8 +136,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
     }
 
     return RefreshIndicator(
-      color: AppColors.accent,
-      backgroundColor: AppColors.surface,
+      color: context.colors.accent,
+      backgroundColor: context.colors.surface,
       onRefresh: _controller.refresh,
       child: Center(
         child: ConstrainedBox(
@@ -170,9 +170,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
   Widget _buildComposer(SessionController session) {
     return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        border: Border(top: BorderSide(color: context.colors.border)),
       ),
       child: SafeArea(
         top: false,
@@ -190,8 +190,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
                         maxLines: 5,
                         textCapitalization: TextCapitalization.sentences,
                         keyboardType: TextInputType.multiline,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
+                        style: TextStyle(
+                          color: context.colors.textPrimary,
                           fontSize: 13.5,
                         ),
                         decoration: const InputDecoration(
@@ -236,12 +236,13 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   ],
                 ),
               )
-            : const Padding(
+            : Padding(
                 padding: EdgeInsets.all(14),
                 child: Text(
                   'Sign in to send private messages.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                  style:
+                      TextStyle(color: context.colors.textMuted, fontSize: 12),
                 ),
               ),
       ),
@@ -273,8 +274,9 @@ class _MessageBubble extends StatelessWidget {
       ),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       decoration: BoxDecoration(
-        color:
-            mine ? AppColors.accent.withValues(alpha: 0.16) : AppColors.surface,
+        color: mine
+            ? context.colors.accent.withValues(alpha: 0.16)
+            : context.colors.surface,
         borderRadius: BorderRadius.only(
           topLeft: const Radius.circular(15),
           topRight: const Radius.circular(15),
@@ -283,8 +285,8 @@ class _MessageBubble extends StatelessWidget {
         ),
         border: Border.all(
           color: mine
-              ? AppColors.accent.withValues(alpha: 0.38)
-              : AppColors.border,
+              ? context.colors.accent.withValues(alpha: 0.38)
+              : context.colors.border,
         ),
       ),
       child: Column(
@@ -299,8 +301,8 @@ class _MessageBubble extends StatelessWidget {
           const SizedBox(height: 3),
           Text(
             time,
-            style: const TextStyle(
-              color: AppColors.textFaint,
+            style: TextStyle(
+              color: context.colors.textFaint,
               fontSize: 9,
             ),
           ),

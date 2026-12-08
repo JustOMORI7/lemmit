@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/content/content_policy.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/post.dart';
 import '../../data/repositories/lemmy_repository.dart';
@@ -185,19 +186,21 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
     return AnimatedBuilder(
       animation: feed,
       builder: (context, _) {
-        if (feed.initialLoading && feed.posts.isEmpty) {
+        final policy = ContentPolicy.of(context);
+        final posts = policy.visiblePosts(feed.posts);
+        if (feed.initialLoading && posts.isEmpty) {
           return const LoadingView(message: 'Loading saved posts…');
         }
-        if (feed.error != null && feed.posts.isEmpty) {
+        if (feed.error != null && posts.isEmpty) {
           return ErrorView(
             message: ApiException.friendly(feed.error!),
             onRetry: feed.loadInitial,
           );
         }
-        if (feed.posts.isEmpty) {
+        if (posts.isEmpty) {
           return RefreshIndicator(
-            color: AppColors.accent,
-            backgroundColor: AppColors.surface,
+            color: context.colors.accent,
+            backgroundColor: context.colors.surface,
             onRefresh: feed.refresh,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -216,8 +219,8 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
           );
         }
         return RefreshIndicator(
-          color: AppColors.accent,
-          backgroundColor: AppColors.surface,
+          color: context.colors.accent,
+          backgroundColor: context.colors.surface,
           onRefresh: feed.refresh,
           child: Center(
             child: ConstrainedBox(
@@ -225,9 +228,9 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
               child: ListView.builder(
                 controller: _scroll,
                 physics: const AlwaysScrollableScrollPhysics(),
-                itemCount: feed.posts.length + 1,
+                itemCount: posts.length + 1,
                 itemBuilder: (context, index) {
-                  if (index == feed.posts.length) {
+                  if (index == posts.length) {
                     if (feed.loadingMore) return const ListFooterLoading();
                     if (feed.loadMoreError != null) {
                       return LoadMoreError(
@@ -237,11 +240,12 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
                     }
                     return const SizedBox(height: 24);
                   }
-                  final post = feed.posts[index];
+                  final post = posts[index];
                   return PostCard(
                     key: ValueKey(post.post.id),
                     post: post,
                     session: context.read<SessionController>(),
+                    sensitiveBlur: policy.shouldBlurPost(post),
                     onOpen: () => _openPost(post),
                     onComments: () => _openPost(post),
                     onCommunityTap: () => _openCommunity(post),

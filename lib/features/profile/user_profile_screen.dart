@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/content/content_policy.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/relative_time.dart';
 import '../../data/models/comment.dart';
@@ -54,10 +55,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       if (!mounted) return;
       setState(() {
         _personView = response.personView;
-        _posts = response.posts.where((post) => !post.isNsfw).toList();
-        _comments = response.comments
-            .where((view) => !view.post.isNsfw && !view.community.isNsfw)
-            .toList();
+        _posts = response.posts;
+        _comments = response.comments;
         _loading = false;
       });
     } on Object catch (error) {
@@ -196,8 +195,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
   Widget _buildContent(Person person, SessionController session) {
     return RefreshIndicator(
-      color: AppColors.accent,
-      backgroundColor: AppColors.surface,
+      color: context.colors.accent,
+      backgroundColor: context.colors.surface,
       onRefresh: _load,
       child: Center(
         child: ConstrainedBox(
@@ -219,8 +218,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
                   child: _TabSwitcher(
                     selected: _tab,
-                    postCount: _posts.length,
-                    commentCount: _comments.length,
+                    postCount:
+                        ContentPolicy.of(context).visiblePosts(_posts).length,
+                    commentCount: _comments
+                        .where((view) => ContentPolicy.of(context).allows(
+                              view.post.isNsfw || view.community.isNsfw,
+                            ))
+                        .length,
                     onChanged: (value) => setState(() => _tab = value),
                   ),
                 ),
@@ -238,7 +242,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
 
   List<Widget> _buildPosts(SessionController session) {
-    if (_posts.isEmpty) {
+    final policy = ContentPolicy.of(context);
+    final posts = policy.visiblePosts(_posts);
+    if (posts.isEmpty) {
       return const [
         SliverToBoxAdapter(
           child: EmptyView(
@@ -251,13 +257,14 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     }
     return [
       SliverList.builder(
-        itemCount: _posts.length,
+        itemCount: posts.length,
         itemBuilder: (context, index) {
-          final post = _posts[index];
+          final post = posts[index];
           return PostCard(
             key: ValueKey(post.post.id),
             post: post,
             session: session,
+            sensitiveBlur: policy.shouldBlurPost(post),
             onOpen: () => _openPost(post.post.id, post),
             onComments: () => _openPost(post.post.id, post),
             onCommunityTap: () {},
@@ -270,7 +277,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
 
   List<Widget> _buildComments(SessionController session) {
-    if (_comments.isEmpty) {
+    final policy = ContentPolicy.of(context);
+    final comments = _comments
+        .where((view) => policy.allows(
+              view.post.isNsfw || view.community.isNsfw,
+            ))
+        .toList(growable: false);
+    if (comments.isEmpty) {
       return const [
         SliverToBoxAdapter(
           child: EmptyView(
@@ -283,9 +296,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     }
     return [
       SliverList.builder(
-        itemCount: _comments.length,
+        itemCount: comments.length,
         itemBuilder: (context, index) {
-          final view = _comments[index];
+          final view = comments[index];
           return _UserCommentTile(
             view: view,
             instanceBase: session.instanceUrl ?? '',
@@ -343,8 +356,8 @@ class _UserHeader extends StatelessWidget {
                             person.displayNameOrName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
+                            style: TextStyle(
+                              color: context.colors.textPrimary,
                               fontSize: 20,
                               fontWeight: FontWeight.w800,
                             ),
@@ -365,8 +378,8 @@ class _UserHeader extends StatelessWidget {
                       'u/${person.name}@$instance',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
+                      style: TextStyle(
+                        color: context.colors.textMuted,
                         fontSize: 11.5,
                       ),
                     ),
@@ -374,8 +387,8 @@ class _UserHeader extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         'Joined ${RelativeTime.long(person.published)}',
-                        style: const TextStyle(
-                          color: AppColors.textFaint,
+                        style: TextStyle(
+                          color: context.colors.textFaint,
                           fontSize: 10.5,
                         ),
                       ),
@@ -389,8 +402,8 @@ class _UserHeader extends StatelessWidget {
             const SizedBox(height: 14),
             Text(
               bio,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.colors.textSecondary,
                 fontSize: 12.5,
                 height: 1.5,
               ),
@@ -439,7 +452,7 @@ class _PersonBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = accent ? AppColors.accent : AppColors.textMuted;
+    final color = accent ? context.colors.accent : context.colors.textMuted;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
       decoration: BoxDecoration(
@@ -474,8 +487,8 @@ class _UserStat extends StatelessWidget {
       children: [
         Text(
           value,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
+          style: TextStyle(
+            color: context.colors.textPrimary,
             fontSize: 14,
             fontWeight: FontWeight.w700,
           ),
@@ -483,7 +496,7 @@ class _UserStat extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           label,
-          style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+          style: TextStyle(color: context.colors.textMuted, fontSize: 10.5),
         ),
       ],
     );
@@ -508,9 +521,9 @@ class _TabSwitcher extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
       ),
       child: Row(
         children: [
@@ -545,7 +558,7 @@ class _TabButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Material(
-        color: selected ? AppColors.surfaceRaised : Colors.transparent,
+        color: selected ? context.colors.surfaceRaised : Colors.transparent,
         borderRadius: BorderRadius.circular(9),
         child: InkWell(
           onTap: onTap,
@@ -556,7 +569,9 @@ class _TabButton extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: selected ? AppColors.textPrimary : AppColors.textMuted,
+                color: selected
+                    ? context.colors.textPrimary
+                    : context.colors.textMuted,
                 fontSize: 11.5,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               ),
@@ -604,8 +619,8 @@ class _UserCommentTile extends StatelessWidget {
                         'c/${view.community.name} · ${RelativeTime.short(view.comment.published)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textMuted,
+                        style: TextStyle(
+                          color: context.colors.textMuted,
                           fontSize: 10.5,
                         ),
                       ),
@@ -614,14 +629,14 @@ class _UserCommentTile extends StatelessWidget {
                       Icons.arrow_upward_rounded,
                       size: 13,
                       color: view.myVote == 1
-                          ? AppColors.accent
-                          : AppColors.textFaint,
+                          ? context.colors.accent
+                          : context.colors.textFaint,
                     ),
                     const SizedBox(width: 3),
                     Text(
                       RelativeTime.compactCount(view.counts.score),
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
+                      style: TextStyle(
+                        color: context.colors.textMuted,
                         fontSize: 10.5,
                       ),
                     ),
@@ -638,8 +653,8 @@ class _UserCommentTile extends StatelessWidget {
                   'On: ${view.post.name}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.accent,
+                  style: TextStyle(
+                    color: context.colors.accent,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),

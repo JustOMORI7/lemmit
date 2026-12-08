@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../core/settings/settings_controller.dart';
 import '../core/theme/app_colors.dart';
 import '../core/utils/relative_time.dart';
 import '../data/models/post.dart';
@@ -9,6 +10,7 @@ import 'action_pills.dart';
 import 'avatars.dart';
 import 'markdown_view.dart';
 import 'post_media.dart';
+import 'sensitive_reveal.dart';
 
 /// Reusable post card matching the supplied home-feed reference.
 class PostCard extends StatelessWidget {
@@ -22,6 +24,7 @@ class PostCard extends StatelessWidget {
     this.onVote,
     this.onSave,
     this.session,
+    this.sensitiveBlur = false,
   });
 
   final PostView post;
@@ -32,11 +35,22 @@ class PostCard extends StatelessWidget {
   final ValueChanged<int>? onVote;
   final VoidCallback? onSave;
   final SessionController? session;
+  final bool sensitiveBlur;
 
   @override
   Widget build(BuildContext context) {
-    if (post.isNsfw) return const SizedBox.shrink();
+    final content = _content(context);
+    if (!sensitiveBlur) return content;
+    return SensitiveReveal(
+      label: 'Sensitive post',
+      borderRadius: 0,
+      child: content,
+    );
+  }
 
+  Widget _content(BuildContext context) {
+    final settings = maybeSettings(context);
+    final compact = settings?.compactCards ?? false;
     final instanceBase =
         session?.instanceUrl ?? 'https://${post.community.instanceLabel}';
     final bodyPreview = plainTextPreview(post.post.body);
@@ -46,7 +60,7 @@ class PostCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 8, 6),
+          padding: EdgeInsets.fromLTRB(16, compact ? 8 : 12, 8, 6),
           child: Row(
             children: [
               GestureDetector(
@@ -69,8 +83,8 @@ class PostCard extends StatelessWidget {
                         'c/${post.community.name}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
+                        style: TextStyle(
+                          color: context.colors.textPrimary,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
                           height: 1.2,
@@ -84,8 +98,8 @@ class PostCard extends StatelessWidget {
                         'u/${post.creator.name} · ${RelativeTime.short(post.counts.published ?? post.post.published)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textMuted,
+                        style: TextStyle(
+                          color: context.colors.textMuted,
                           fontSize: 10.5,
                           fontWeight: FontWeight.w400,
                           height: 1.2,
@@ -112,10 +126,10 @@ class PostCard extends StatelessWidget {
               children: [
                 Text(
                   post.post.name,
-                  maxLines: 3,
+                  maxLines: compact ? 2 : 3,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: context.colors.textPrimary,
                     fontSize: 16.5,
                     fontWeight: FontWeight.w700,
                     height: 1.28,
@@ -126,10 +140,10 @@ class PostCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     bodyPreview,
-                    maxLines: 4,
+                    maxLines: compact ? 2 : 4,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: TextStyle(
+                      color: context.colors.textSecondary,
                       fontSize: 13,
                       height: 1.42,
                     ),
@@ -148,6 +162,7 @@ class PostCard extends StatelessWidget {
           PostMedia(
             imageUrl: imageUrl,
             altText: post.post.altText,
+            blurred: settings?.blurMedia ?? false,
             onTap: onOpen,
           ),
         ],
@@ -228,7 +243,7 @@ class _PostMenu extends StatelessWidget {
       tooltip: 'Post options',
       padding: EdgeInsets.zero,
       iconSize: 20,
-      icon: const Icon(Icons.more_horiz_rounded, color: AppColors.textFaint),
+      icon: Icon(Icons.more_horiz_rounded, color: context.colors.textFaint),
       constraints: const BoxConstraints(minWidth: 190),
       onSelected: (value) {
         switch (value) {
@@ -290,7 +305,7 @@ class _MenuRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: AppColors.textSecondary),
+        Icon(icon, size: 18, color: context.colors.textSecondary),
         const SizedBox(width: 10),
         Text(label),
       ],
@@ -308,16 +323,16 @@ class _LinkChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
-        color: AppColors.surfaceRaised,
+        color: context.colors.surfaceRaised,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          Icon(
             Icons.link_rounded,
             size: 13,
-            color: AppColors.textMuted,
+            color: context.colors.textMuted,
           ),
           const SizedBox(width: 5),
           Flexible(
@@ -325,8 +340,8 @@ class _LinkChip extends StatelessWidget {
               host,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.textMuted,
+              style: TextStyle(
+                color: context.colors.textMuted,
                 fontSize: 10.5,
               ),
             ),

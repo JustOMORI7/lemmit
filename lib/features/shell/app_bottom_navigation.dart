@@ -31,9 +31,9 @@ class AppBottomNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        border: Border(top: BorderSide(color: context.colors.border)),
       ),
       child: SafeArea(
         top: false,
@@ -73,7 +73,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.accent : AppColors.textMuted;
+    final color = selected ? context.colors.accent : context.colors.textMuted;
     return Semantics(
       selected: selected,
       button: true,
@@ -133,15 +133,15 @@ class _Badge extends StatelessWidget {
       constraints: const BoxConstraints(minWidth: 15, minHeight: 15),
       padding: const EdgeInsets.symmetric(horizontal: 3.5, vertical: 1),
       decoration: BoxDecoration(
-        color: AppColors.accent,
+        color: context.colors.accent,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.surface, width: 1.5),
+        border: Border.all(color: context.colors.surface, width: 1.5),
       ),
       alignment: Alignment.center,
       child: Text(
         label,
-        style: const TextStyle(
-          color: Colors.white,
+        style: TextStyle(
+          color: context.colors.onAccent,
           fontSize: 8,
           fontWeight: FontWeight.w800,
           height: 1.05,

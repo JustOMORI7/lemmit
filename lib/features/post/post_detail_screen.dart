@@ -5,7 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/content/content_policy.dart';
+import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/haptics.dart';
 import '../../core/utils/relative_time.dart';
 import '../../data/models/comment.dart';
 import '../../data/models/enums.dart';
@@ -15,6 +18,7 @@ import '../../widgets/action_pills.dart';
 import '../../widgets/avatars.dart';
 import '../../widgets/markdown_view.dart';
 import '../../widgets/post_media.dart';
+import '../../widgets/sensitive_reveal.dart';
 import '../../widgets/state_views.dart';
 import '../auth/auth_gate.dart';
 import '../community/community_screen.dart';
@@ -66,15 +70,23 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     super.initState();
     _post = widget.initialPost;
     _loadingPost = _post == null;
-    _scroll = ScrollController();
+    _scroll = ScrollController()..addListener(_onScroll);
     _comments = CommentsController(
       repository: context.read<LemmyRepository>(),
       session: context.read<SessionController>(),
       postId: widget.postId,
+      sort: context.read<SettingsController>().defaultCommentSort,
     );
     _comments.load();
     if (_post == null) {
       _loadPost();
+    }
+  }
+
+  void _onScroll() {
+    if (!_scroll.hasClients) return;
+    if (_scroll.position.extentAfter < 900) {
+      _comments.loadMore();
     }
   }
 
@@ -134,6 +146,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     final post = _post;
     if (post == null) return;
     if (!await _ensureSignedIn('vote on posts') || !mounted) return;
+    hapticTap(context);
     final newVote = post.myVote == direction ? 0 : direction;
     final delta = newVote - post.myVote;
     final optimistic = post.copyWith(
@@ -155,6 +168,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     final post = _post;
     if (post == null) return;
     if (!await _ensureSignedIn('save posts') || !mounted) return;
+    hapticTap(context);
     final target = !post.saved;
     _applyPost(post.copyWith(saved: target));
     try {
@@ -174,6 +188,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
 
   Future<void> _voteComment(CommentView comment, int direction) async {
     if (!await _ensureSignedIn('vote on comments') || !mounted) return;
+    hapticTap(context);
     try {
       await _comments.vote(comment, direction);
     } on Object catch (error) {
@@ -183,6 +198,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
 
   Future<void> _saveComment(CommentView comment) async {
     if (!await _ensureSignedIn('save comments') || !mounted) return;
+    hapticTap(context);
     try {
       await _comments.toggleSave(comment);
     } on Object catch (error) {
@@ -346,18 +362,20 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
         message: 'This post is not available.',
       );
     }
-    if (post.isNsfw) {
+    final policy = ContentPolicy.of(context);
+    if (post.isNsfw && policy.hidesSensitive) {
       return const EmptyView(
         icon: Icons.visibility_off_outlined,
         title: 'Post hidden',
-        message: 'NSFW content is hidden in lemmit.',
+        message: 'This is sensitive content. You can change how it is shown in '
+            'Settings → Content.',
       );
     }
 
     final rows = _flattenComments();
-    return RefreshIndicator(
-      color: AppColors.accent,
-      backgroundColor: AppColors.surface,
+    final content = RefreshIndicator(
+      color: context.colors.accent,
+      backgroundColor: context.colors.surface,
       onRefresh: () async {
         await Future.wait([_loadPost(), _comments.refresh()]);
       },
@@ -453,19 +471,31 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                     );
                   },
                 ),
+              if (rows.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: _CommentsFooter(controller: _comments),
+                ),
               const SliverToBoxAdapter(child: SizedBox(height: 22)),
             ],
           ),
         ),
       ),
     );
+    if (post.isNsfw && policy.blursSensitive) {
+      return SensitiveReveal(
+        label: 'Sensitive post',
+        borderRadius: 0,
+        child: content,
+      );
+    }
+    return content;
   }
 
   Widget _buildComposer(SessionController session) {
     return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        border: Border(top: BorderSide(color: context.colors.border)),
       ),
       child: SafeArea(
         top: false,
@@ -481,10 +511,10 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                         padding: const EdgeInsets.only(bottom: 6),
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.reply_rounded,
                               size: 15,
-                              color: AppColors.accent,
+                              color: context.colors.accent,
                             ),
                             const SizedBox(width: 6),
                             Expanded(
@@ -492,8 +522,8 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                                 'Replying to @$_replyToName',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: AppColors.textMuted,
+                                style: TextStyle(
+                                  color: context.colors.textMuted,
                                   fontSize: 11.5,
                                 ),
                               ),
@@ -501,10 +531,10 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                             InkResponse(
                               onTap: _cancelReply,
                               radius: 16,
-                              child: const Icon(
+                              child: Icon(
                                 Icons.close_rounded,
                                 size: 16,
-                                color: AppColors.textMuted,
+                                color: context.colors.textMuted,
                               ),
                             ),
                           ],
@@ -522,8 +552,8 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                             maxLines: 5,
                             textCapitalization: TextCapitalization.sentences,
                             keyboardType: TextInputType.multiline,
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
+                            style: TextStyle(
+                              color: context.colors.textPrimary,
                               fontSize: 13.5,
                             ),
                             decoration: InputDecoration(
@@ -552,18 +582,18 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                               ),
                             ),
                             child: _sending
-                                ? const SizedBox(
+                                ? SizedBox(
                                     width: 17,
                                     height: 17,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: Colors.white,
+                                      color: context.colors.onAccent,
                                     ),
                                   )
-                                : const Icon(
+                                : Icon(
                                     Icons.send_rounded,
                                     size: 18,
-                                    color: Colors.white,
+                                    color: context.colors.onAccent,
                                   ),
                           ),
                         ),
@@ -576,11 +606,11 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                 padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
                 child: Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Sign in to join the conversation.',
                         style: TextStyle(
-                          color: AppColors.textMuted,
+                          color: context.colors.textMuted,
                           fontSize: 12,
                         ),
                       ),
@@ -654,8 +684,8 @@ class _PostHeader extends StatelessWidget {
                         'c/${post.community.name}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
+                        style: TextStyle(
+                          color: context.colors.textPrimary,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
                         ),
@@ -667,8 +697,8 @@ class _PostHeader extends StatelessWidget {
                           'posted by u/${post.creator.name} · ${RelativeTime.long(post.counts.published ?? post.post.published)}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.textMuted,
+                          style: TextStyle(
+                            color: context.colors.textMuted,
                             fontSize: 10.5,
                           ),
                         ),
@@ -682,8 +712,8 @@ class _PostHeader extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             post.post.name,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
+            style: TextStyle(
+              color: context.colors.textPrimary,
               fontSize: 21,
               fontWeight: FontWeight.w800,
               height: 1.26,
@@ -706,6 +736,7 @@ class _PostHeader extends StatelessWidget {
                 imageUrl: image,
                 aspectRatio: post.imageAspectRatio ?? (16 / 9),
                 altText: post.post.altText,
+                blurred: maybeSettings(context)?.blurMedia ?? false,
                 onTap: onOpenImage,
               ),
             ),
@@ -719,16 +750,16 @@ class _PostHeader extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceRaised,
+                  color: context.colors.surfaceRaised,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: context.colors.border),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.open_in_new_rounded,
                       size: 15,
-                      color: AppColors.textMuted,
+                      color: context.colors.textMuted,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -736,16 +767,16 @@ class _PostHeader extends StatelessWidget {
                         host,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
+                        style: TextStyle(
+                          color: context.colors.textSecondary,
                           fontSize: 12,
                         ),
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right_rounded,
                       size: 18,
-                      color: AppColors.textFaint,
+                      color: context.colors.textFaint,
                     ),
                   ],
                 ),
@@ -754,14 +785,15 @@ class _PostHeader extends StatelessWidget {
           ],
           if (post.post.isLocked) ...[
             const SizedBox(height: 12),
-            const Row(
+            Row(
               children: [
                 Icon(Icons.lock_outline_rounded,
-                    size: 14, color: AppColors.textMuted),
+                    size: 14, color: context.colors.textMuted),
                 SizedBox(width: 6),
                 Text(
                   'This post is locked.',
-                  style: TextStyle(color: AppColors.textMuted, fontSize: 11.5),
+                  style: TextStyle(
+                      color: context.colors.textMuted, fontSize: 11.5),
                 ),
               ],
             ),
@@ -825,6 +857,64 @@ class _PostHeader extends StatelessWidget {
   }
 }
 
+class _CommentsFooter extends StatelessWidget {
+  const _CommentsFooter({required this.controller});
+
+  final CommentsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    if (controller.loadingMore) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 18),
+        child: Center(
+          child: SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      );
+    }
+    if (controller.loadMoreError != null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                ApiException.friendly(controller.loadMoreError!),
+                style: TextStyle(
+                  color: context.colors.textMuted,
+                  fontSize: 11,
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: controller.loadMore,
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      );
+    }
+    if (!controller.hasMore) {
+      return const SizedBox(height: 8);
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: OutlinedButton.icon(
+        onPressed: controller.loadMore,
+        icon: const Icon(Icons.expand_more_rounded, size: 18),
+        label: const Text('Load more comments'),
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(48, 42),
+        ),
+      ),
+    );
+  }
+}
+
 class _CommentsHeader extends StatelessWidget {
   const _CommentsHeader({
     super.key,
@@ -852,8 +942,8 @@ class _CommentsHeader extends StatelessWidget {
           const SizedBox(width: 7),
           Text(
             '${math.max(controller.loadedCount, fallbackCount)}',
-            style: const TextStyle(
-              color: AppColors.textMuted,
+            style: TextStyle(
+              color: context.colors.textMuted,
               fontSize: 12,
             ),
           ),
@@ -863,14 +953,14 @@ class _CommentsHeader extends StatelessWidget {
             icon: const Icon(Icons.reply_rounded, size: 16),
             label: const Text('Comment'),
             style: TextButton.styleFrom(
-              foregroundColor: AppColors.textSecondary,
+              foregroundColor: context.colors.textSecondary,
               padding: const EdgeInsets.symmetric(horizontal: 10),
             ),
           ),
           PopupMenuButton<CommentSortType>(
             tooltip: 'Sort comments',
             initialValue: controller.sort,
-            color: AppColors.surfaceRaised,
+            color: context.colors.surfaceRaised,
             onSelected: onSort,
             itemBuilder: (context) => [
               for (final sort in CommentSortType.values)
@@ -880,19 +970,19 @@ class _CommentsHeader extends StatelessWidget {
                     sort.label,
                     style: TextStyle(
                       color: sort == controller.sort
-                          ? AppColors.accent
-                          : AppColors.textPrimary,
+                          ? context.colors.accent
+                          : context.colors.textPrimary,
                       fontSize: 13,
                     ),
                   ),
                 ),
             ],
-            child: const Padding(
+            child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               child: Icon(
                 Icons.sort_rounded,
                 size: 19,
-                color: AppColors.textMuted,
+                color: context.colors.textMuted,
               ),
             ),
           ),
@@ -935,10 +1025,10 @@ class _CommentTile extends StatelessWidget {
     final removed = comment.isRemoved || comment.isDeleted;
     final indent = math.min(depth, 6) * 14.0;
     final scoreColor = view.myVote == 1
-        ? AppColors.accent
+        ? context.colors.accent
         : view.myVote == -1
-            ? AppColors.downvote
-            : AppColors.textMuted;
+            ? context.colors.downvote
+            : context.colors.textMuted;
 
     return Stack(
       children: [
@@ -947,7 +1037,7 @@ class _CommentTile extends StatelessWidget {
             left: 16 + indent - 9,
             top: 0,
             bottom: 0,
-            child: Container(width: 1.4, color: AppColors.border),
+            child: Container(width: 1.4, color: context.colors.border),
           ),
         Padding(
           padding: EdgeInsets.fromLTRB(16 + indent, 10, 12, 4),
@@ -975,8 +1065,8 @@ class _CommentTile extends StatelessWidget {
                               view.creator.displayNameOrName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
+                              style: TextStyle(
+                                color: context.colors.textSecondary,
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -992,16 +1082,16 @@ class _CommentTile extends StatelessWidget {
                           ],
                           if (isPostAuthor) ...[
                             const SizedBox(width: 5),
-                            const _Badge(
+                            _Badge(
                               label: 'OP',
-                              color: AppColors.accent,
+                              color: context.colors.accent,
                             ),
                           ],
                           const SizedBox(width: 5),
                           Text(
                             '· ${RelativeTime.short(comment.published)}',
-                            style: const TextStyle(
-                              color: AppColors.textFaint,
+                            style: TextStyle(
+                              color: context.colors.textFaint,
                               fontSize: 10.5,
                             ),
                           ),
@@ -1026,13 +1116,13 @@ class _CommentTile extends StatelessWidget {
                                     ? Icons.add_rounded
                                     : Icons.remove_rounded,
                                 size: 14,
-                                color: AppColors.textMuted,
+                                color: context.colors.textMuted,
                               ),
                               const SizedBox(width: 2),
                               Text(
                                 '${node.children.length}',
-                                style: const TextStyle(
-                                  color: AppColors.textMuted,
+                                style: TextStyle(
+                                  color: context.colors.textMuted,
                                   fontSize: 10,
                                 ),
                               ),
@@ -1048,8 +1138,8 @@ class _CommentTile extends StatelessWidget {
                   padding: const EdgeInsets.only(left: 31, top: 6, bottom: 4),
                   child: Text(
                     '${node.children.length} ${node.children.length == 1 ? 'reply' : 'replies'} hidden',
-                    style: const TextStyle(
-                      color: AppColors.textFaint,
+                    style: TextStyle(
+                      color: context.colors.textFaint,
                       fontSize: 11,
                       fontStyle: FontStyle.italic,
                     ),
@@ -1059,10 +1149,10 @@ class _CommentTile extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(left: 31, top: 5),
                   child: removed
-                      ? const Text(
+                      ? Text(
                           '[removed by moderator]',
                           style: TextStyle(
-                            color: AppColors.textFaint,
+                            color: context.colors.textFaint,
                             fontSize: 12,
                             fontStyle: FontStyle.italic,
                           ),
@@ -1080,29 +1170,29 @@ class _CommentTile extends StatelessWidget {
                       _VoteIcon(
                         icon: Icons.arrow_upward_rounded,
                         color: view.myVote == 1
-                            ? AppColors.accent
-                            : AppColors.textMuted,
+                            ? context.colors.accent
+                            : context.colors.textSecondary,
                         onTap: () => onVote(1),
                       ),
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
                         child: Text(
                           RelativeTime.compactCount(view.counts.score),
                           style: TextStyle(
                             color: scoreColor,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
                       _VoteIcon(
                         icon: Icons.arrow_downward_rounded,
                         color: view.myVote == -1
-                            ? AppColors.downvote
-                            : AppColors.textMuted,
+                            ? context.colors.downvote
+                            : context.colors.textSecondary,
                         onTap: () => onVote(-1),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 8),
                       _CommentAction(
                         icon: Icons.reply_rounded,
                         label: 'Reply',
@@ -1143,10 +1233,10 @@ class _VoteIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkResponse(
       onTap: onTap,
-      radius: 16,
+      radius: 22,
       child: Padding(
-        padding: const EdgeInsets.all(4),
-        child: Icon(icon, size: 17, color: color),
+        padding: const EdgeInsets.all(7),
+        child: Icon(icon, size: 20, color: color),
       ),
     );
   }
@@ -1169,23 +1259,27 @@ class _CommentAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(10),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               icon,
-              size: 14,
-              color: active ? AppColors.accent : AppColors.textMuted,
+              size: 18,
+              color:
+                  active ? context.colors.accent : context.colors.textSecondary,
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: 5),
             Text(
               label,
               style: TextStyle(
-                color: active ? AppColors.accent : AppColors.textMuted,
-                fontSize: 10,
+                color: active
+                    ? context.colors.accent
+                    : context.colors.textSecondary,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],

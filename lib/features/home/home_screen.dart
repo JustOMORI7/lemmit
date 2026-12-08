@@ -2,7 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/content/content_policy.dart';
+import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/haptics.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/post.dart';
 import '../../data/repositories/lemmy_repository.dart';
@@ -42,9 +45,12 @@ class HomeScreenState extends State<HomeScreen>
   @override
   void initState() {
     super.initState();
+    final settings = context.read<SettingsController>();
     _controller = PostFeedController(
       repository: context.read<LemmyRepository>(),
       session: context.read<SessionController>(),
+      listingType: settings.defaultListing,
+      sort: settings.defaultPostSort,
     );
     _scrollController = ScrollController()..addListener(_onScroll);
     _controller.loadInitial();
@@ -119,6 +125,7 @@ class HomeScreenState extends State<HomeScreen>
       action: 'vote on posts',
     );
     if (!allowed || !mounted) return;
+    hapticTap(context);
     try {
       await _controller.vote(post, direction);
     } on Object catch (error) {
@@ -135,6 +142,7 @@ class HomeScreenState extends State<HomeScreen>
       action: 'save posts',
     );
     if (!allowed || !mounted) return;
+    hapticTap(context);
     try {
       await _controller.toggleSave(post);
     } on Object catch (error) {
@@ -196,20 +204,30 @@ class HomeScreenState extends State<HomeScreen>
   }
 
   Widget _buildFeed(BuildContext context) {
-    if (_controller.initialLoading && _controller.posts.isEmpty) {
+    final policy = ContentPolicy.of(context);
+    final posts = policy.visiblePosts(_controller.posts);
+    if (posts.length < 6 &&
+        _controller.hasMore &&
+        !_controller.loadingMore &&
+        !_controller.initialLoading) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _controller.loadMore();
+      });
+    }
+    if (_controller.initialLoading && posts.isEmpty) {
       return const LoadingView(message: 'Loading your feed…');
     }
-    if (_controller.error != null && _controller.posts.isEmpty) {
+    if (_controller.error != null && posts.isEmpty) {
       return ErrorView(
         message: ApiException.friendly(_controller.error!),
         onRetry: _controller.loadInitial,
       );
     }
-    if (_controller.posts.isEmpty) {
+    if (posts.isEmpty) {
       return RefreshIndicator(
         onRefresh: _refresh,
-        color: AppColors.accent,
-        backgroundColor: AppColors.surface,
+        color: context.colors.accent,
+        backgroundColor: context.colors.surface,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
@@ -220,7 +238,9 @@ class HomeScreenState extends State<HomeScreen>
                 title: 'Nothing here yet',
                 message: _controller.listingType == PostListingType.subscribed
                     ? 'Subscribe to communities from Discover to build your feed.'
-                    : 'No posts were returned. Try another listing or refresh.',
+                    : _controller.posts.isEmpty
+                        ? 'No posts were returned. Try another listing or refresh.'
+                        : 'Only sensitive posts were returned, and they are currently hidden. Change this in Settings → Content.',
               ),
             ),
           ],
@@ -228,11 +248,11 @@ class HomeScreenState extends State<HomeScreen>
       );
     }
 
-    final itemCount = _controller.posts.length + 1;
+    final itemCount = posts.length + 1;
     return RefreshIndicator(
       onRefresh: _refresh,
-      color: AppColors.accent,
-      backgroundColor: AppColors.surface,
+      color: context.colors.accent,
+      backgroundColor: context.colors.surface,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
@@ -241,14 +261,15 @@ class HomeScreenState extends State<HomeScreen>
             physics: const AlwaysScrollableScrollPhysics(),
             itemCount: itemCount,
             itemBuilder: (context, index) {
-              if (index == _controller.posts.length) {
+              if (index == posts.length) {
                 return _FeedFooter(controller: _controller);
               }
-              final post = _controller.posts[index];
+              final post = posts[index];
               return PostCard(
                 key: ValueKey(post.post.id),
                 post: post,
                 session: context.read<SessionController>(),
+                sensitiveBlur: policy.shouldBlurPost(post),
                 onOpen: () => _openPost(post),
                 onComments: () => _openPost(post),
                 onCommunityTap: () => _openCommunity(post),
@@ -280,7 +301,7 @@ class _ListingHeader extends StatelessWidget {
             tooltip: 'Choose feed',
             initialValue: listing,
             onSelected: onSelected,
-            color: AppColors.surfaceRaised,
+            color: context.colors.surfaceRaised,
             constraints: const BoxConstraints(minWidth: 180),
             itemBuilder: (context) => [
               for (final value in PostListingType.values)
@@ -293,17 +314,17 @@ class _ListingHeader extends StatelessWidget {
                           value.label,
                           style: TextStyle(
                             color: value == listing
-                                ? AppColors.accent
-                                : AppColors.textPrimary,
+                                ? context.colors.accent
+                                : context.colors.textPrimary,
                             fontSize: 13,
                           ),
                         ),
                       ),
                       if (value == listing)
-                        const Icon(
+                        Icon(
                           Icons.check_rounded,
                           size: 17,
-                          color: AppColors.accent,
+                          color: context.colors.accent,
                         ),
                     ],
                   ),
@@ -316,17 +337,17 @@ class _ListingHeader extends StatelessWidget {
                 children: [
                   Text(
                     listing.label,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
+                    style: TextStyle(
+                      color: context.colors.textPrimary,
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(width: 5),
-                  const Icon(
+                  Icon(
                     Icons.expand_more_rounded,
                     size: 18,
-                    color: AppColors.textMuted,
+                    color: context.colors.textMuted,
                   ),
                 ],
               ),
@@ -334,12 +355,12 @@ class _ListingHeader extends StatelessWidget {
           ),
           const Spacer(),
           if (listing == PostListingType.subscribed)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(right: 2),
               child: Text(
                 'Subscribed',
                 style: TextStyle(
-                  color: AppColors.textFaint,
+                  color: context.colors.textFaint,
                   fontSize: 10.5,
                 ),
               ),
@@ -367,12 +388,12 @@ class _FeedFooter extends StatelessWidget {
       );
     }
     if (!controller.hasMore) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 24),
         child: Center(
           child: Text(
             "You're all caught up",
-            style: TextStyle(color: AppColors.textFaint, fontSize: 11),
+            style: TextStyle(color: context.colors.textFaint, fontSize: 11),
           ),
         ),
       );

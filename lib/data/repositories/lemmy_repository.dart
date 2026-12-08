@@ -18,6 +18,39 @@ class LemmyRepository {
 
   static const int _defaultLimit = 20;
 
+  final Map<String, _Cached> _cache = <String, _Cached>{};
+  final Map<String, Future<Object?>> _inflight = <String, Future<Object?>>{};
+
+  /// Drops every cached response.
+  void clearCache() {
+    _cache.clear();
+  }
+
+  Future<T> _cached<T>(
+    String key,
+    Duration ttl,
+    Future<T> Function() load, {
+    bool bypassCache = false,
+  }) async {
+    if (!bypassCache) {
+      final hit = _cache[key];
+      if (hit != null && hit.expires.isAfter(DateTime.now())) {
+        return hit.value as T;
+      }
+      final pending = _inflight[key];
+      if (pending != null) return await pending as T;
+    }
+    final future = load();
+    _inflight[key] = future;
+    try {
+      final value = await future;
+      _cache[key] = _Cached(value, DateTime.now().add(ttl));
+      return value;
+    } finally {
+      _inflight.remove(key);
+    }
+  }
+
   Future<SiteResponse> getSite() async {
     return SiteResponse.fromJson(await _api.get('/api/v3/site'));
   }
@@ -69,15 +102,27 @@ class LemmyRepository {
     return PostView.fromJson(jsonMap(json['post_view']));
   }
 
-  Future<CommunityView> getCommunity({int? id, String? name}) async {
-    final json = await _api.get(
-      '/api/v3/community',
-      query: <String, Object?>{
-        if (id != null) 'id': id,
-        if (name != null) 'name': name,
+  Future<CommunityView> getCommunity({
+    int? id,
+    String? name,
+    bool bypassCache = false,
+  }) {
+    const ttl = Duration(seconds: 45);
+    return _cached<CommunityView>(
+      'community:${id ?? 'name:$name'}',
+      ttl,
+      () async {
+        final json = await _api.get(
+          '/api/v3/community',
+          query: <String, Object?>{
+            if (id != null) 'id': id,
+            if (name != null) 'name': name,
+          },
+        );
+        return CommunityView.fromJson(jsonMap(json['community_view']));
       },
+      bypassCache: bypassCache,
     );
-    return CommunityView.fromJson(jsonMap(json['community_view']));
   }
 
   Future<CommunityPage> listCommunities({
@@ -85,17 +130,39 @@ class LemmyRepository {
     PostSortType sort = PostSortType.hot,
     int page = 1,
     int limit = _defaultLimit,
-  }) async {
-    final json = await _api.get(
-      '/api/v3/community/list',
-      query: <String, Object?>{
-        'type_': listingType.apiValue,
-        'sort': sort.apiValue,
-        'page': page,
-        'limit': limit,
+    bool bypassCache = false,
+  }) {
+    const ttl = Duration(seconds: 30);
+    return _cached<CommunityPage>(
+      'communities:${listingType.name}:${sort.name}:$page:$limit',
+      ttl,
+      () async {
+        final json = await _api.get(
+          '/api/v3/community/list',
+          query: <String, Object?>{
+            'type_': listingType.apiValue,
+            'sort': sort.apiValue,
+            'page': page,
+            'limit': limit,
+          },
+        );
+        return CommunityPage.fromJson(json);
       },
+      bypassCache: bypassCache,
     );
-    return CommunityPage.fromJson(json);
+  }
+
+  /// Communities the signed-in user follows, used by the drawer.
+  Future<CommunityPage> getSubscribedCommunities({
+    int limit = 50,
+    bool bypassCache = false,
+  }) {
+    return listCommunities(
+      listingType: PostListingType.subscribed,
+      sort: PostSortType.topAll,
+      limit: limit,
+      bypassCache: bypassCache,
+    );
   }
 
   Future<SearchResults> search({
@@ -341,4 +408,11 @@ class LemmyRepository {
     if (list is List && list.length >= limit) return currentPage + 1;
     return null;
   }
+}
+
+class _Cached {
+  const _Cached(this.value, this.expires);
+
+  final Object? value;
+  final DateTime expires;
 }

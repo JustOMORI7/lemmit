@@ -138,12 +138,7 @@ class InboxController extends BaseController {
     await _session.refreshUnreadCounts();
   }
 
-  List<NotificationItem> _visible(List<NotificationItem> items) {
-    return items.where((item) {
-      return !item.commentView.post.isNsfw &&
-          !item.commentView.community.isNsfw;
-    }).toList();
-  }
+  List<NotificationItem> _visible(List<NotificationItem> items) => items;
 
   Future<NotificationPage> _fetch({required int page}) {
     switch (_tab) {

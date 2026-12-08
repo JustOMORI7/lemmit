@@ -1,0 +1,237 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../data/models/enums.dart';
+import '../theme/app_theme.dart';
+import '../theme/lemmit_colors.dart';
+import 'app_settings.dart';
+
+/// Persisted, app-wide user preferences.
+///
+/// A single instance is created before `runApp` so the chosen theme is applied
+/// on the very first frame. Widgets read it through `provider`; the theme is a
+/// [ThemeExtension], so changing a palette rebuilds everything that uses it.
+class SettingsController extends ChangeNotifier {
+  SettingsController({SharedPreferences? preferences}) : _prefs = preferences;
+
+  static const _keyTheme = 'settings.theme';
+  static const _keyAccent = 'settings.accent';
+  static const _keyFontScale = 'settings.fontScale';
+  static const _keyCompact = 'settings.compactCards';
+  static const _keyNsfw = 'settings.nsfwMode';
+  static const _keyBlurMedia = 'settings.blurMedia';
+  static const _keyFeedImages = 'settings.feedImageMode';
+  static const _keyInlineImages = 'settings.inlineMarkdownImages';
+  static const _keyListing = 'settings.defaultListing';
+  static const _keyPostSort = 'settings.defaultPostSort';
+  static const _keyCommentSort = 'settings.defaultCommentSort';
+  static const _keyRememberTab = 'settings.rememberTab';
+  static const _keyHaptics = 'settings.haptics';
+  static const _keyLastTab = 'settings.lastTab';
+
+  SharedPreferences? _prefs;
+  AppSettings _settings = const AppSettings();
+  bool _loaded = false;
+
+  AppSettings get settings => _settings;
+  bool get loaded => _loaded;
+
+  LemmitThemeId get themeId => _settings.themeId;
+  LemmitAccent get accent => _settings.accent;
+  double get fontScale => _settings.fontScale;
+  bool get compactCards => _settings.compactCards;
+  NsfwMode get nsfwMode => _settings.nsfwMode;
+  bool get blurMedia => _settings.blurMedia;
+  FeedImageMode get feedImageMode => _settings.feedImageMode;
+  bool get inlineMarkdownImages => _settings.inlineMarkdownImages;
+  PostListingType get defaultListing => _settings.defaultListing;
+  PostSortType get defaultPostSort => _settings.defaultPostSort;
+  CommentSortType get defaultCommentSort => _settings.defaultCommentSort;
+  bool get rememberTab => _settings.rememberTab;
+  bool get haptics => _settings.haptics;
+  bool get isLight => colors.isLight;
+
+  LemmitColors get colors =>
+      LemmitColors.resolve(_settings.themeId, _settings.accent);
+
+  ThemeData get theme => AppTheme.build(colors);
+
+  TextScaler get textScaler => TextScaler.linear(_settings.fontScale);
+
+  Future<void> load() async {
+    _prefs ??= await SharedPreferences.getInstance();
+    final prefs = _prefs!;
+    _settings = AppSettings(
+      themeId: _enumByName(
+        LemmitThemeId.values,
+        prefs.getString(_keyTheme),
+        LemmitThemeId.ember,
+      ),
+      accent: _enumByName(
+        LemmitAccent.values,
+        prefs.getString(_keyAccent),
+        LemmitAccent.themeDefault,
+      ),
+      fontScale: (prefs.getDouble(_keyFontScale) ?? 1.0).clamp(0.85, 1.35),
+      compactCards: prefs.getBool(_keyCompact) ?? false,
+      nsfwMode: _enumByName(
+        NsfwMode.values,
+        prefs.getString(_keyNsfw),
+        NsfwMode.hide,
+      ),
+      blurMedia: prefs.getBool(_keyBlurMedia) ?? false,
+      feedImageMode: _enumByName(
+        FeedImageMode.values,
+        prefs.getString(_keyFeedImages),
+        FeedImageMode.always,
+      ),
+      inlineMarkdownImages: prefs.getBool(_keyInlineImages) ?? false,
+      defaultListing: _enumByName(
+        PostListingType.values,
+        prefs.getString(_keyListing),
+        PostListingType.all,
+      ),
+      defaultPostSort: _enumByName(
+        PostSortType.values,
+        prefs.getString(_keyPostSort),
+        PostSortType.hot,
+      ),
+      defaultCommentSort: _enumByName(
+        CommentSortType.values,
+        prefs.getString(_keyCommentSort),
+        CommentSortType.hot,
+      ),
+      rememberTab: prefs.getBool(_keyRememberTab) ?? true,
+      haptics: prefs.getBool(_keyHaptics) ?? true,
+    );
+    _loaded = true;
+    notifyListeners();
+  }
+
+  int readLastTab() {
+    if (!_settings.rememberTab) return 0;
+    final value = _prefs?.getInt(_keyLastTab) ?? 0;
+    return value < 0 || value > 4 ? 0 : value;
+  }
+
+  Future<void> writeLastTab(int index) async {
+    if (!_settings.rememberTab) return;
+    await _prefs?.setInt(_keyLastTab, index);
+  }
+
+  Future<void> setTheme(LemmitThemeId value) =>
+      _update(_settings.copyWith(themeId: value), _keyTheme, value.name);
+
+  Future<void> setAccent(LemmitAccent value) =>
+      _update(_settings.copyWith(accent: value), _keyAccent, value.name);
+
+  Future<void> setFontScale(double value) => _update(
+        _settings.copyWith(fontScale: value.clamp(0.85, 1.35)),
+        _keyFontScale,
+        value.clamp(0.85, 1.35),
+      );
+
+  Future<void> setCompactCards(bool value) =>
+      _update(_settings.copyWith(compactCards: value), _keyCompact, value);
+
+  Future<void> setNsfwMode(NsfwMode value) =>
+      _update(_settings.copyWith(nsfwMode: value), _keyNsfw, value.name);
+
+  Future<void> setBlurMedia(bool value) =>
+      _update(_settings.copyWith(blurMedia: value), _keyBlurMedia, value);
+
+  Future<void> setFeedImageMode(FeedImageMode value) => _update(
+        _settings.copyWith(feedImageMode: value),
+        _keyFeedImages,
+        value.name,
+      );
+
+  Future<void> setInlineMarkdownImages(bool value) => _update(
+        _settings.copyWith(inlineMarkdownImages: value),
+        _keyInlineImages,
+        value,
+      );
+
+  Future<void> setDefaultListing(PostListingType value) => _update(
+      _settings.copyWith(defaultListing: value), _keyListing, value.name);
+
+  Future<void> setDefaultPostSort(PostSortType value) => _update(
+        _settings.copyWith(defaultPostSort: value),
+        _keyPostSort,
+        value.name,
+      );
+
+  Future<void> setDefaultCommentSort(CommentSortType value) => _update(
+        _settings.copyWith(defaultCommentSort: value),
+        _keyCommentSort,
+        value.name,
+      );
+
+  Future<void> setRememberTab(bool value) =>
+      _update(_settings.copyWith(rememberTab: value), _keyRememberTab, value);
+
+  Future<void> setHaptics(bool value) =>
+      _update(_settings.copyWith(haptics: value), _keyHaptics, value);
+
+  Future<void> reset() async {
+    final prefs = _prefs;
+    if (prefs == null) return;
+    final keys = <String>[
+      _keyTheme,
+      _keyAccent,
+      _keyFontScale,
+      _keyCompact,
+      _keyNsfw,
+      _keyBlurMedia,
+      _keyFeedImages,
+      _keyInlineImages,
+      _keyListing,
+      _keyPostSort,
+      _keyCommentSort,
+      _keyRememberTab,
+      _keyHaptics,
+      _keyLastTab,
+    ];
+    for (final key in keys) {
+      await prefs.remove(key);
+    }
+    _settings = const AppSettings();
+    notifyListeners();
+  }
+
+  Future<void> _update(AppSettings next, String key, Object value) async {
+    _settings = next;
+    notifyListeners();
+    final prefs = _prefs;
+    if (prefs == null) return;
+    if (value is bool) {
+      await prefs.setBool(key, value);
+    } else if (value is double) {
+      await prefs.setDouble(key, value);
+    } else if (value is int) {
+      await prefs.setInt(key, value);
+    } else {
+      await prefs.setString(key, '$value');
+    }
+  }
+
+  static T _enumByName<T extends Enum>(
+      List<T> values, String? name, T fallback) {
+    if (name == null) return fallback;
+    for (final value in values) {
+      if (value.name == name) return value;
+    }
+    return fallback;
+  }
+}
+
+/// Settings access that never throws when no provider is present (widget
+/// tests, isolated previews).
+SettingsController? maybeSettings(BuildContext context) {
+  try {
+    return Provider.of<SettingsController>(context);
+  } on Object {
+    return null;
+  }
+}

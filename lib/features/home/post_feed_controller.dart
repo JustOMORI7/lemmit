@@ -62,38 +62,21 @@ class PostFeedController extends BaseController {
     notifySafely();
 
     try {
-      List<PostView> collected = <PostView>[];
-      String? cursor;
-      var page = 1;
-      var hasMore = true;
-      var attempts = 0;
-
-      while (attempts < 4) {
-        final result = await _repository.getPosts(
-          listingType: _listingType,
-          sort: _sort,
-          page: page,
-          limit: pageSize,
-          communityId: communityId,
-          savedOnly: savedOnly,
-          pageCursor: cursor,
-        );
-        final visible = result.posts.where((p) => !p.isNsfw).toList();
-        collected.addAll(visible);
-        cursor = result.nextCursor;
-        hasMore = cursor != null || result.posts.length >= pageSize;
-        page += 1;
-        attempts += 1;
-        if (visible.isNotEmpty || !hasMore) break;
-      }
-
+      final result = await _repository.getPosts(
+        listingType: _listingType,
+        sort: _sort,
+        page: 1,
+        limit: pageSize,
+        communityId: communityId,
+        savedOnly: savedOnly,
+      );
       _posts
         ..clear()
-        ..addAll(_deduplicate(collected));
+        ..addAll(_deduplicate(result.posts));
       _seenIds = _posts.map((post) => post.post.id).toSet();
-      _cursor = cursor;
-      _nextPage = page;
-      _hasMore = hasMore;
+      _cursor = result.nextCursor;
+      _nextPage = 2;
+      _hasMore = result.nextCursor != null || result.posts.length >= pageSize;
       _initialLoading = false;
       notifySafely();
     } on Object catch (error) {
@@ -109,31 +92,23 @@ class PostFeedController extends BaseController {
     _loadMoreError = null;
     notifySafely();
 
-    var attempts = 0;
-    var added = 0;
     try {
-      while (attempts < 3 && added == 0 && _hasMore) {
-        final result = await _repository.getPosts(
-          listingType: _listingType,
-          sort: _sort,
-          page: _nextPage,
-          limit: pageSize,
-          communityId: communityId,
-          savedOnly: savedOnly,
-          pageCursor: _cursor,
-        );
-        final visible = result.posts.where((p) => !p.isNsfw).toList();
-        for (final post in visible) {
-          if (_seenIds.add(post.post.id)) {
-            _posts.add(post);
-            added += 1;
-          }
-        }
-        _cursor = result.nextCursor;
-        _hasMore = _cursor != null || result.posts.length >= pageSize;
-        _nextPage += 1;
-        attempts += 1;
-      }
+      final result = await _repository.getPosts(
+        listingType: _listingType,
+        sort: _sort,
+        page: _nextPage,
+        limit: pageSize,
+        communityId: communityId,
+        savedOnly: savedOnly,
+        pageCursor: _cursor,
+      );
+      final fresh = result.posts
+          .where((post) => _seenIds.add(post.post.id))
+          .toList(growable: false);
+      _posts.addAll(fresh);
+      _cursor = result.nextCursor;
+      _hasMore = result.nextCursor != null || result.posts.length >= pageSize;
+      _nextPage += 1;
       _loadingMore = false;
       notifySafely();
     } on Object catch (error) {
@@ -170,12 +145,7 @@ class PostFeedController extends BaseController {
   void replacePost(PostView updated) {
     final index = _posts.indexWhere((post) => post.post.id == updated.post.id);
     if (index == -1) return;
-    if (updated.isNsfw) {
-      _posts.removeAt(index);
-      _seenIds.remove(updated.post.id);
-    } else {
-      _posts[index] = updated;
-    }
+    _posts[index] = updated;
     notifySafely();
   }
 

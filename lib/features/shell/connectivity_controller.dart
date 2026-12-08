@@ -13,10 +13,12 @@ class ConnectivityController extends ChangeNotifier {
   final Connectivity _connectivity;
   StreamSubscription<dynamic>? _subscription;
   bool _online = true;
+  bool _onWifi = false;
   bool _started = false;
 
   bool get online => _online;
   bool get offline => !_online;
+  bool get onWifi => _onWifi;
 
   Future<void> start() async {
     if (_started) return;
@@ -36,8 +38,11 @@ class ConnectivityController extends ChangeNotifier {
   void _update(dynamic results) {
     final list = results is List ? results : <dynamic>[results];
     final online = list.isNotEmpty && !list.contains(ConnectivityResult.none);
-    if (online == _online) return;
+    final onWifi = list.contains(ConnectivityResult.wifi) ||
+        list.contains(ConnectivityResult.ethernet);
+    if (online == _online && onWifi == _onWifi) return;
     _online = online;
+    _onWifi = onWifi;
     notifyListeners();
   }
 

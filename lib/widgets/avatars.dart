@@ -56,7 +56,9 @@ class UserAvatar extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: showBorder ? Border.all(color: AppColors.borderStrong) : null,
+          border: showBorder
+              ? Border.all(color: context.colors.borderStrong)
+              : null,
         ),
         child: ClipOval(
           child: imageUrl == null || imageUrl!.isEmpty

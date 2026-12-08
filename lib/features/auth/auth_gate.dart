@@ -25,9 +25,9 @@ Future<bool> requireAuthentication(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Icon(
+            Icon(
               Icons.lock_outline_rounded,
-              color: AppColors.accent,
+              color: context.colors.accent,
               size: 30,
             ),
             const SizedBox(height: 12),
@@ -41,7 +41,7 @@ Future<bool> requireAuthentication(
               'You can keep browsing ${session.instanceHost} anonymously, but this action needs an account.',
               textAlign: TextAlign.center,
               style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
-                    color: AppColors.textMuted,
+                    color: context.colors.textMuted,
                   ),
             ),
             const SizedBox(height: 20),

@@ -97,7 +97,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Text(
                     'Sign in with your account on $host.',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.textMuted,
+                          color: context.colors.textMuted,
                         ),
                   ),
                   const SizedBox(height: 28),
@@ -247,7 +247,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     'Your session token is stored in Android secure storage. Passwords are never saved.',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.textFaint,
+                          color: context.colors.textFaint,
                           fontSize: 11,
                         ),
                   ),

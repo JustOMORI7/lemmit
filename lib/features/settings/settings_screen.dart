@@ -1,11 +1,16 @@
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/config/instances.dart';
+import '../../core/settings/app_settings.dart';
+import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/instance_url.dart';
+import '../../data/models/enums.dart';
+import '../../data/repositories/lemmy_repository.dart';
 import '../../core/utils/relative_time.dart';
 import '../../widgets/avatars.dart';
 import '../auth/login_screen.dart';
@@ -96,6 +101,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final session = context.watch<SessionController>();
+    final settings = context.watch<SettingsController>();
     final user = session.myUser;
     final site = session.site;
 
@@ -129,15 +135,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   width: 44,
                                   height: 44,
                                   decoration: BoxDecoration(
-                                    color: AppColors.surfaceRaised,
+                                    color: context.colors.surfaceRaised,
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: AppColors.borderStrong,
+                                      color: context.colors.borderStrong,
                                     ),
                                   ),
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.person_outline_rounded,
-                                    color: AppColors.textMuted,
+                                    color: context.colors.textMuted,
                                     size: 22,
                                   ),
                                 )
@@ -157,8 +163,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                           'Browsing anonymously',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: AppColors.textPrimary,
+                                      style: TextStyle(
+                                        color: context.colors.textPrimary,
                                         fontSize: 14,
                                         fontWeight: FontWeight.w700,
                                       ),
@@ -170,8 +176,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                           : 'u/${user.person.name}@${session.instanceHost}',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: AppColors.textMuted,
+                                      style: TextStyle(
+                                        color: context.colors.textMuted,
                                         fontSize: 10.5,
                                       ),
                                     ),
@@ -179,10 +185,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 ),
                               ),
                               if (user == null)
-                                const Icon(
+                                Icon(
                                   Icons.chevron_right_rounded,
                                   size: 19,
-                                  color: AppColors.textFaint,
+                                  color: context.colors.textFaint,
                                 ),
                             ],
                           ),
@@ -217,8 +223,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ? null
                           : Text(
                               '${RelativeTime.compactCount(site.counts.users)} users',
-                              style: const TextStyle(
-                                color: AppColors.textFaint,
+                              style: TextStyle(
+                                color: context.colors.textFaint,
                                 fontSize: 10,
                               ),
                             ),
@@ -234,21 +240,143 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ],
                 ),
                 const SizedBox(height: 22),
+                const _SectionTitle('Appearance'),
+                _Card(
+                  children: [
+                    _SettingRow(
+                      icon: Icons.palette_outlined,
+                      title: 'Theme',
+                      subtitle:
+                          '${settings.themeId.label} · ${settings.themeId.description}',
+                      trailing: _ThemeSwatch(colors: settings.colors),
+                      onTap: () => _pickTheme(settings),
+                    ),
+                    const Divider(height: 1),
+                    _SettingRow(
+                      icon: Icons.color_lens_outlined,
+                      title: 'Accent color',
+                      subtitle: settings.accent == LemmitAccent.themeDefault
+                          ? 'Uses the theme accent'
+                          : settings.accent.label,
+                      trailing: Container(
+                        width: 22,
+                        height: 22,
+                        decoration: BoxDecoration(
+                          color: settings.colors.accent,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: settings.colors.borderStrong,
+                          ),
+                        ),
+                      ),
+                      onTap: () => _pickAccent(settings),
+                    ),
+                    const Divider(height: 1),
+                    _SliderRow(
+                      icon: Icons.format_size_rounded,
+                      title: 'Text size',
+                      value: '${(settings.fontScale * 100).round()}%',
+                      slider: Slider(
+                        value: settings.fontScale,
+                        min: 0.85,
+                        max: 1.35,
+                        divisions: 10,
+                        onChanged: settings.setFontScale,
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    _SwitchRow(
+                      icon: Icons.view_agenda_outlined,
+                      title: 'Compact cards',
+                      subtitle: 'Show shorter previews in feeds',
+                      value: settings.compactCards,
+                      onChanged: settings.setCompactCards,
+                    ),
+                    const Divider(height: 1),
+                    _SwitchRow(
+                      icon: Icons.history_rounded,
+                      title: 'Remember last tab',
+                      subtitle: 'Reopen the tab you used last',
+                      value: settings.rememberTab,
+                      onChanged: settings.setRememberTab,
+                    ),
+                    const Divider(height: 1),
+                    _SwitchRow(
+                      icon: Icons.vibration_rounded,
+                      title: 'Haptic feedback',
+                      subtitle: 'Vibrate briefly on vote and save',
+                      value: settings.haptics,
+                      onChanged: settings.setHaptics,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                const _SectionTitle('Feed defaults'),
+                _Card(
+                  children: [
+                    _SettingRow(
+                      icon: Icons.dynamic_feed_outlined,
+                      title: 'Default listing',
+                      subtitle: 'Feed shown when Home opens',
+                      trailing:
+                          _StaticBadge(label: settings.defaultListing.label),
+                      onTap: () => _pickListing(settings),
+                    ),
+                    const Divider(height: 1),
+                    _SettingRow(
+                      icon: Icons.sort_rounded,
+                      title: 'Post sorting',
+                      subtitle: 'Default sort for feeds',
+                      trailing:
+                          _StaticBadge(label: settings.defaultPostSort.label),
+                      onTap: () => _pickPostSort(settings),
+                    ),
+                    const Divider(height: 1),
+                    _SettingRow(
+                      icon: Icons.forum_outlined,
+                      title: 'Comment sorting',
+                      subtitle: 'Default sort for discussions',
+                      trailing: _StaticBadge(
+                          label: settings.defaultCommentSort.label),
+                      onTap: () => _pickCommentSort(settings),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
                 const _SectionTitle('Content & privacy'),
                 _Card(
                   children: [
-                    const _SettingRow(
-                      icon: Icons.visibility_off_outlined,
-                      title: 'NSFW content',
-                      subtitle: 'Always hidden in lemmit',
-                      trailing: _StaticBadge(label: 'Hidden'),
+                    _SettingRow(
+                      icon: Icons.visibility_outlined,
+                      title: 'Sensitive content',
+                      subtitle: settings.nsfwMode.description,
+                      trailing: _StaticBadge(label: settings.nsfwMode.label),
+                      onTap: () => _pickNsfw(settings),
                     ),
                     const Divider(height: 1),
-                    const _SettingRow(
-                      icon: Icons.palette_outlined,
-                      title: 'Appearance',
-                      subtitle: 'Dark theme tuned for OLED screens',
-                      trailing: _StaticBadge(label: 'Dark'),
+                    _SwitchRow(
+                      icon: Icons.blur_on_rounded,
+                      title: 'Blur images',
+                      subtitle: 'Blur post media until you tap it',
+                      value: settings.blurMedia,
+                      onChanged: settings.setBlurMedia,
+                    ),
+                    const Divider(height: 1),
+                    _SettingRow(
+                      icon: Icons.image_outlined,
+                      title: 'Load feed images',
+                      subtitle: settings.feedImageMode.description,
+                      trailing:
+                          _StaticBadge(label: settings.feedImageMode.label),
+                      onTap: () => _pickFeedImages(settings),
+                    ),
+                    const Divider(height: 1),
+                    _SwitchRow(
+                      icon: Icons.code_rounded,
+                      title: 'Inline markdown images',
+                      subtitle: 'Load images written in post and comment text',
+                      value: settings.inlineMarkdownImages,
+                      onChanged: settings.setInlineMarkdownImages,
                     ),
                     const Divider(height: 1),
                     _SettingRow(
@@ -263,6 +391,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       icon: Icons.block_outlined,
                       title: 'Tracking',
                       subtitle: 'No analytics, telemetry or ad SDKs',
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                const _SectionTitle('Data'),
+                _Card(
+                  children: [
+                    _SettingRow(
+                      icon: Icons.cleaning_services_outlined,
+                      title: 'Clear cached data',
+                      subtitle: 'Community lists plus downloaded images',
+                      onTap: () => _clearCaches(context),
+                    ),
+                    const Divider(height: 1),
+                    _SettingRow(
+                      icon: Icons.restart_alt_rounded,
+                      title: 'Reset settings',
+                      subtitle: 'Restore every appearance and content default',
+                      onTap: () => _resetSettings(settings),
                     ),
                   ],
                 ),
@@ -296,13 +443,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                const Text(
+                Text(
                   'lemmit is an independent client. Content comes from the '
                   'Lemmy instance you choose. Instance rules and moderation '
                   'apply.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: AppColors.textFaint,
+                    color: context.colors.textFaint,
                     fontSize: 10,
                     height: 1.5,
                   ),
@@ -312,6 +459,185 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Future<void> _pickTheme(SettingsController settings) async {
+    final selected = await showModalBottomSheet<LemmitThemeId>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: context.colors.surface,
+      builder: (context) => _ThemeSheet(current: settings.themeId),
+    );
+    if (selected != null) await settings.setTheme(selected);
+  }
+
+  Future<void> _pickAccent(SettingsController settings) async {
+    final selected = await showModalBottomSheet<LemmitAccent>(
+      context: context,
+      backgroundColor: context.colors.surface,
+      builder: (context) => _AccentSheet(current: settings.accent),
+    );
+    if (selected != null) await settings.setAccent(selected);
+  }
+
+  Future<void> _pickNsfw(SettingsController settings) {
+    return _pickOption<NsfwMode>(
+      title: 'Sensitive content',
+      values: NsfwMode.values,
+      selected: settings.nsfwMode,
+      label: (value) => value.label,
+      subtitle: (value) => value.description,
+      onSelected: settings.setNsfwMode,
+    );
+  }
+
+  Future<void> _pickFeedImages(SettingsController settings) {
+    return _pickOption<FeedImageMode>(
+      title: 'Load feed images',
+      values: FeedImageMode.values,
+      selected: settings.feedImageMode,
+      label: (value) => value.label,
+      subtitle: (value) => value.description,
+      onSelected: settings.setFeedImageMode,
+    );
+  }
+
+  Future<void> _pickListing(SettingsController settings) {
+    return _pickOption<PostListingType>(
+      title: 'Default listing',
+      values: PostListingType.values,
+      selected: settings.defaultListing,
+      label: (value) => value.label,
+      onSelected: settings.setDefaultListing,
+    );
+  }
+
+  Future<void> _pickPostSort(SettingsController settings) {
+    return _pickOption<PostSortType>(
+      title: 'Default post sorting',
+      values: PostSortType.values,
+      selected: settings.defaultPostSort,
+      label: (value) => value.label,
+      onSelected: settings.setDefaultPostSort,
+    );
+  }
+
+  Future<void> _pickCommentSort(SettingsController settings) {
+    return _pickOption<CommentSortType>(
+      title: 'Default comment sorting',
+      values: CommentSortType.values,
+      selected: settings.defaultCommentSort,
+      label: (value) => value.label,
+      onSelected: settings.setDefaultCommentSort,
+    );
+  }
+
+  Future<void> _pickOption<T>({
+    required String title,
+    required List<T> values,
+    required T selected,
+    required String Function(T) label,
+    required Future<void> Function(T) onSelected,
+    String Function(T)? subtitle,
+  }) async {
+    final choice = await showModalBottomSheet<T>(
+      context: context,
+      backgroundColor: context.colors.surface,
+      builder: (context) => SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final value in values)
+                    ListTile(
+                      title: Text(
+                        label(value),
+                        style: const TextStyle(fontSize: 14),
+                      ),
+                      subtitle: subtitle == null
+                          ? null
+                          : Text(
+                              subtitle(value),
+                              style: TextStyle(
+                                color: context.colors.textMuted,
+                                fontSize: 11,
+                              ),
+                            ),
+                      trailing: value == selected
+                          ? Icon(
+                              Icons.check_rounded,
+                              color: context.colors.accent,
+                            )
+                          : null,
+                      onTap: () => Navigator.pop(context, value),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (choice != null) await onSelected(choice);
+  }
+
+  Future<void> _clearCaches(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    context.read<LemmyRepository>().clearCache();
+    try {
+      await DefaultCacheManager().emptyCache();
+    } on Object {
+      // Disk cache clearing is best effort.
+    }
+    PaintingBinding.instance.imageCache
+      ..clear()
+      ..clearLiveImages();
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Cached data cleared')),
+    );
+  }
+
+  Future<void> _resetSettings(SettingsController settings) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Reset settings?'),
+        content: const Text(
+          'Theme, text size, feed defaults and content preferences will be '
+          'restored to their defaults. Your account and instance are kept.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await settings.reset();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Settings reset')),
     );
   }
 
@@ -349,7 +675,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           'searching, voting, commenting, posting, following communities, '
           'saved posts, private messages and an inbox for replies and '
           'mentions.\n\n'
-          'NSFW content is hidden by design. No tracking or telemetry.',
+          'Sensitive content is hidden by default; you can choose to blur or '
+          'show it in Settings. No tracking or telemetry.',
         ),
         actions: [
           TextButton(
@@ -373,8 +700,8 @@ class _SectionTitle extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
       child: Text(
         title.toUpperCase(),
-        style: const TextStyle(
-          color: AppColors.textFaint,
+        style: TextStyle(
+          color: context.colors.textFaint,
           fontSize: 9.5,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.8,
@@ -393,9 +720,9 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(children: children),
@@ -423,7 +750,7 @@ class _SettingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final titleColor =
-        destructive ? const Color(0xFFFF8A8A) : AppColors.textPrimary;
+        destructive ? const Color(0xFFFF8A8A) : context.colors.textPrimary;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -437,7 +764,7 @@ class _SettingRow extends StatelessWidget {
                 size: 20,
                 color: destructive
                     ? const Color(0xFFFF8A8A)
-                    : AppColors.textSecondary,
+                    : context.colors.textSecondary,
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -455,8 +782,8 @@ class _SettingRow extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: const TextStyle(
-                        color: AppColors.textMuted,
+                      style: TextStyle(
+                        color: context.colors.textMuted,
                         fontSize: 10.5,
                         height: 1.35,
                       ),
@@ -469,10 +796,10 @@ class _SettingRow extends StatelessWidget {
                 trailing!,
               ] else if (onTap != null) ...[
                 const SizedBox(width: 10),
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
                   size: 18,
-                  color: AppColors.textFaint,
+                  color: context.colors.textFaint,
                 ),
               ],
             ],
@@ -493,14 +820,14 @@ class _StaticBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.surfaceRaised,
+        color: context.colors.surfaceRaised,
         borderRadius: BorderRadius.circular(7),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
       ),
       child: Text(
         label,
-        style: const TextStyle(
-          color: AppColors.textMuted,
+        style: TextStyle(
+          color: context.colors.textMuted,
           fontSize: 9.5,
           fontWeight: FontWeight.w600,
         ),
@@ -573,11 +900,11 @@ class _SwitchInstanceDialogState extends State<_SwitchInstanceDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
+          Text(
             'Changing instance signs you out. Your account and saved token '
             'stay tied to the current instance.',
             style: TextStyle(
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
               fontSize: 12,
               height: 1.45,
             ),
@@ -646,6 +973,372 @@ class _SwitchInstanceDialogState extends State<_SwitchInstanceDialog> {
               : const Text('Switch'),
         ),
       ],
+    );
+  }
+}
+
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: context.colors.textSecondary),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: context.colors.textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    color: context.colors.textMuted,
+                    fontSize: 10.5,
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Switch(value: value, onChanged: onChanged),
+        ],
+      ),
+    );
+  }
+}
+
+class _SliderRow extends StatelessWidget {
+  const _SliderRow({
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.slider,
+  });
+
+  final IconData icon;
+  final String title;
+  final String value;
+  final Widget slider;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 2),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 20, color: context.colors.textSecondary),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: context.colors.textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Text(
+                value,
+                style: TextStyle(
+                  color: context.colors.textMuted,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          slider,
+        ],
+      ),
+    );
+  }
+}
+
+class _ThemeSwatch extends StatelessWidget {
+  const _ThemeSwatch({required this.colors});
+
+  final LemmitColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 42,
+      height: 24,
+      decoration: BoxDecoration(
+        color: colors.background,
+        borderRadius: BorderRadius.circular(7),
+        border: Border.all(color: colors.borderStrong),
+      ),
+      alignment: Alignment.center,
+      child: Container(
+        width: 12,
+        height: 12,
+        decoration: BoxDecoration(
+          color: colors.accent,
+          shape: BoxShape.circle,
+        ),
+      ),
+    );
+  }
+}
+
+class _ThemeSheet extends StatelessWidget {
+  const _ThemeSheet({required this.current});
+
+  final LemmitThemeId current;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Choose a theme',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+            ),
+          ),
+          Flexible(
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              children: [
+                for (final theme in LemmitThemeId.values)
+                  _ThemeOption(
+                    theme: theme,
+                    selected: theme == current,
+                    onTap: () => Navigator.pop(context, theme),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ThemeOption extends StatelessWidget {
+  const _ThemeOption({
+    required this.theme,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final LemmitThemeId theme;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = LemmitColors.base(theme);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: selected ? palette.accent : palette.border,
+                width: selected ? 1.6 : 1,
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 62,
+                  height: 44,
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: palette.background,
+                    borderRadius: BorderRadius.circular(9),
+                    border: Border.all(color: palette.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        height: 5,
+                        width: 32,
+                        decoration: BoxDecoration(
+                          color: palette.accent,
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Container(
+                        height: 5,
+                        width: 44,
+                        decoration: BoxDecoration(
+                          color: palette.textSecondary,
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Container(
+                        height: 5,
+                        width: 26,
+                        decoration: BoxDecoration(
+                          color: palette.surfaceRaised,
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        theme.label,
+                        style: TextStyle(
+                          color: palette.textPrimary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        theme.description,
+                        style: TextStyle(
+                          color: palette.textMuted,
+                          fontSize: 11,
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (selected)
+                  Icon(Icons.check_circle_rounded, color: palette.accent),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AccentSheet extends StatelessWidget {
+  const _AccentSheet({required this.current});
+
+  final LemmitAccent current;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.colors;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Accent color',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 12,
+              runSpacing: 14,
+              children: [
+                for (final accent in LemmitAccent.values)
+                  InkWell(
+                    onTap: () => Navigator.pop(context, accent),
+                    borderRadius: BorderRadius.circular(12),
+                    child: SizedBox(
+                      width: 64,
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: accent.color ?? palette.accent,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: accent == current
+                                    ? palette.textPrimary
+                                    : palette.borderStrong,
+                                width: accent == current ? 2 : 1,
+                              ),
+                            ),
+                            child: accent == current
+                                ? Icon(
+                                    Icons.check_rounded,
+                                    size: 20,
+                                    color: (accent.color ?? palette.accent)
+                                                .computeLuminance() >
+                                            0.55
+                                        ? Colors.black
+                                        : Colors.white,
+                                  )
+                                : null,
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            accent.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: palette.textMuted,
+                              fontSize: 10,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

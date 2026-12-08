@@ -1,7 +1,9 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/settings/settings_controller.dart';
 import '../core/theme/app_colors.dart';
 
 class LinkHandler {
@@ -69,7 +71,8 @@ class MarkdownView extends StatelessWidget {
   Widget build(BuildContext context) {
     final base = Theme.of(context).textTheme;
     final bodyStyle = (compact ? base.bodySmall : base.bodyMedium)?.copyWith(
-      color: compact ? AppColors.textSecondary : AppColors.textSecondary,
+      color:
+          compact ? context.colors.textSecondary : context.colors.textSecondary,
       height: 1.5,
     );
 
@@ -85,6 +88,58 @@ class MarkdownView extends StatelessWidget {
         final uri = config.uri;
         final alt = config.alt;
         final host = uri.host.isEmpty ? 'link' : uri.host;
+        final inline = maybeSettings(context)?.inlineMarkdownImages ?? false;
+        if (inline && (uri.scheme == 'https' || uri.scheme == 'http')) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: GestureDetector(
+              onTap: () => LinkHandler.open(
+                context,
+                uri.toString(),
+                instanceBase: instanceBase,
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 360),
+                  child: CachedNetworkImage(
+                    imageUrl: uri.toString(),
+                    fit: BoxFit.cover,
+                    width: double.infinity,
+                    placeholder: (context, url) => Container(
+                      height: 120,
+                      color:
+                          AppColors.avatarPalette.first.withValues(alpha: 0.2),
+                      alignment: Alignment.center,
+                      child: const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                    errorWidget: (context, url, error) => Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: context.colors.surfaceRaised,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: context.colors.border),
+                      ),
+                      child: Text(
+                        alt == null || alt.isEmpty
+                            ? 'Image on $host'
+                            : 'Image: $alt',
+                        style: TextStyle(
+                          color: context.colors.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: InkWell(
@@ -97,17 +152,17 @@ class MarkdownView extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               decoration: BoxDecoration(
-                color: AppColors.surfaceRaised,
+                color: context.colors.surfaceRaised,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: context.colors.border),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.image_outlined,
                     size: 17,
-                    color: AppColors.textMuted,
+                    color: context.colors.textMuted,
                   ),
                   const SizedBox(width: 8),
                   Flexible(
@@ -117,8 +172,8 @@ class MarkdownView extends StatelessWidget {
                           : 'Image: $alt',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: context.colors.textSecondary,
                         fontSize: 12,
                       ),
                     ),
@@ -133,36 +188,36 @@ class MarkdownView extends StatelessWidget {
         p: bodyStyle,
         pPadding: EdgeInsets.zero,
         a: bodyStyle?.copyWith(
-          color: AppColors.accent,
+          color: context.colors.accent,
           decoration: TextDecoration.underline,
-          decorationColor: AppColors.accent.withValues(alpha: 0.5),
+          decorationColor: context.colors.accent.withValues(alpha: 0.5),
         ),
         strong: bodyStyle?.copyWith(
-          color: AppColors.textPrimary,
+          color: context.colors.textPrimary,
           fontWeight: FontWeight.w700,
         ),
         em: bodyStyle?.copyWith(fontStyle: FontStyle.italic),
         del: bodyStyle?.copyWith(decoration: TextDecoration.lineThrough),
         blockquote: bodyStyle?.copyWith(
-          color: AppColors.textMuted,
+          color: context.colors.textMuted,
           fontStyle: FontStyle.italic,
         ),
-        blockquoteDecoration: const BoxDecoration(
+        blockquoteDecoration: BoxDecoration(
           border: Border(
-            left: BorderSide(color: AppColors.borderStrong, width: 3),
+            left: BorderSide(color: context.colors.borderStrong, width: 3),
           ),
         ),
         blockquotePadding: const EdgeInsets.only(left: 12, top: 2, bottom: 2),
-        code: const TextStyle(
-          color: AppColors.textPrimary,
+        code: TextStyle(
+          color: context.colors.textPrimary,
           fontSize: 12,
           fontFamily: 'monospace',
-          backgroundColor: AppColors.surfaceRaised,
+          backgroundColor: context.colors.surfaceRaised,
         ),
         codeblockDecoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.colors.surface,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.colors.border),
         ),
         codeblockPadding: const EdgeInsets.all(12),
         h1: base.titleLarge,
@@ -179,25 +234,25 @@ class MarkdownView extends StatelessWidget {
         h6Padding: EdgeInsets.zero,
         img: bodyStyle,
         checkbox: (bodyStyle ?? const TextStyle()).copyWith(
-          color: AppColors.accent,
+          color: context.colors.accent,
           fontSize: 13,
         ),
         listIndent: 20,
         listBullet: bodyStyle,
         listBulletPadding: const EdgeInsets.only(right: 6),
-        tableHead: const TextStyle(
-          color: AppColors.textPrimary,
+        tableHead: TextStyle(
+          color: context.colors.textPrimary,
           fontWeight: FontWeight.w600,
         ),
         tableBody: bodyStyle,
         tableHeadAlign: TextAlign.center,
         tablePadding: const EdgeInsets.only(bottom: 4),
-        tableBorder: TableBorder.all(color: AppColors.border),
+        tableBorder: TableBorder.all(color: context.colors.border),
         tableColumnWidth: const FlexColumnWidth(),
         tableCellsPadding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
         tableCellsDecoration: const BoxDecoration(),
-        horizontalRuleDecoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: AppColors.border)),
+        horizontalRuleDecoration: BoxDecoration(
+          border: Border(top: BorderSide(color: context.colors.border)),
         ),
         blockSpacing: compact ? 6 : 8,
       ),

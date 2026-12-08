@@ -113,10 +113,10 @@ class _ChatScreenState extends State<ChatScreen>
 
     return Scaffold(
       appBar: LemmitAppBar(
-        title: const Text(
+        title: Text(
           'Chat',
           style: TextStyle(
-            color: AppColors.textPrimary,
+            color: context.colors.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.3,
@@ -175,8 +175,8 @@ class _ChatScreenState extends State<ChatScreen>
               );
             }
             return RefreshIndicator(
-              color: AppColors.accent,
-              backgroundColor: AppColors.surface,
+              color: context.colors.accent,
+              backgroundColor: context.colors.surface,
               onRefresh: _controller.refresh,
               child: ListView.builder(
                 controller: _scroll,
@@ -236,7 +236,7 @@ class _ConversationTile extends StatelessWidget {
       onTap: onTap,
       child: Container(
         color: unread > 0
-            ? AppColors.accent.withValues(alpha: 0.045)
+            ? context.colors.accent.withValues(alpha: 0.045)
             : Colors.transparent,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -267,10 +267,10 @@ class _ConversationTile extends StatelessWidget {
                               vertical: 1,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.accent,
+                              color: context.colors.accent,
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                color: AppColors.background,
+                                color: context.colors.background,
                                 width: 1.5,
                               ),
                             ),
@@ -300,7 +300,7 @@ class _ConversationTile extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: AppColors.textPrimary,
+                                  color: context.colors.textPrimary,
                                   fontSize: 13.5,
                                   fontWeight: unread > 0
                                       ? FontWeight.w800
@@ -311,8 +311,8 @@ class _ConversationTile extends StatelessWidget {
                             const SizedBox(width: 8),
                             Text(
                               RelativeTime.short(latest.message.published),
-                              style: const TextStyle(
-                                color: AppColors.textFaint,
+                              style: TextStyle(
+                                color: context.colors.textFaint,
                                 fontSize: 10,
                               ),
                             ),
@@ -325,8 +325,8 @@ class _ConversationTile extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: unread > 0
-                                ? AppColors.textSecondary
-                                : AppColors.textMuted,
+                                ? context.colors.textSecondary
+                                : context.colors.textMuted,
                             fontSize: 11.5,
                             height: 1.35,
                           ),
@@ -363,14 +363,14 @@ class _SignedOutChat extends StatelessWidget {
               width: 66,
               height: 66,
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: context.colors.surface,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: context.colors.border),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.forum_outlined,
                 size: 30,
-                color: AppColors.accent,
+                color: context.colors.accent,
               ),
             ),
             const SizedBox(height: 18),
@@ -380,10 +380,10 @@ class _SignedOutChat extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Sign in to read and send private messages.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+              style: TextStyle(color: context.colors.textMuted, fontSize: 12),
             ),
             const SizedBox(height: 20),
             FilledButton(

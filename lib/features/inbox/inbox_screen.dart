@@ -2,12 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/content/content_policy.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/relative_time.dart';
 import '../../data/models/notifications.dart';
 import '../../data/repositories/lemmy_repository.dart';
 import '../../widgets/avatars.dart';
 import '../../widgets/markdown_view.dart';
+import '../../widgets/sensitive_reveal.dart';
 import '../../widgets/state_views.dart';
 import '../auth/auth_gate.dart';
 import '../post/post_detail_screen.dart';
@@ -119,10 +121,10 @@ class _InboxScreenState extends State<InboxScreen>
 
     return Scaffold(
       appBar: LemmitAppBar(
-        title: const Text(
+        title: Text(
           'Inbox',
           style: TextStyle(
-            color: AppColors.textPrimary,
+            color: context.colors.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.3,
@@ -181,19 +183,25 @@ class _InboxScreenState extends State<InboxScreen>
   }
 
   Widget _buildList(SessionController session) {
-    if (_controller.loading && _controller.items.isEmpty) {
+    final policy = ContentPolicy.of(context);
+    final items = _controller.items
+        .where((item) => policy.allows(
+              item.commentView.post.isNsfw || item.commentView.community.isNsfw,
+            ))
+        .toList(growable: false);
+    if (_controller.loading && items.isEmpty) {
       return const LoadingView(message: 'Loading your inbox…');
     }
-    if (_controller.error != null && _controller.items.isEmpty) {
+    if (_controller.error != null && items.isEmpty) {
       return ErrorView(
         message: ApiException.friendly(_controller.error!),
         onRetry: _controller.load,
       );
     }
-    if (_controller.items.isEmpty) {
+    if (items.isEmpty) {
       return RefreshIndicator(
-        color: AppColors.accent,
-        backgroundColor: AppColors.surface,
+        color: context.colors.accent,
+        backgroundColor: context.colors.surface,
         onRefresh: _controller.refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -216,15 +224,15 @@ class _InboxScreenState extends State<InboxScreen>
     }
 
     return RefreshIndicator(
-      color: AppColors.accent,
-      backgroundColor: AppColors.surface,
+      color: context.colors.accent,
+      backgroundColor: context.colors.surface,
       onRefresh: _controller.refresh,
       child: ListView.builder(
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
-        itemCount: _controller.items.length + 1,
+        itemCount: items.length + 1,
         itemBuilder: (context, index) {
-          if (index == _controller.items.length) {
+          if (index == items.length) {
             if (_controller.loadingMore) return const ListFooterLoading();
             if (_controller.loadMoreError != null) {
               return LoadMoreError(
@@ -234,8 +242,10 @@ class _InboxScreenState extends State<InboxScreen>
             }
             return const SizedBox(height: 24);
           }
-          final item = _controller.items[index];
-          return _NotificationTile(
+          final item = items[index];
+          final sensitive =
+              item.commentView.post.isNsfw || item.commentView.community.isNsfw;
+          final tile = _NotificationTile(
             key: ValueKey(item.key),
             item: item,
             instanceBase: session.instanceUrl ?? '',
@@ -247,6 +257,14 @@ class _InboxScreenState extends State<InboxScreen>
               ),
             ),
           );
+          if (policy.shouldBlur(sensitive)) {
+            return SensitiveReveal(
+              label: 'Sensitive content',
+              borderRadius: 0,
+              child: tile,
+            );
+          }
+          return tile;
         },
       ),
     );
@@ -271,9 +289,9 @@ class _InboxTabs extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
       ),
       child: Row(
         children: [
@@ -312,7 +330,7 @@ class _InboxTabButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Material(
-        color: selected ? AppColors.surfaceRaised : Colors.transparent,
+        color: selected ? context.colors.surfaceRaised : Colors.transparent,
         borderRadius: BorderRadius.circular(9),
         child: InkWell(
           onTap: onTap,
@@ -325,8 +343,9 @@ class _InboxTabButton extends StatelessWidget {
                 Text(
                   label,
                   style: TextStyle(
-                    color:
-                        selected ? AppColors.textPrimary : AppColors.textMuted,
+                    color: selected
+                        ? context.colors.textPrimary
+                        : context.colors.textMuted,
                     fontSize: 12,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   ),
@@ -339,14 +358,14 @@ class _InboxTabButton extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                     decoration: BoxDecoration(
-                      color: AppColors.accent,
+                      color: context.colors.accent,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     alignment: Alignment.center,
                     child: Text(
                       count > 99 ? '99+' : '$count',
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: context.colors.onAccent,
                         fontSize: 8,
                         fontWeight: FontWeight.w800,
                       ),
@@ -387,7 +406,7 @@ class _NotificationTile extends StatelessWidget {
       child: Container(
         color: item.isRead
             ? Colors.transparent
-            : AppColors.accent.withValues(alpha: 0.05),
+            : context.colors.accent.withValues(alpha: 0.05),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -416,15 +435,15 @@ class _NotificationTile extends StatelessWidget {
                                 children: [
                                   TextSpan(
                                     text: creator.displayNameOrName,
-                                    style: const TextStyle(
-                                      color: AppColors.textPrimary,
+                                    style: TextStyle(
+                                      color: context.colors.textPrimary,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                   TextSpan(
                                     text: ' $action',
-                                    style: const TextStyle(
-                                      color: AppColors.textSecondary,
+                                    style: TextStyle(
+                                      color: context.colors.textSecondary,
                                     ),
                                   ),
                                 ],
@@ -438,8 +457,8 @@ class _NotificationTile extends StatelessWidget {
                               'c/${view.community.name} · ${RelativeTime.short(view.comment.published)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.textMuted,
+                              style: TextStyle(
+                                color: context.colors.textMuted,
                                 fontSize: 10,
                               ),
                             ),
@@ -450,8 +469,8 @@ class _NotificationTile extends StatelessWidget {
                         Container(
                           width: 7,
                           height: 7,
-                          decoration: const BoxDecoration(
-                            color: AppColors.accent,
+                          decoration: BoxDecoration(
+                            color: context.colors.accent,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -461,10 +480,10 @@ class _NotificationTile extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 44),
                     child: view.comment.isDeleted || view.comment.isRemoved
-                        ? const Text(
+                        ? Text(
                             '[comment removed]',
                             style: TextStyle(
-                              color: AppColors.textFaint,
+                              color: context.colors.textFaint,
                               fontSize: 12,
                               fontStyle: FontStyle.italic,
                             ),
@@ -480,10 +499,10 @@ class _NotificationTile extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 44),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.article_outlined,
                           size: 13,
-                          color: AppColors.accent,
+                          color: context.colors.accent,
                         ),
                         const SizedBox(width: 6),
                         Expanded(
@@ -491,17 +510,17 @@ class _NotificationTile extends StatelessWidget {
                             view.post.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.accent,
+                            style: TextStyle(
+                              color: context.colors.accent,
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
-                        const Icon(
+                        Icon(
                           Icons.chevron_right_rounded,
                           size: 17,
-                          color: AppColors.textFaint,
+                          color: context.colors.textFaint,
                         ),
                       ],
                     ),
@@ -535,14 +554,14 @@ class _SignedOutView extends StatelessWidget {
               width: 66,
               height: 66,
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: context.colors.surface,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: context.colors.border),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.inbox_outlined,
                 size: 30,
-                color: AppColors.accent,
+                color: context.colors.accent,
               ),
             ),
             const SizedBox(height: 18),
@@ -552,10 +571,10 @@ class _SignedOutView extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Sign in to see replies and mentions.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+              style: TextStyle(color: context.colors.textMuted, fontSize: 12),
             ),
             const SizedBox(height: 20),
             FilledButton(

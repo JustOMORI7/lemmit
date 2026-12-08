@@ -1,31 +1,39 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'app_colors.dart';
+import 'lemmit_colors.dart';
 
+/// Builds Material 3 [ThemeData] from a [LemmitColors] palette.
 class AppTheme {
   const AppTheme._();
 
-  static ThemeData dark() {
-    const colorScheme = ColorScheme.dark(
-      primary: AppColors.accent,
-      onPrimary: Colors.white,
-      secondary: AppColors.accent,
-      onSecondary: Colors.white,
-      surface: AppColors.background,
-      onSurface: AppColors.textPrimary,
-      surfaceContainerHighest: AppColors.surfaceRaised,
-      onSurfaceVariant: AppColors.textSecondary,
-      outline: AppColors.border,
-      outlineVariant: AppColors.border,
-      error: Color(0xFFFF7A7A),
-      onError: Colors.black,
+  static ThemeData build(LemmitColors colors) {
+    final isLight = colors.isLight;
+    final colorScheme = ColorScheme(
+      brightness: colors.brightness,
+      primary: colors.accent,
+      onPrimary: colors.onAccent,
+      secondary: colors.accent,
+      onSecondary: colors.onAccent,
+      surface: colors.surface,
+      onSurface: colors.textPrimary,
+      surfaceContainerHighest: colors.surfaceRaised,
+      onSurfaceVariant: colors.textSecondary,
+      outline: colors.border,
+      outlineVariant: colors.borderStrong,
+      error: colors.nsfw,
+      onError: isLight ? Colors.white : Colors.black,
+      shadow: Colors.black,
+      scrim: Colors.black,
+      inverseSurface: colors.textPrimary,
+      onInverseSurface: colors.background,
+      inversePrimary: colors.accentBright,
     );
 
     final baseText =
         Typography.material2021(platform: TargetPlatform.android).white.apply(
-              bodyColor: AppColors.textPrimary,
-              displayColor: AppColors.textPrimary,
+              bodyColor: colors.textPrimary,
+              displayColor: colors.textPrimary,
             );
 
     final textTheme = baseText.copyWith(
@@ -48,7 +56,7 @@ class AppTheme {
       bodySmall: baseText.bodySmall?.copyWith(
         fontSize: 12,
         height: 1.35,
-        color: AppColors.textSecondary,
+        color: colors.textSecondary,
       ),
       labelLarge: baseText.labelLarge?.copyWith(
         fontSize: 14,
@@ -65,55 +73,61 @@ class AppTheme {
       ),
     );
 
+    final overlayStyle = SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: isLight ? Brightness.dark : Brightness.light,
+      statusBarBrightness: isLight ? Brightness.light : Brightness.dark,
+      systemNavigationBarColor: colors.background,
+      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarIconBrightness:
+          isLight ? Brightness.dark : Brightness.light,
+    );
+
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: colors.brightness,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: AppColors.background,
-      canvasColor: AppColors.background,
-      splashColor: AppColors.accent.withValues(alpha: 0.12),
-      highlightColor: Colors.white.withValues(alpha: 0.04),
+      scaffoldBackgroundColor: colors.background,
+      canvasColor: colors.background,
+      splashColor: colors.accent.withValues(alpha: 0.12),
+      highlightColor:
+          (isLight ? Colors.black : Colors.white).withValues(alpha: 0.05),
       textTheme: textTheme,
-      primaryColor: AppColors.accent,
-      dividerColor: AppColors.border,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.background,
-        foregroundColor: AppColors.textPrimary,
+      primaryColor: colors.accent,
+      dividerColor: colors.border,
+      extensions: <ThemeExtension<dynamic>>[colors],
+      appBarTheme: AppBarTheme(
+        backgroundColor: colors.background,
+        foregroundColor: colors.textPrimary,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
         toolbarHeight: 56,
-        iconTheme: IconThemeData(color: AppColors.textPrimary, size: 23),
-        actionsIconTheme: IconThemeData(color: AppColors.textPrimary, size: 22),
+        iconTheme: IconThemeData(color: colors.textPrimary, size: 23),
+        actionsIconTheme: IconThemeData(color: colors.textPrimary, size: 22),
         titleTextStyle: TextStyle(
-          color: AppColors.textPrimary,
+          color: colors.textPrimary,
           fontSize: 16,
           fontWeight: FontWeight.w700,
         ),
-        systemOverlayStyle: SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.light,
-          statusBarBrightness: Brightness.dark,
-          systemNavigationBarColor: AppColors.background,
-          systemNavigationBarIconBrightness: Brightness.light,
-        ),
+        systemOverlayStyle: overlayStyle,
       ),
-      iconTheme: const IconThemeData(color: AppColors.textSecondary, size: 22),
-      dividerTheme: const DividerThemeData(
-        color: AppColors.border,
+      iconTheme: IconThemeData(color: colors.textSecondary, size: 22),
+      dividerTheme: DividerThemeData(
+        color: colors.border,
         thickness: 1,
         space: 1,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.surfaceRaised,
-        hintStyle: const TextStyle(
-          color: AppColors.textMuted,
+        fillColor: colors.surfaceRaised,
+        hintStyle: TextStyle(
+          color: colors.textMuted,
           fontSize: 13,
           fontWeight: FontWeight.w400,
         ),
-        labelStyle: const TextStyle(color: AppColors.textSecondary),
+        labelStyle: TextStyle(color: colors.textSecondary),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
@@ -126,56 +140,53 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.accent, width: 1.4),
+          borderSide: BorderSide(color: colors.accent, width: 1.4),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFFFF7A7A)),
+          borderSide: BorderSide(color: colors.nsfw),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFFFF7A7A), width: 1.4),
+          borderSide: BorderSide(color: colors.nsfw, width: 1.4),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.surfaceHigh,
-        contentTextStyle: const TextStyle(
-          color: AppColors.textPrimary,
+        backgroundColor: colors.surfaceHigh,
+        contentTextStyle: TextStyle(
+          color: colors.textPrimary,
           fontSize: 13,
         ),
         behavior: SnackBarBehavior.floating,
         elevation: 4,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        actionTextColor: AppColors.accent,
+        actionTextColor: colors.accent,
         insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: AppColors.surface,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: colors.surface,
         surfaceTintColor: Colors.transparent,
-        modalBackgroundColor: AppColors.surface,
-        modalBarrierColor: Color(0xB3000000),
+        modalBackgroundColor: colors.surface,
+        modalBarrierColor: const Color(0xB3000000),
         showDragHandle: true,
-        dragHandleColor: AppColors.borderStrong,
-        shape: RoundedRectangleBorder(
+        dragHandleColor: colors.borderStrong,
+        shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
         ),
       ),
       popupMenuTheme: PopupMenuThemeData(
-        color: AppColors.surfaceRaised,
+        color: colors.surfaceRaised,
         surfaceTintColor: Colors.transparent,
-        textStyle: const TextStyle(
-          color: AppColors.textPrimary,
-          fontSize: 13,
-        ),
+        textStyle: TextStyle(color: colors.textPrimary, fontSize: 13),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: colors.border),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.accent,
-          foregroundColor: Colors.white,
+          backgroundColor: colors.accent,
+          foregroundColor: colors.onAccent,
           minimumSize: const Size(48, 48),
           textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
           shape: RoundedRectangleBorder(
@@ -185,9 +196,9 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.textPrimary,
+          foregroundColor: colors.textPrimary,
           minimumSize: const Size(48, 48),
-          side: const BorderSide(color: AppColors.borderStrong),
+          side: BorderSide(color: colors.borderStrong),
           textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
@@ -196,46 +207,76 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.accent,
+          foregroundColor: colors.accent,
           textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
         ),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: AppColors.accent,
-        linearTrackColor: AppColors.surfaceRaised,
-        circularTrackColor: AppColors.surfaceRaised,
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: colors.accent,
+        linearTrackColor: colors.surfaceRaised,
+        circularTrackColor: colors.surfaceRaised,
       ),
-      textSelectionTheme: const TextSelectionThemeData(
-        cursorColor: AppColors.accent,
-        selectionColor: Color(0x55FF6038),
-        selectionHandleColor: AppColors.accent,
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: colors.accent,
+        selectionColor: colors.accent.withValues(alpha: 0.35),
+        selectionHandleColor: colors.accent,
       ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
-          color: AppColors.surfaceHigh,
+          color: colors.surfaceHigh,
           borderRadius: BorderRadius.circular(8),
         ),
-        textStyle: const TextStyle(color: AppColors.textPrimary, fontSize: 12),
+        textStyle: TextStyle(color: colors.textPrimary, fontSize: 12),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: AppColors.surface,
+        backgroundColor: colors.surface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: colors.border),
         ),
-        titleTextStyle: const TextStyle(
-          color: AppColors.textPrimary,
+        titleTextStyle: TextStyle(
+          color: colors.textPrimary,
           fontSize: 17,
           fontWeight: FontWeight.w700,
         ),
-        contentTextStyle: const TextStyle(
-          color: AppColors.textSecondary,
+        contentTextStyle: TextStyle(
+          color: colors.textSecondary,
           fontSize: 13,
           height: 1.45,
         ),
       ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? colors.onAccent
+              : colors.textMuted,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? colors.accent
+              : colors.surfaceHigh,
+        ),
+        trackOutlineColor: WidgetStateProperty.all(colors.border),
+      ),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: colors.accent,
+        inactiveTrackColor: colors.surfaceHigh,
+        thumbColor: colors.accent,
+        overlayColor: colors.accent.withValues(alpha: 0.15),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: colors.surfaceRaised,
+        selectedColor: colors.accent.withValues(alpha: 0.18),
+        side: BorderSide(color: colors.border),
+        labelStyle: TextStyle(color: colors.textSecondary, fontSize: 12),
+        secondaryLabelStyle: TextStyle(color: colors.accent),
+        checkmarkColor: colors.accent,
+      ),
       visualDensity: VisualDensity.standard,
     );
   }
+
+  @Deprecated('Use build(LemmitColors) instead.')
+  static ThemeData dark() => build(LemmitColors.base(LemmitThemeId.ember));
 }

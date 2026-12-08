@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../auth/login_screen.dart';
+import '../communities/communities_controller.dart';
 import '../chat/chat_screen.dart';
 import '../create/create_post_screen.dart';
 import '../discover/discover_screen.dart';
@@ -32,6 +34,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _session = context.read<SessionController>();
+    _index = context.read<SettingsController>().readLastTab();
     _session.addListener(_onSessionChanged);
     _connectivity = context.read<ConnectivityController>();
     _connectivity.start();
@@ -48,6 +51,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _session.refreshUnreadCounts();
+      if (_session.isAuthenticated) {
+        context.read<CommunitiesController>().refreshJoinedQuietly();
+      }
     }
   }
 
@@ -100,6 +106,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   void _selectTab(int index) {
     if (index == _index) return;
     setState(() => _index = index);
+    context.read<SettingsController>().writeLastTab(index);
   }
 
   @override
@@ -188,9 +195,9 @@ class _OfflineBanner extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
         decoration: BoxDecoration(
-          color: AppColors.surfaceHigh,
+          color: context.colors.surfaceHigh,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.borderStrong),
+          border: Border.all(color: context.colors.borderStrong),
           boxShadow: const [
             BoxShadow(
               color: Color(0x55000000),
@@ -199,19 +206,19 @@ class _OfflineBanner extends StatelessWidget {
             ),
           ],
         ),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               Icons.wifi_off_rounded,
               size: 15,
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
             ),
             SizedBox(width: 7),
             Text(
               'No internet connection',
               style: TextStyle(
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),

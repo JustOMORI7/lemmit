@@ -1,7 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/relative_time.dart';
+import '../../widgets/avatars.dart';
 import '../auth/login_screen.dart';
+import '../communities/communities_controller.dart';
+import '../community/community_screen.dart';
 import '../profile/profile_screen.dart';
 import '../saved/saved_posts_screen.dart';
 import '../settings/settings_screen.dart';
@@ -22,6 +27,19 @@ class AppDrawer extends StatelessWidget {
     final navigator = Navigator.of(context);
     navigator.pop();
     action();
+  }
+
+  void _openCommunity(BuildContext context, CommunitySummary community) {
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    navigator.push<void>(
+      MaterialPageRoute(
+        builder: (_) => CommunityScreen(
+          communityId: community.id,
+          communityName: community.name,
+        ),
+      ),
+    );
   }
 
   Future<void> _signIn(BuildContext context) async {
@@ -60,9 +78,14 @@ class AppDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = session.myUser;
     final unread = session.unread;
+    final communities = context.watch<CommunitiesController>();
+    final favoriteIds = communities.favorites.map((item) => item.id).toSet();
+    final joined = communities.joined
+        .where((item) => !favoriteIds.contains(item.id))
+        .toList(growable: false);
 
     return Drawer(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       child: SafeArea(
         child: Column(
           children: [
@@ -78,9 +101,9 @@ class AppDrawer extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
+                  color: context.colors.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: context.colors.border),
                 ),
                 child: Row(
                   children: [
@@ -89,14 +112,15 @@ class AppDrawer extends StatelessWidget {
                             width: 40,
                             height: 40,
                             decoration: BoxDecoration(
-                              color: AppColors.surfaceRaised,
+                              color: context.colors.surfaceRaised,
                               shape: BoxShape.circle,
-                              border: Border.all(color: AppColors.borderStrong),
+                              border: Border.all(
+                                  color: context.colors.borderStrong),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.person_outline_rounded,
                               size: 20,
-                              color: AppColors.textMuted,
+                              color: context.colors.textMuted,
                             ),
                           )
                         : ProfileButton(
@@ -121,8 +145,8 @@ class AppDrawer extends StatelessWidget {
                                 'Browsing anonymously',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
+                            style: TextStyle(
+                              color: context.colors.textPrimary,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
                             ),
@@ -134,8 +158,8 @@ class AppDrawer extends StatelessWidget {
                                 : 'u/${user.person.name}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.textMuted,
+                            style: TextStyle(
+                              color: context.colors.textMuted,
                               fontSize: 10,
                             ),
                           ),
@@ -151,10 +175,10 @@ class AppDrawer extends StatelessWidget {
                       IconButton(
                         tooltip: 'Sign out',
                         onPressed: () => _signOut(context),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.logout_rounded,
                           size: 19,
-                          color: AppColors.textMuted,
+                          color: context.colors.textMuted,
                         ),
                       ),
                   ],
@@ -192,6 +216,58 @@ class AppDrawer extends StatelessWidget {
                     label: 'Inbox',
                     badge: unread.inboxTotal,
                     onTap: () => _closeThen(context, () => onSelectTab(4)),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    child: Divider(height: 1),
+                  ),
+                  if (communities.favorites.isNotEmpty) ...[
+                    const _DrawerSectionLabel('Favorites'),
+                    for (final community in communities.favorites)
+                      _DrawerCommunity(
+                        community: community,
+                        favorite: true,
+                        onTap: () => _openCommunity(context, community),
+                      ),
+                  ],
+                  _DrawerSectionLabel(
+                    user == null ? 'Your communities' : 'Joined communities',
+                  ),
+                  if (joined.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 2, 20, 8),
+                      child: Text(
+                        user == null
+                            ? 'Sign in to see the communities you follow.'
+                            : 'Join communities to see them here.',
+                        style: TextStyle(
+                          color: context.colors.textFaint,
+                          fontSize: 10.5,
+                          height: 1.4,
+                        ),
+                      ),
+                    )
+                  else
+                    for (final community in joined)
+                      _DrawerCommunity(
+                        community: community,
+                        favorite: false,
+                        onTap: () => _openCommunity(context, community),
+                      ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: TextButton.icon(
+                      onPressed: () => _closeThen(
+                        context,
+                        () => onSelectTab(1),
+                      ),
+                      icon: const Icon(Icons.travel_explore_rounded, size: 17),
+                      label: const Text('Browse communities'),
+                      style: TextButton.styleFrom(
+                        alignment: Alignment.centerLeft,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                      ),
+                    ),
                   ),
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -240,10 +316,10 @@ class AppDrawer extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.public_rounded,
                     size: 13,
-                    color: AppColors.textFaint,
+                    color: context.colors.textFaint,
                   ),
                   const SizedBox(width: 6),
                   Expanded(
@@ -253,16 +329,16 @@ class AppDrawer extends StatelessWidget {
                           : session.instanceHost,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textFaint,
+                      style: TextStyle(
+                        color: context.colors.textFaint,
                         fontSize: 10,
                       ),
                     ),
                   ),
-                  const Text(
+                  Text(
                     'Lemmy v3',
                     style: TextStyle(
-                      color: AppColors.textFaint,
+                      color: context.colors.textFaint,
                       fontSize: 9,
                     ),
                   ),
@@ -303,13 +379,13 @@ class _DrawerItem extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             child: Row(
               children: [
-                Icon(icon, size: 20, color: AppColors.textSecondary),
+                Icon(icon, size: 20, color: context.colors.textSecondary),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
                     label,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
+                    style: TextStyle(
+                      color: context.colors.textPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                     ),
@@ -322,7 +398,7 @@ class _DrawerItem extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                     decoration: BoxDecoration(
-                      color: AppColors.accent,
+                      color: context.colors.accent,
                       borderRadius: BorderRadius.circular(9),
                     ),
                     alignment: Alignment.center,
@@ -337,6 +413,95 @@ class _DrawerItem extends StatelessWidget {
                   ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DrawerSectionLabel extends StatelessWidget {
+  const _DrawerSectionLabel(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 8, 22, 6),
+      child: Text(
+        label.toUpperCase(),
+        style: TextStyle(
+          color: context.colors.textFaint,
+          fontSize: 9.5,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.8,
+        ),
+      ),
+    );
+  }
+}
+
+class _DrawerCommunity extends StatelessWidget {
+  const _DrawerCommunity({
+    required this.community,
+    required this.favorite,
+    required this.onTap,
+  });
+
+  final CommunitySummary community;
+  final bool favorite;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+          child: Row(
+            children: [
+              CommunityAvatar(
+                name: community.name,
+                imageUrl: community.icon,
+                size: 26,
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'c/${community.name}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: context.colors.textSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (community.subscribers > 0)
+                      Text(
+                        '${RelativeTime.compactCount(community.subscribers)} members',
+                        style: TextStyle(
+                          color: context.colors.textFaint,
+                          fontSize: 9.5,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (favorite)
+                Icon(
+                  Icons.star_rounded,
+                  size: 15,
+                  color: context.colors.accent,
+                ),
+            ],
           ),
         ),
       ),

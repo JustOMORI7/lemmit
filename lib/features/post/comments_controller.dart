@@ -29,16 +29,26 @@ class CommentsController extends BaseController {
   final SessionController _session;
   final int postId;
 
+  static const int _pageSize = 50;
+
   CommentSortType _sort;
+  List<CommentView> _raw = <CommentView>[];
   List<CommentNode> _roots = <CommentNode>[];
   final Set<int> _collapsed = <int>{};
   bool _loading = true;
+  bool _loadingMore = false;
+  bool _hasMore = true;
+  int _page = 1;
   Object? _error;
+  Object? _loadMoreError;
   bool _submitting = false;
 
   List<CommentNode> get roots => List<CommentNode>.unmodifiable(_roots);
   bool get loading => _loading;
+  bool get loadingMore => _loadingMore;
+  bool get hasMore => _hasMore;
   Object? get error => _error;
+  Object? get loadMoreError => _loadMoreError;
   bool get submitting => _submitting;
   CommentSortType get sort => _sort;
 
@@ -72,10 +82,14 @@ class CommentsController extends BaseController {
       final page = await _repository.getComments(
         postId: postId,
         sort: _sort,
-        limit: 80,
+        page: 1,
+        limit: _pageSize,
         maxDepth: 20,
       );
-      _roots = _buildTree(page.comments);
+      _raw = page.comments;
+      _roots = _buildTree(_raw);
+      _page = 2;
+      _hasMore = page.comments.length >= _pageSize;
       _loading = false;
       notifySafely();
     } on Object catch (error) {
@@ -100,13 +114,47 @@ class CommentsController extends BaseController {
       final page = await _repository.getComments(
         postId: postId,
         sort: _sort,
-        limit: 80,
+        page: 1,
+        limit: _pageSize,
         maxDepth: 20,
       );
-      _roots = _buildTree(page.comments);
+      _raw = page.comments;
+      _roots = _buildTree(_raw);
+      _page = 2;
+      _hasMore = page.comments.length >= _pageSize;
       notifySafely();
     } on Object catch (error) {
       _error = error;
+      notifySafely();
+    }
+  }
+
+  Future<void> loadMore() async {
+    if (_loading || _loadingMore || !_hasMore) return;
+    _loadingMore = true;
+    _loadMoreError = null;
+    notifySafely();
+    try {
+      final page = await _repository.getComments(
+        postId: postId,
+        sort: _sort,
+        page: _page,
+        limit: _pageSize,
+        maxDepth: 20,
+      );
+      final ids = _raw.map((view) => view.comment.id).toSet();
+      _raw = <CommentView>[
+        ..._raw,
+        ...page.comments.where((view) => ids.add(view.comment.id)),
+      ];
+      _roots = _buildTree(_raw);
+      _page += 1;
+      _hasMore = page.comments.length >= _pageSize;
+      _loadingMore = false;
+      notifySafely();
+    } on Object catch (error) {
+      _loadingMore = false;
+      _loadMoreError = error;
       notifySafely();
     }
   }

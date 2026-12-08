@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/content/content_policy.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/relative_time.dart';
 import '../../data/models/community.dart';
@@ -15,6 +16,7 @@ import '../../widgets/markdown_view.dart';
 import '../../widgets/post_card.dart';
 import '../../widgets/state_views.dart';
 import '../auth/auth_gate.dart';
+import '../communities/communities_controller.dart';
 import '../community/community_screen.dart';
 import '../post/post_detail_screen.dart';
 import '../profile/profile_screen.dart';
@@ -144,7 +146,10 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     if (!allowed || !mounted) return;
     setState(() => _busyCommunities.add(community.community.id));
     try {
-      await _controller.toggleFollow(community);
+      final updated = await _controller.toggleFollow(community);
+      if (mounted) {
+        context.read<CommunitiesController>().noteSubscriptionChanged(updated);
+      }
     } on Object catch (error) {
       _showError(error);
     } finally {
@@ -218,10 +223,10 @@ class _DiscoverScreenState extends State<DiscoverScreen>
               onProfile: _openProfile,
             )
           : LemmitAppBar(
-              title: const Text(
+              title: Text(
                 'Discover',
                 style: TextStyle(
-                  color: AppColors.textPrimary,
+                  color: context.colors.textPrimary,
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.4,
@@ -253,8 +258,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                     autocorrect: false,
                     onChanged: _controller.onQueryChanged,
                     onSubmitted: _controller.submitQuery,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
+                    style: TextStyle(
+                      color: context.colors.textPrimary,
                       fontSize: 13.5,
                     ),
                     decoration: InputDecoration(
@@ -264,20 +269,20 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                         horizontal: 12,
                         vertical: 13,
                       ),
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.search_rounded,
                         size: 20,
-                        color: AppColors.textMuted,
+                        color: context.colors.textMuted,
                       ),
                       suffixIcon: _controller.query.isEmpty
                           ? null
                           : IconButton(
                               tooltip: 'Clear search',
                               onPressed: _clearSearch,
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.close_rounded,
                                 size: 18,
-                                color: AppColors.textMuted,
+                                color: context.colors.textMuted,
                               ),
                             ),
                     ),
@@ -302,20 +307,21 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   }
 
   Widget _buildBrowse(SessionController session) {
-    if (_controller.loadingBrowse && _controller.browseCommunities.isEmpty) {
+    final policy = ContentPolicy.of(context);
+    final items = policy.visibleCommunities(_controller.browseCommunities);
+    if (_controller.loadingBrowse && items.isEmpty) {
       return const LoadingView(message: 'Loading communities…');
     }
-    if (_controller.browseError != null &&
-        _controller.browseCommunities.isEmpty) {
+    if (_controller.browseError != null && items.isEmpty) {
       return ErrorView(
         message: ApiException.friendly(_controller.browseError!),
         onRetry: _controller.loadBrowse,
       );
     }
-    if (_controller.browseCommunities.isEmpty) {
+    if (items.isEmpty) {
       return RefreshIndicator(
-        color: AppColors.accent,
-        backgroundColor: AppColors.surface,
+        color: context.colors.accent,
+        backgroundColor: context.colors.surface,
         onRefresh: _controller.refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -334,10 +340,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       );
     }
 
-    final items = _controller.browseCommunities;
     return RefreshIndicator(
-      color: AppColors.accent,
-      backgroundColor: AppColors.surface,
+      color: context.colors.accent,
+      backgroundColor: context.colors.surface,
       onRefresh: _controller.refresh,
       child: ListView.builder(
         controller: _scroll,
@@ -366,9 +371,21 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   }
 
   Widget _buildSearch(SessionController session) {
+    final policy = ContentPolicy.of(context);
+    final posts = policy.visiblePosts(_controller.posts);
+    final comments = _controller.comments
+        .where((view) => policy.allows(
+              view.post.isNsfw || view.community.isNsfw,
+            ))
+        .toList(growable: false);
+    final communities = policy.visibleCommunities(_controller.communities);
+    final hasResults = posts.isNotEmpty ||
+        comments.isNotEmpty ||
+        communities.isNotEmpty ||
+        _controller.users.isNotEmpty;
     return RefreshIndicator(
-      color: AppColors.accent,
-      backgroundColor: AppColors.surface,
+      color: context.colors.accent,
+      backgroundColor: context.colors.surface,
       onRefresh: _controller.refresh,
       child: CustomScrollView(
         controller: _scroll,
@@ -399,15 +416,14 @@ class _DiscoverScreenState extends State<DiscoverScreen>
             const SliverToBoxAdapter(
               child: LoadingView(message: 'Searching…'),
             )
-          else if (_controller.searchError != null &&
-              !_controller.hasSearchResults)
+          else if (_controller.searchError != null && !hasResults)
             SliverToBoxAdapter(
               child: ErrorView(
                 message: ApiException.friendly(_controller.searchError!),
                 onRetry: _controller.retry,
               ),
             )
-          else if (!_controller.hasSearchResults)
+          else if (!hasResults)
             const SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.only(top: 30),
@@ -419,18 +435,19 @@ class _DiscoverScreenState extends State<DiscoverScreen>
               ),
             )
           else ...[
-            if (_controller.posts.isNotEmpty) ...[
+            if (posts.isNotEmpty) ...[
               const SliverToBoxAdapter(
                 child: _SectionLabel(title: 'Posts'),
               ),
               SliverList.builder(
-                itemCount: _controller.posts.length,
+                itemCount: posts.length,
                 itemBuilder: (context, index) {
-                  final post = _controller.posts[index];
+                  final post = posts[index];
                   return PostCard(
                     key: ValueKey('search-post-${post.post.id}'),
                     post: post,
                     session: session,
+                    sensitiveBlur: policy.shouldBlurPost(post),
                     onOpen: () => _openPost(post),
                     onComments: () => _openPost(post),
                     onCommunityTap: () => _openCommunity(
@@ -447,14 +464,14 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                 },
               ),
             ],
-            if (_controller.comments.isNotEmpty) ...[
+            if (comments.isNotEmpty) ...[
               const SliverToBoxAdapter(
                 child: _SectionLabel(title: 'Comments'),
               ),
               SliverList.builder(
-                itemCount: _controller.comments.length,
+                itemCount: comments.length,
                 itemBuilder: (context, index) {
-                  final comment = _controller.comments[index];
+                  final comment = comments[index];
                   return _CommentResultTile(
                     view: comment,
                     instanceBase: session.instanceUrl ?? '',
@@ -476,14 +493,14 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                 },
               ),
             ],
-            if (_controller.communities.isNotEmpty) ...[
+            if (communities.isNotEmpty) ...[
               const SliverToBoxAdapter(
                 child: _SectionLabel(title: 'Communities'),
               ),
               SliverList.builder(
-                itemCount: _controller.communities.length,
+                itemCount: communities.length,
                 itemBuilder: (context, index) {
-                  final community = _controller.communities[index];
+                  final community = communities[index];
                   return _CommunityTile(
                     community: community,
                     busy: _busyCommunities.contains(community.community.id),
@@ -525,12 +542,12 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       );
     }
     if (!_controller.hasMore) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 20),
         child: Center(
           child: Text(
             'End of results',
-            style: TextStyle(color: AppColors.textFaint, fontSize: 10.5),
+            style: TextStyle(color: context.colors.textFaint, fontSize: 10.5),
           ),
         ),
       );
@@ -564,8 +581,8 @@ class _SectionLabel extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
+            style: TextStyle(
+              color: context.colors.textPrimary,
               fontSize: 13.5,
               fontWeight: FontWeight.w700,
             ),
@@ -574,8 +591,8 @@ class _SectionLabel extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               subtitle!,
-              style: const TextStyle(
-                color: AppColors.textFaint,
+              style: TextStyle(
+                color: context.colors.textFaint,
                 fontSize: 10.5,
               ),
             ),
@@ -600,7 +617,7 @@ class _TypeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? AppColors.accent : AppColors.surface,
+      color: selected ? context.colors.accent : context.colors.surface,
       borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -610,13 +627,15 @@ class _TypeChip extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: selected ? AppColors.accent : AppColors.border,
+              color: selected ? context.colors.accent : context.colors.border,
             ),
           ),
           child: Text(
             label,
             style: TextStyle(
-              color: selected ? Colors.white : AppColors.textSecondary,
+              color: selected
+                  ? context.colors.onAccent
+                  : context.colors.textSecondary,
               fontSize: 11.5,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             ),
@@ -666,8 +685,8 @@ class _CommunityTile extends StatelessWidget {
                         community.community.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
+                        style: TextStyle(
+                          color: context.colors.textPrimary,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                         ),
@@ -677,8 +696,8 @@ class _CommunityTile extends StatelessWidget {
                         'c/${community.community.name} · ${RelativeTime.compactCount(community.counts.subscribers)} members',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textMuted,
+                        style: TextStyle(
+                          color: context.colors.textMuted,
                           fontSize: 10.5,
                         ),
                       ),
@@ -690,8 +709,8 @@ class _CommunityTile extends StatelessWidget {
                           community.community.description!.trim(),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
+                          style: TextStyle(
+                            color: context.colors.textSecondary,
                             fontSize: 11,
                             height: 1.35,
                           ),
@@ -709,8 +728,8 @@ class _CommunityTile extends StatelessWidget {
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size(48, 32),
                             padding: const EdgeInsets.symmetric(horizontal: 12),
-                            side: const BorderSide(
-                              color: AppColors.borderStrong,
+                            side: BorderSide(
+                              color: context.colors.borderStrong,
                             ),
                           ),
                           child: busy
@@ -790,8 +809,8 @@ class _UserTile extends StatelessWidget {
                         person.displayNameOrName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
+                        style: TextStyle(
+                          color: context.colors.textPrimary,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                         ),
@@ -801,18 +820,18 @@ class _UserTile extends StatelessWidget {
                         'u/${person.name} · ${RelativeTime.compactCount(counts.postCount)} posts',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textMuted,
+                        style: TextStyle(
+                          color: context.colors.textMuted,
                           fontSize: 10.5,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
                   size: 19,
-                  color: AppColors.textFaint,
+                  color: context.colors.textFaint,
                 ),
               ],
             ),
@@ -860,8 +879,8 @@ class _CommentResultTile extends StatelessWidget {
                         'u/${view.creator.name} in c/${view.community.name}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textMuted,
+                        style: TextStyle(
+                          color: context.colors.textMuted,
                           fontSize: 10.5,
                         ),
                       ),
@@ -879,8 +898,8 @@ class _CommentResultTile extends StatelessWidget {
                   'On: ${view.post.name}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.accent,
+                  style: TextStyle(
+                    color: context.colors.accent,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),

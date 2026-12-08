@@ -70,7 +70,7 @@ class DiscoverController extends BaseController {
       _communities.isNotEmpty ||
       _users.isNotEmpty;
 
-  Future<void> loadBrowse() async {
+  Future<void> loadBrowse({bool bypassCache = false}) async {
     _loadingBrowse = true;
     _browseError = null;
     notifySafely();
@@ -78,10 +78,9 @@ class DiscoverController extends BaseController {
       final page = await _repository.listCommunities(
         page: 1,
         limit: _pageSize,
+        bypassCache: bypassCache,
       );
-      _browse = page.communities
-          .where((community) => !community.community.isNsfw)
-          .toList();
+      _browse = page.communities.toList();
       _browsePage = 2;
       _hasMoreBrowse = page.communities.length >= _pageSize;
       _loadingBrowse = false;
@@ -144,7 +143,7 @@ class DiscoverController extends BaseController {
     if (searching) {
       await _runSearch();
     } else {
-      await loadBrowse();
+      await loadBrowse(bypassCache: true);
     }
   }
 
@@ -231,7 +230,6 @@ class DiscoverController extends BaseController {
       );
       final seen = _browse.map((item) => item.community.id).toSet();
       for (final community in page.communities) {
-        if (community.community.isNsfw) continue;
         if (seen.add(community.community.id)) {
           _browse.add(community);
         }
@@ -255,17 +253,14 @@ class DiscoverController extends BaseController {
   ) {
     final postIds = _posts.map((post) => post.post.id).toSet();
     for (final post in posts) {
-      if (post.isNsfw) continue;
       if (postIds.add(post.post.id)) _posts.add(post);
     }
     final commentIds = _comments.map((item) => item.comment.id).toSet();
     for (final comment in comments) {
-      if (comment.post.isNsfw || comment.community.isNsfw) continue;
       if (commentIds.add(comment.comment.id)) _comments.add(comment);
     }
     final communityIds = _communities.map((item) => item.community.id).toSet();
     for (final community in communities) {
-      if (community.community.isNsfw) continue;
       if (communityIds.add(community.community.id)) {
         _communities.add(community);
       }
@@ -284,11 +279,7 @@ class DiscoverController extends BaseController {
   void replacePost(PostView updated) {
     final index = _posts.indexWhere((post) => post.post.id == updated.post.id);
     if (index == -1) return;
-    if (updated.isNsfw) {
-      _posts.removeAt(index);
-    } else {
-      _posts[index] = updated;
-    }
+    _posts[index] = updated;
     notifySafely();
   }
 

@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/content/content_policy.dart';
+import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/relative_time.dart';
 import '../../data/models/community.dart';
@@ -12,8 +14,10 @@ import '../../data/repositories/lemmy_repository.dart';
 import '../../widgets/avatars.dart';
 import '../../widgets/markdown_view.dart';
 import '../../widgets/post_card.dart';
+import '../../widgets/sensitive_reveal.dart';
 import '../../widgets/state_views.dart';
 import '../auth/auth_gate.dart';
+import '../communities/communities_controller.dart';
 import '../home/post_feed_controller.dart';
 import '../post/post_detail_screen.dart';
 import '../profile/profile_screen.dart';
@@ -26,10 +30,16 @@ class CommunityScreen extends StatefulWidget {
     super.key,
     this.communityId,
     this.communityName,
-  }) : assert(communityId != null || communityName != null);
+    this.initialCommunity,
+  }) : assert(
+          communityId != null ||
+              communityName != null ||
+              initialCommunity != null,
+        );
 
   final int? communityId;
   final String? communityName;
+  final CommunityView? initialCommunity;
 
   @override
   State<CommunityScreen> createState() => _CommunityScreenState();
@@ -42,12 +52,32 @@ class _CommunityScreenState extends State<CommunityScreen> {
   bool _loading = true;
   bool _changingSubscription = false;
   Object? _error;
+  bool _favoriteBusy = false;
 
   @override
   void initState() {
     super.initState();
+    _community = widget.initialCommunity;
+    _loading = _community == null;
     _scroll.addListener(_onScroll);
+    // Start loading posts immediately in parallel with the community header.
+    final initialId = _community?.community.id ?? widget.communityId;
+    if (initialId != null) {
+      _startFeed(initialId);
+    }
     _load();
+  }
+
+  void _startFeed(int communityId) {
+    if (_feed != null) return;
+    final feed = PostFeedController(
+      repository: context.read<LemmyRepository>(),
+      session: context.read<SessionController>(),
+      communityId: communityId,
+      sort: context.read<SettingsController>().defaultPostSort,
+    );
+    feed.loadInitial();
+    _feed = feed;
   }
 
   @override
@@ -66,35 +96,42 @@ class _CommunityScreenState extends State<CommunityScreen> {
     }
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool bypassCache = false}) async {
     setState(() {
-      _loading = true;
+      _loading = _community == null;
       _error = null;
     });
     try {
       final repository = context.read<LemmyRepository>();
       final community = await repository.getCommunity(
-        id: widget.communityId,
+        id: widget.communityId ?? _community?.community.id,
         name: widget.communityName,
+        bypassCache: bypassCache,
       );
       if (!mounted) return;
-      final feed = PostFeedController(
-        repository: repository,
-        session: context.read<SessionController>(),
-        communityId: community.community.id,
-      );
-      feed.loadInitial();
+      _startFeed(community.community.id);
       setState(() {
         _community = community;
-        _feed = feed;
         _loading = false;
       });
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = error;
+        if (_community == null) _error = error;
       });
+    }
+  }
+
+  Future<void> _toggleFavorite(CommunityView community) async {
+    if (_favoriteBusy) return;
+    setState(() => _favoriteBusy = true);
+    try {
+      await context
+          .read<CommunitiesController>()
+          .toggleFavorite(CommunitySummary.fromView(community));
+    } finally {
+      if (mounted) setState(() => _favoriteBusy = false);
     }
   }
 
@@ -127,6 +164,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
         _community = updated;
         _changingSubscription = false;
       });
+      if (mounted) {
+        context.read<CommunitiesController>().noteSubscriptionChanged(updated);
+      }
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
@@ -168,14 +208,34 @@ class _CommunityScreenState extends State<CommunityScreen> {
   @override
   Widget build(BuildContext context) {
     final session = context.watch<SessionController>();
+    final communities = context.watch<CommunitiesController>();
     final title =
         _community?.community.name ?? widget.communityName ?? 'Community';
+    final community = _community;
+    final isFavorite =
+        community != null && communities.isFavorite(community.community.id);
 
     return Scaffold(
       appBar: DetailAppBar(
         title: title,
         session: session,
         onProfile: _openProfile,
+        actions: [
+          if (community != null)
+            IconButton(
+              tooltip:
+                  isFavorite ? 'Remove from favorites' : 'Add to favorites',
+              onPressed:
+                  _favoriteBusy ? null : () => _toggleFavorite(community),
+              icon: Icon(
+                isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
+                size: 22,
+                color: isFavorite
+                    ? context.colors.accent
+                    : context.colors.textSecondary,
+              ),
+            ),
+        ],
       ),
       body: _buildBody(session),
     );
@@ -191,22 +251,29 @@ class _CommunityScreenState extends State<CommunityScreen> {
         onRetry: _load,
       );
     }
+    final policy = ContentPolicy.of(context);
     final community = _community!;
-    if (community.community.isNsfw) {
+    final feed = _feed;
+    final banner = community.community.banner;
+    final sensitive = community.community.isNsfw;
+    if (sensitive && policy.hidesSensitive) {
       return const EmptyView(
         icon: Icons.visibility_off_outlined,
         title: 'Community hidden',
-        message: 'NSFW communities are hidden in lemmit.',
+        message:
+            'This is a sensitive community. Change how sensitive content is '
+            'shown in Settings → Content.',
       );
     }
-    final feed = _feed;
-    final banner = community.community.banner;
 
-    return RefreshIndicator(
-      color: AppColors.accent,
-      backgroundColor: AppColors.surface,
+    final content = RefreshIndicator(
+      color: context.colors.accent,
+      backgroundColor: context.colors.surface,
       onRefresh: () async {
-        await Future.wait([_load(), feed?.refresh() ?? Future.value()]);
+        await Future.wait([
+          _load(bypassCache: true),
+          feed?.refresh() ?? Future.value(),
+        ]);
       },
       child: Center(
         child: ConstrainedBox(
@@ -228,25 +295,41 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   child: LoadingView(message: 'Loading posts…'),
                 )
               else
-                ..._buildFeedSlivers(feed, session),
+                ..._buildFeedSlivers(feed, session, policy),
               const SliverToBoxAdapter(child: SizedBox(height: 20)),
             ],
           ),
         ),
       ),
     );
+
+    if (sensitive && policy.blursSensitive) {
+      return SensitiveReveal(
+        label: 'Sensitive community',
+        borderRadius: 0,
+        child: content,
+      );
+    }
+    return content;
   }
 
   List<Widget> _buildFeedSlivers(
     PostFeedController feed,
     SessionController session,
+    ContentPolicy policy,
   ) {
-    if (feed.initialLoading && feed.posts.isEmpty) {
+    final posts = policy.visiblePosts(feed.posts);
+    if (posts.length < 6 && feed.hasMore && !feed.loadingMore) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) feed.loadMore();
+      });
+    }
+    if (feed.initialLoading && posts.isEmpty) {
       return const [
         SliverToBoxAdapter(child: LoadingView(message: 'Loading posts…')),
       ];
     }
-    if (feed.error != null && feed.posts.isEmpty) {
+    if (feed.error != null && posts.isEmpty) {
       return [
         SliverToBoxAdapter(
           child: ErrorView(
@@ -256,7 +339,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
         ),
       ];
     }
-    if (feed.posts.isEmpty) {
+    if (posts.isEmpty) {
       return const [
         SliverToBoxAdapter(
           child: EmptyView(
@@ -269,13 +352,14 @@ class _CommunityScreenState extends State<CommunityScreen> {
     }
     return [
       SliverList.builder(
-        itemCount: feed.posts.length,
+        itemCount: posts.length,
         itemBuilder: (context, index) {
-          final post = feed.posts[index];
+          final post = posts[index];
           return PostCard(
             key: ValueKey(post.post.id),
             post: post,
             session: session,
+            sensitiveBlur: policy.shouldBlurPost(post),
             onOpen: () => _openPost(post),
             onComments: () => _openPost(post),
             onCommunityTap: () {},
@@ -357,9 +441,9 @@ class _CommunityHeader extends StatelessWidget {
               imageUrl: banner!,
               fit: BoxFit.cover,
               placeholder: (context, url) =>
-                  const ColoredBox(color: AppColors.surfaceRaised),
+                  ColoredBox(color: context.colors.surfaceRaised),
               errorWidget: (context, url, error) =>
-                  const ColoredBox(color: AppColors.surfaceRaised),
+                  ColoredBox(color: context.colors.surfaceRaised),
             ),
           ),
         Padding(
@@ -371,7 +455,7 @@ class _CommunityHeader extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: AppColors.background,
+                    color: context.colors.background,
                     width: 3,
                   ),
                 ),
@@ -392,8 +476,8 @@ class _CommunityHeader extends StatelessWidget {
                         community.community.title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
+                        style: TextStyle(
+                          color: context.colors.textPrimary,
                           fontSize: 19,
                           fontWeight: FontWeight.w800,
                           height: 1.15,
@@ -404,8 +488,8 @@ class _CommunityHeader extends StatelessWidget {
                         'c/${community.community.name} · ${community.community.instanceLabel}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textMuted,
+                        style: TextStyle(
+                          color: context.colors.textMuted,
                           fontSize: 11,
                         ),
                       ),
@@ -419,25 +503,27 @@ class _CommunityHeader extends StatelessWidget {
                 child: FilledButton(
                   onPressed: changing ? null : onToggle,
                   style: FilledButton.styleFrom(
-                    backgroundColor:
-                        subscribed ? AppColors.surfaceRaised : AppColors.accent,
-                    foregroundColor:
-                        subscribed ? AppColors.textPrimary : Colors.white,
+                    backgroundColor: subscribed
+                        ? context.colors.surfaceRaised
+                        : context.colors.accent,
+                    foregroundColor: subscribed
+                        ? context.colors.textPrimary
+                        : context.colors.onAccent,
                     minimumSize: const Size(48, 38),
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     side: BorderSide(
                       color: subscribed
-                          ? AppColors.borderStrong
-                          : AppColors.accent,
+                          ? context.colors.borderStrong
+                          : context.colors.accent,
                     ),
                   ),
                   child: changing
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 15,
                           height: 15,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: AppColors.textSecondary,
+                            color: context.colors.textSecondary,
                           ),
                         )
                       : Text(subscribed ? 'Joined' : 'Join'),
@@ -483,12 +569,12 @@ class _CommunityHeader extends StatelessWidget {
           ),
         ),
         const Divider(height: 1),
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(16, 12, 16, 6),
           child: Text(
             'Posts',
             style: TextStyle(
-              color: AppColors.textPrimary,
+              color: context.colors.textPrimary,
               fontSize: 14,
               fontWeight: FontWeight.w700,
             ),
@@ -514,8 +600,8 @@ class _CommunityStat extends StatelessWidget {
       children: [
         Text(
           value,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
+          style: TextStyle(
+            color: context.colors.textPrimary,
             fontSize: 13,
             fontWeight: FontWeight.w700,
           ),
@@ -523,7 +609,7 @@ class _CommunityStat extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           label,
-          style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5),
+          style: TextStyle(color: context.colors.textMuted, fontSize: 10.5),
         ),
       ],
     );

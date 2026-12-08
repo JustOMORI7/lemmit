@@ -55,14 +55,14 @@ class ErrorView extends StatelessWidget {
         Icon(
           Icons.cloud_off_rounded,
           size: compact ? 24 : 34,
-          color: AppColors.textMuted,
+          color: context.colors.textMuted,
         ),
         SizedBox(height: compact ? 8 : 14),
         Text(
           message,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
+                color: context.colors.textSecondary,
               ),
         ),
         if (onRetry != null) ...[
@@ -116,7 +116,7 @@ class EmptyView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 38, color: AppColors.textMuted),
+            Icon(icon, size: 38, color: context.colors.textMuted),
             const SizedBox(height: 14),
             if (title != null) ...[
               Text(
@@ -130,7 +130,7 @@ class EmptyView extends StatelessWidget {
               message,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.textMuted,
+                    color: context.colors.textMuted,
                   ),
             ),
             if (action != null) ...[
@@ -157,17 +157,17 @@ class LoadMoreError extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.error_outline_rounded,
             size: 18,
-            color: AppColors.textMuted,
+            color: context.colors.textMuted,
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               message,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.textMuted,
+                    color: context.colors.textMuted,
                   ),
             ),
           ),

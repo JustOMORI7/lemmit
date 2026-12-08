@@ -17,8 +17,8 @@ class LemmitWordmark extends StatelessWidget {
         Container(
           width: fontSize * 1.02,
           height: fontSize * 1.02,
-          decoration: const BoxDecoration(
-            color: AppColors.accent,
+          decoration: BoxDecoration(
+            color: context.colors.accent,
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
@@ -36,7 +36,7 @@ class LemmitWordmark extends StatelessWidget {
         Text(
           'lemmit',
           style: TextStyle(
-            color: AppColors.textPrimary,
+            color: context.colors.textPrimary,
             fontSize: fontSize,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.6,
@@ -94,7 +94,7 @@ class ProfileButton extends StatelessWidget {
               end: Alignment.bottomRight,
               colors: [Color(0xFF4E3A76), Color(0xFF2F2547)],
             ),
-            border: Border.all(color: AppColors.borderStrong),
+            border: Border.all(color: context.colors.borderStrong),
           ),
           child: Icon(
             Icons.person_outline_rounded,
@@ -183,8 +183,8 @@ class DetailAppBar extends StatelessWidget implements PreferredSizeWidget {
       titleSpacing: 0,
       title: Text(
         title,
-        style: const TextStyle(
-          color: AppColors.textPrimary,
+        style: TextStyle(
+          color: context.colors.textPrimary,
           fontSize: 16,
           fontWeight: FontWeight.w700,
         ),
