@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -6,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/config/instances.dart';
 import '../../core/settings/app_settings.dart';
+import '../../core/notifications/notification_controller.dart';
 import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/instance_url.dart';
@@ -102,6 +104,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final session = context.watch<SessionController>();
     final settings = context.watch<SettingsController>();
+    final notifications = context.watch<NotificationController>();
     final user = session.myUser;
     final site = session.site;
 
@@ -343,6 +346,49 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ],
                 ),
                 const SizedBox(height: 22),
+                const _SectionTitle('Gestures'),
+                _Card(
+                  children: [
+                    _SwitchRow(
+                      icon: Icons.swipe_rounded,
+                      title: 'Swipe actions',
+                      subtitle: 'Swipe posts and comments for quick actions',
+                      value: settings.swipeEnabled,
+                      onChanged: settings.setSwipeEnabled,
+                    ),
+                    const Divider(height: 1),
+                    _SettingRow(
+                      icon: Icons.arrow_forward_rounded,
+                      title: 'Swipe right on posts',
+                      subtitle: 'Action when swiping a post right',
+                      trailing:
+                          _StaticBadge(label: settings.postSwipeRight.label),
+                      onTap: () => _pickOption<SwipeAction>(
+                        title: 'Swipe right on posts',
+                        values: SwipeAction.values,
+                        selected: settings.postSwipeRight,
+                        label: (v) => v.label,
+                        onSelected: settings.setPostSwipeRight,
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    _SettingRow(
+                      icon: Icons.arrow_back_rounded,
+                      title: 'Swipe left on posts',
+                      subtitle: 'Action when swiping a post left',
+                      trailing:
+                          _StaticBadge(label: settings.postSwipeLeft.label),
+                      onTap: () => _pickOption<SwipeAction>(
+                        title: 'Swipe left on posts',
+                        values: SwipeAction.values,
+                        selected: settings.postSwipeLeft,
+                        label: (v) => v.label,
+                        onSelected: settings.setPostSwipeLeft,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
                 const _SectionTitle('Content & privacy'),
                 _Card(
                   children: [
@@ -391,6 +437,124 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       icon: Icons.block_outlined,
                       title: 'Tracking',
                       subtitle: 'No analytics, telemetry or ad SDKs',
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                const _SectionTitle('Notifications'),
+                _Card(
+                  children: [
+                    _SwitchRow(
+                      icon: Icons.notifications_active_outlined,
+                      title: 'Notifications',
+                      subtitle: 'Notify about replies, mentions and messages',
+                      value: settings.notificationsEnabled,
+                      onChanged: (value) =>
+                          notifications.setNotificationsEnabled(value),
+                    ),
+                    const Divider(height: 1),
+                    _SettingRow(
+                      icon: Icons.schedule_rounded,
+                      title: 'Background check interval',
+                      subtitle: 'How often lemmit checks for new activity',
+                      trailing: _StaticBadge(
+                        label: settings.pollMinutes == 0
+                            ? 'Off'
+                            : 'Every ${settings.pollMinutes} min',
+                      ),
+                      onTap: () => _pickOption<int>(
+                        title: 'Background check interval',
+                        values: const [0, 15, 30, 60],
+                        selected: settings.pollMinutes,
+                        label: (v) => v == 0 ? 'Off' : 'Every $v minutes',
+                        subtitle: (v) => v == 0
+                            ? 'Only check while the app is open'
+                            : 'Android minimum is 15 minutes',
+                        onSelected: settings.setPollMinutes,
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    _SwitchRow(
+                      icon: Icons.reply_rounded,
+                      title: 'Replies',
+                      subtitle: 'Someone replied to your comment',
+                      value: settings.notifyReplies,
+                      onChanged: settings.setNotifyReplies,
+                    ),
+                    const Divider(height: 1),
+                    _SwitchRow(
+                      icon: Icons.alternate_email_rounded,
+                      title: 'Mentions',
+                      subtitle: 'Someone mentioned you',
+                      value: settings.notifyMentions,
+                      onChanged: settings.setNotifyMentions,
+                    ),
+                    const Divider(height: 1),
+                    _SwitchRow(
+                      icon: Icons.forum_outlined,
+                      title: 'Private messages',
+                      subtitle: 'New chat messages',
+                      value: settings.notifyMessages,
+                      onChanged: settings.setNotifyMessages,
+                    ),
+                    const Divider(height: 1),
+                    _SwitchRow(
+                      icon: Icons.push_pin_outlined,
+                      title: 'UnifiedPush',
+                      subtitle: notifications.hasEndpoint
+                          ? 'Registered${notifications.distributor == null ? '' : ' via ${notifications.distributor}'}'
+                          : notifications.status,
+                      value: settings.unifiedPushEnabled,
+                      onChanged: (value) =>
+                          notifications.setUnifiedPushEnabled(value),
+                    ),
+                    if (notifications.hasEndpoint) ...[
+                      const Divider(height: 1),
+                      _SettingRow(
+                        icon: Icons.link_rounded,
+                        title: 'Push endpoint',
+                        subtitle: notifications.endpoint!,
+                        onTap: () {
+                          Clipboard.setData(
+                            ClipboardData(text: notifications.endpoint!),
+                          );
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Endpoint copied')),
+                          );
+                        },
+                      ),
+                    ],
+                    if (settings.unifiedPushEnabled &&
+                        !notifications.hasEndpoint) ...[
+                      const Divider(height: 1),
+                      _SettingRow(
+                        icon: Icons.how_to_reg_rounded,
+                        title: notifications.busy
+                            ? 'Registering…'
+                            : 'Register with distributor',
+                        subtitle: notifications.distributor == null
+                            ? 'No distributor selected yet'
+                            : 'Via ${notifications.distributor}',
+                        onTap: notifications.busy
+                            ? null
+                            : () => notifications.registerUnifiedPush(),
+                      ),
+                    ],
+                    const Divider(height: 1),
+                    _SettingRow(
+                      icon: Icons.public_rounded,
+                      title: 'Push gateway',
+                      subtitle: settings.gatewayUrl.isEmpty
+                          ? 'Optional self-hosted gateway URL'
+                          : settings.gatewayUrl,
+                      onTap: () => _editGatewayUrl(settings),
+                    ),
+                    const Divider(height: 1),
+                    _SettingRow(
+                      icon: Icons.notifications_outlined,
+                      title: 'Send test notification',
+                      subtitle: 'Verify notifications are working',
+                      onTap: () => notifications.testNotification(),
                     ),
                   ],
                 ),
@@ -460,6 +624,50 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _editGatewayUrl(SettingsController settings) async {
+    final controller = TextEditingController(text: settings.gatewayUrl);
+    final result = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Push gateway'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Optional server that polls your Lemmy account and pushes to '
+              'your UnifiedPush endpoint. Leave empty to rely on local '
+              'background polling only.',
+              style: TextStyle(fontSize: 12, height: 1.45),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: controller,
+              keyboardType: TextInputType.url,
+              autocorrect: false,
+              decoration: const InputDecoration(
+                labelText: 'Gateway URL',
+                hintText: 'https://push.example.com',
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (result != null) await settings.setGatewayUrl(result);
   }
 
   Future<void> _pickTheme(SettingsController settings) async {

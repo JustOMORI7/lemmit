@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/content/content_policy.dart';
+import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/relative_time.dart';
 import '../../data/models/community.dart';
@@ -12,6 +13,8 @@ import '../../data/models/person.dart';
 import '../../data/models/post.dart';
 import '../../data/repositories/lemmy_repository.dart';
 import '../../widgets/avatars.dart';
+import '../../widgets/nsfw_badge.dart';
+import '../../widgets/swipe_actions.dart';
 import '../../widgets/markdown_view.dart';
 import '../../widgets/post_card.dart';
 import '../../widgets/state_views.dart';
@@ -157,6 +160,12 @@ class _DiscoverScreenState extends State<DiscoverScreen>
         setState(() => _busyCommunities.remove(community.community.id));
       }
     }
+  }
+
+  Future<void> _toggleFavoriteCommunity(CommunityView community) async {
+    await context
+        .read<CommunitiesController>()
+        .toggleFavorite(CommunitySummary.fromView(community));
   }
 
   Future<void> _vote(PostView post, int direction) async {
@@ -364,6 +373,10 @@ class _DiscoverScreenState extends State<DiscoverScreen>
             busy: _busyCommunities.contains(community.community.id),
             onTap: () => _openCommunity(community),
             onToggle: () => _toggleCommunity(community),
+            onFavorite: () => _toggleFavoriteCommunity(community),
+            favorite: context
+                .watch<CommunitiesController>()
+                .isFavorite(community.community.id),
           );
         },
       ),
@@ -506,6 +519,10 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                     busy: _busyCommunities.contains(community.community.id),
                     onTap: () => _openCommunity(community),
                     onToggle: () => _toggleCommunity(community),
+                    onFavorite: () => _toggleFavoriteCommunity(community),
+                    favorite: context
+                        .watch<CommunitiesController>()
+                        .isFavorite(community.community.id),
                   );
                 },
               ),
@@ -652,122 +669,176 @@ class _CommunityTile extends StatelessWidget {
     required this.busy,
     required this.onTap,
     required this.onToggle,
+    this.onFavorite,
+    this.favorite = false,
   });
 
   final CommunityView community;
   final bool busy;
   final VoidCallback onTap;
   final VoidCallback onToggle;
+  final VoidCallback? onFavorite;
+  final bool favorite;
 
   @override
   Widget build(BuildContext context) {
     final subscribed = community.isSubscribed;
-    return InkWell(
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 11, 14, 11),
-            child: Row(
-              children: [
-                CommunityAvatar(
-                  name: community.community.name,
-                  imageUrl: community.community.icon,
-                  size: 40,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        community.community.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: context.colors.textPrimary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
+    final pending = community.subscription == SubscriptionState.pending;
+    final swipeEnabled = maybeSettings(context)?.swipeEnabled ?? true;
+    return SwipeActions(
+      enabled: swipeEnabled && !busy && !pending,
+      startToEnd: pending
+          ? null
+          : SwipeActionSpec(
+              icon: subscribed
+                  ? Icons.person_remove_rounded
+                  : Icons.person_add_rounded,
+              label: subscribed ? 'Leave' : 'Join',
+              onTrigger: onToggle,
+            ),
+      endToStart: onFavorite == null
+          ? null
+          : SwipeActionSpec(
+              icon: favorite ? Icons.star_rounded : Icons.star_border_rounded,
+              label: favorite ? 'Unfavorite' : 'Favorite',
+              onTrigger: onFavorite!,
+            ),
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 11, 14, 11),
+              child: Row(
+                children: [
+                  CommunityAvatar(
+                    name: community.community.name,
+                    imageUrl: community.community.icon,
+                    size: 40,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                community.community.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: context.colors.textPrimary,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            if (community.community.isNsfw) ...[
+                              const SizedBox(width: 6),
+                              const NsfwBadge(),
+                            ],
+                            if (pending) ...[
+                              const SizedBox(width: 6),
+                              const PendingBadge(),
+                            ],
+                          ],
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'c/${community.community.name} · ${RelativeTime.compactCount(community.counts.subscribers)} members',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: context.colors.textMuted,
-                          fontSize: 10.5,
-                        ),
-                      ),
-                      if ((community.community.description ?? '')
-                          .trim()
-                          .isNotEmpty) ...[
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 2),
                         Text(
-                          community.community.description!.trim(),
-                          maxLines: 2,
+                          'c/${community.community.name} · ${RelativeTime.compactCount(community.counts.subscribers)} members',
+                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: context.colors.textSecondary,
-                            fontSize: 11,
-                            height: 1.35,
+                            color: context.colors.textMuted,
+                            fontSize: 10.5,
                           ),
                         ),
+                        if ((community.community.description ?? '')
+                            .trim()
+                            .isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            community.community.description!.trim(),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: context.colors.textSecondary,
+                              fontSize: 11,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                SizedBox(
-                  height: 32,
-                  child: subscribed
-                      ? OutlinedButton(
-                          onPressed: busy ? null : onToggle,
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(48, 32),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            side: BorderSide(
-                              color: context.colors.borderStrong,
+                  const SizedBox(width: 10),
+                  SizedBox(
+                    height: 32,
+                    child: pending
+                        ? OutlinedButton(
+                            onPressed: null,
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(48, 32),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
+                              side: BorderSide(
+                                color: context.colors.borderStrong,
+                              ),
                             ),
-                          ),
-                          child: busy
-                              ? const SizedBox(
-                                  width: 13,
-                                  height: 13,
-                                  child:
-                                      CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : const Text('Joined'),
-                        )
-                      : FilledButton(
-                          onPressed: busy ? null : onToggle,
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size(48, 32),
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
-                            textStyle: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          child: busy
-                              ? const SizedBox(
-                                  width: 13,
-                                  height: 13,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
+                            child: const Text('Pending'),
+                          )
+                        : subscribed
+                            ? OutlinedButton(
+                                onPressed: busy ? null : onToggle,
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size(48, 32),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12),
+                                  side: BorderSide(
+                                    color: context.colors.borderStrong,
                                   ),
-                                )
-                              : const Text('Join'),
-                        ),
-                ),
-              ],
+                                ),
+                                child: busy
+                                    ? const SizedBox(
+                                        width: 13,
+                                        height: 13,
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2),
+                                      )
+                                    : const Text('Joined'),
+                              )
+                            : FilledButton(
+                                onPressed: busy ? null : onToggle,
+                                style: FilledButton.styleFrom(
+                                  minimumSize: const Size(48, 32),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14),
+                                  textStyle: const TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                child: busy
+                                    ? const SizedBox(
+                                        width: 13,
+                                        height: 13,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : const Text('Join'),
+                              ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const Divider(height: 1),
-        ],
+            const Divider(height: 1),
+          ],
+        ),
       ),
     );
   }

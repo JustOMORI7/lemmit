@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'app.dart';
+import 'package:workmanager/workmanager.dart';
+
+import 'core/notifications/polling.dart';
 import 'core/settings/settings_controller.dart';
 
 Future<void> main() async {
@@ -10,6 +13,14 @@ Future<void> main() async {
 
   final settings = SettingsController();
   await settings.load();
+
+  try {
+    await Workmanager().initialize(
+      notificationCallbackDispatcher,
+    );
+  } on Object {
+    // Background polling is optional and must never block startup.
+  }
 
   SystemChrome.setSystemUIOverlayStyle(
     SystemUiOverlayStyle(

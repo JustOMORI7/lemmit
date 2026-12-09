@@ -98,90 +98,106 @@ class AppDrawer extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: context.colors.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: context.colors.border),
-                ),
-                child: Row(
-                  children: [
-                    user == null
-                        ? Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: context.colors.surfaceRaised,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                  color: context.colors.borderStrong),
-                            ),
-                            child: Icon(
-                              Icons.person_outline_rounded,
-                              size: 20,
-                              color: context.colors.textMuted,
-                            ),
-                          )
-                        : ProfileButton(
-                            session: session,
-                            size: 40,
-                            onTap: () => _closeThen(
-                              context,
-                              () => Navigator.of(context).push<void>(
-                                MaterialPageRoute(
-                                  builder: (_) => const ProfileScreen(),
-                                ),
+              child: Material(
+                color: context.colors.surface,
+                borderRadius: BorderRadius.circular(14),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: user == null
+                      ? null
+                      : () => _closeThen(
+                            context,
+                            () => Navigator.of(context).push<void>(
+                              MaterialPageRoute(
+                                builder: (_) => const ProfileScreen(),
                               ),
                             ),
                           ),
-                    const SizedBox(width: 11),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            user?.person.displayNameOrName ??
-                                'Browsing anonymously',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: context.colors.textPrimary,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            user == null
-                                ? session.instanceHost
-                                : 'u/${user.person.name}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: context.colors.textMuted,
-                              fontSize: 10,
-                            ),
-                          ),
-                        ],
-                      ),
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: context.colors.border),
                     ),
-                    if (user == null)
-                      TextButton(
-                        onPressed: () => _signIn(context),
-                        child: const Text('Sign in'),
-                      )
-                    else
-                      IconButton(
-                        tooltip: 'Sign out',
-                        onPressed: () => _signOut(context),
-                        icon: Icon(
-                          Icons.logout_rounded,
-                          size: 19,
-                          color: context.colors.textMuted,
+                    child: Row(
+                      children: [
+                        user == null
+                            ? Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: context.colors.surfaceRaised,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                      color: context.colors.borderStrong),
+                                ),
+                                child: Icon(
+                                  Icons.person_outline_rounded,
+                                  size: 20,
+                                  color: context.colors.textMuted,
+                                ),
+                              )
+                            : ProfileButton(
+                                session: session,
+                                size: 40,
+                                onTap: () => _closeThen(
+                                  context,
+                                  () => Navigator.of(context).push<void>(
+                                    MaterialPageRoute(
+                                      builder: (_) => const ProfileScreen(),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                        const SizedBox(width: 11),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                user?.person.displayNameOrName ??
+                                    'Browsing anonymously',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: context.colors.textPrimary,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                user == null
+                                    ? session.instanceHost
+                                    : 'u/${user.person.name} · View profile',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: context.colors.textMuted,
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                  ],
+                        if (user == null)
+                          TextButton(
+                            onPressed: () => _signIn(context),
+                            child: const Text('Sign in'),
+                          )
+                        else
+                          IconButton(
+                            tooltip: 'Sign out',
+                            onPressed: () => _signOut(context),
+                            icon: Icon(
+                              Icons.logout_rounded,
+                              size: 19,
+                              color: context.colors.textMuted,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),

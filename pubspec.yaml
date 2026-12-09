@@ -19,6 +19,9 @@ dependencies:
   provider: ^6.1.2
   shared_preferences: ^2.3.2
   url_launcher: ^6.3.0
+  unifiedpush: ^6.2.1
+  flutter_local_notifications: ^23.0.4
+  workmanager: ^0.10.10
 
 dev_dependencies:
   flutter_test:

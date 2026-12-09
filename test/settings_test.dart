@@ -84,6 +84,30 @@ void main() {
       expect(controller.nsfwMode, NsfwMode.hide);
     });
 
+    test('persists swipe and notification settings', () async {
+      final controller = SettingsController();
+      await controller.load();
+      await controller.setSwipeEnabled(false);
+      await controller.setPostSwipeRight(SwipeAction.downvote);
+      await controller.setPostSwipeLeft(SwipeAction.reply);
+      await controller.setNotificationsEnabled(true);
+      await controller.setPollMinutes(30);
+      await controller.setNotifyMentions(false);
+      await controller.setUnifiedPushEnabled(true);
+      await controller.setGatewayUrl('https://push.example.com');
+
+      final reloaded = SettingsController();
+      await reloaded.load();
+      expect(reloaded.swipeEnabled, isFalse);
+      expect(reloaded.postSwipeRight, SwipeAction.downvote);
+      expect(reloaded.postSwipeLeft, SwipeAction.reply);
+      expect(reloaded.notificationsEnabled, isTrue);
+      expect(reloaded.pollMinutes, 30);
+      expect(reloaded.notifyMentions, isFalse);
+      expect(reloaded.unifiedPushEnabled, isTrue);
+      expect(reloaded.gatewayUrl, 'https://push.example.com');
+    });
+
     test('font scale is clamped to a safe range', () async {
       final controller = SettingsController();
       await controller.load();

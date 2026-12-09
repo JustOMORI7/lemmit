@@ -29,6 +29,16 @@ class SettingsController extends ChangeNotifier {
   static const _keyRememberTab = 'settings.rememberTab';
   static const _keyHaptics = 'settings.haptics';
   static const _keyLastTab = 'settings.lastTab';
+  static const _keySwipeEnabled = 'settings.swipeEnabled';
+  static const _keyPostSwipeRight = 'settings.postSwipeRight';
+  static const _keyPostSwipeLeft = 'settings.postSwipeLeft';
+  static const _keyNotificationsEnabled = 'settings.notificationsEnabled';
+  static const _keyPollMinutes = 'settings.pollMinutes';
+  static const _keyNotifyReplies = 'settings.notifyReplies';
+  static const _keyNotifyMentions = 'settings.notifyMentions';
+  static const _keyNotifyMessages = 'settings.notifyMessages';
+  static const _keyUnifiedPushEnabled = 'settings.unifiedPushEnabled';
+  static const _keyGatewayUrl = 'settings.gatewayUrl';
 
   SharedPreferences? _prefs;
   AppSettings _settings = const AppSettings();
@@ -50,6 +60,16 @@ class SettingsController extends ChangeNotifier {
   CommentSortType get defaultCommentSort => _settings.defaultCommentSort;
   bool get rememberTab => _settings.rememberTab;
   bool get haptics => _settings.haptics;
+  bool get swipeEnabled => _settings.swipeEnabled;
+  SwipeAction get postSwipeRight => _settings.postSwipeRight;
+  SwipeAction get postSwipeLeft => _settings.postSwipeLeft;
+  bool get notificationsEnabled => _settings.notificationsEnabled;
+  int get pollMinutes => _settings.pollMinutes;
+  bool get notifyReplies => _settings.notifyReplies;
+  bool get notifyMentions => _settings.notifyMentions;
+  bool get notifyMessages => _settings.notifyMessages;
+  bool get unifiedPushEnabled => _settings.unifiedPushEnabled;
+  String get gatewayUrl => _settings.gatewayUrl;
   bool get isLight => colors.isLight;
 
   LemmitColors get colors =>
@@ -104,6 +124,24 @@ class SettingsController extends ChangeNotifier {
       ),
       rememberTab: prefs.getBool(_keyRememberTab) ?? true,
       haptics: prefs.getBool(_keyHaptics) ?? true,
+      swipeEnabled: prefs.getBool(_keySwipeEnabled) ?? true,
+      postSwipeRight: _enumByName(
+        SwipeAction.values,
+        prefs.getString(_keyPostSwipeRight),
+        SwipeAction.upvote,
+      ),
+      postSwipeLeft: _enumByName(
+        SwipeAction.values,
+        prefs.getString(_keyPostSwipeLeft),
+        SwipeAction.save,
+      ),
+      notificationsEnabled: prefs.getBool(_keyNotificationsEnabled) ?? false,
+      pollMinutes: prefs.getInt(_keyPollMinutes) ?? 15,
+      notifyReplies: prefs.getBool(_keyNotifyReplies) ?? true,
+      notifyMentions: prefs.getBool(_keyNotifyMentions) ?? true,
+      notifyMessages: prefs.getBool(_keyNotifyMessages) ?? true,
+      unifiedPushEnabled: prefs.getBool(_keyUnifiedPushEnabled) ?? false,
+      gatewayUrl: prefs.getString(_keyGatewayUrl) ?? '',
     );
     _loaded = true;
     notifyListeners();
@@ -174,6 +212,66 @@ class SettingsController extends ChangeNotifier {
   Future<void> setHaptics(bool value) =>
       _update(_settings.copyWith(haptics: value), _keyHaptics, value);
 
+  Future<void> setSwipeEnabled(bool value) => _update(
+        _settings.copyWith(swipeEnabled: value),
+        _keySwipeEnabled,
+        value,
+      );
+
+  Future<void> setPostSwipeRight(SwipeAction value) => _update(
+        _settings.copyWith(postSwipeRight: value),
+        _keyPostSwipeRight,
+        value.name,
+      );
+
+  Future<void> setPostSwipeLeft(SwipeAction value) => _update(
+        _settings.copyWith(postSwipeLeft: value),
+        _keyPostSwipeLeft,
+        value.name,
+      );
+
+  Future<void> setNotificationsEnabled(bool value) => _update(
+        _settings.copyWith(notificationsEnabled: value),
+        _keyNotificationsEnabled,
+        value,
+      );
+
+  Future<void> setPollMinutes(int value) => _update(
+        _settings.copyWith(pollMinutes: value),
+        _keyPollMinutes,
+        value,
+      );
+
+  Future<void> setNotifyReplies(bool value) => _update(
+        _settings.copyWith(notifyReplies: value),
+        _keyNotifyReplies,
+        value,
+      );
+
+  Future<void> setNotifyMentions(bool value) => _update(
+        _settings.copyWith(notifyMentions: value),
+        _keyNotifyMentions,
+        value,
+      );
+
+  Future<void> setNotifyMessages(bool value) => _update(
+        _settings.copyWith(notifyMessages: value),
+        _keyNotifyMessages,
+        value,
+      );
+
+  Future<void> setUnifiedPushEnabled(bool value) => _update(
+        _settings.copyWith(unifiedPushEnabled: value),
+        _keyUnifiedPushEnabled,
+        value,
+      );
+
+  Future<void> setGatewayUrl(String value) => _update(
+        _settings.copyWith(gatewayUrl: value.trim()),
+        _keyGatewayUrl,
+        value.trim(),
+      );
+
   Future<void> reset() async {
     final prefs = _prefs;
     if (prefs == null) return;
@@ -192,6 +290,16 @@ class SettingsController extends ChangeNotifier {
       _keyRememberTab,
       _keyHaptics,
       _keyLastTab,
+      _keySwipeEnabled,
+      _keyPostSwipeRight,
+      _keyPostSwipeLeft,
+      _keyNotificationsEnabled,
+      _keyPollMinutes,
+      _keyNotifyReplies,
+      _keyNotifyMentions,
+      _keyNotifyMessages,
+      _keyUnifiedPushEnabled,
+      _keyGatewayUrl,
     ];
     for (final key in keys) {
       await prefs.remove(key);

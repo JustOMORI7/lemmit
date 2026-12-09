@@ -27,6 +27,19 @@ enum FeedImageMode {
   final String description;
 }
 
+/// Actions that can be bound to a horizontal swipe on a post card.
+enum SwipeAction {
+  none('None'),
+  upvote('Upvote'),
+  downvote('Downvote'),
+  save('Save'),
+  reply('Comments');
+
+  const SwipeAction(this.label);
+
+  final String label;
+}
+
 @immutable
 class AppSettings {
   const AppSettings({
@@ -43,6 +56,16 @@ class AppSettings {
     this.defaultCommentSort = CommentSortType.hot,
     this.rememberTab = true,
     this.haptics = true,
+    this.swipeEnabled = true,
+    this.postSwipeRight = SwipeAction.upvote,
+    this.postSwipeLeft = SwipeAction.save,
+    this.notificationsEnabled = false,
+    this.pollMinutes = 15,
+    this.notifyReplies = true,
+    this.notifyMentions = true,
+    this.notifyMessages = true,
+    this.unifiedPushEnabled = false,
+    this.gatewayUrl = '',
   });
 
   final LemmitThemeId themeId;
@@ -58,6 +81,16 @@ class AppSettings {
   final CommentSortType defaultCommentSort;
   final bool rememberTab;
   final bool haptics;
+  final bool swipeEnabled;
+  final SwipeAction postSwipeRight;
+  final SwipeAction postSwipeLeft;
+  final bool notificationsEnabled;
+  final int pollMinutes;
+  final bool notifyReplies;
+  final bool notifyMentions;
+  final bool notifyMessages;
+  final bool unifiedPushEnabled;
+  final String gatewayUrl;
 
   AppSettings copyWith({
     LemmitThemeId? themeId,
@@ -73,6 +106,16 @@ class AppSettings {
     CommentSortType? defaultCommentSort,
     bool? rememberTab,
     bool? haptics,
+    bool? swipeEnabled,
+    SwipeAction? postSwipeRight,
+    SwipeAction? postSwipeLeft,
+    bool? notificationsEnabled,
+    int? pollMinutes,
+    bool? notifyReplies,
+    bool? notifyMentions,
+    bool? notifyMessages,
+    bool? unifiedPushEnabled,
+    String? gatewayUrl,
   }) {
     return AppSettings(
       themeId: themeId ?? this.themeId,
@@ -88,6 +131,16 @@ class AppSettings {
       defaultCommentSort: defaultCommentSort ?? this.defaultCommentSort,
       rememberTab: rememberTab ?? this.rememberTab,
       haptics: haptics ?? this.haptics,
+      swipeEnabled: swipeEnabled ?? this.swipeEnabled,
+      postSwipeRight: postSwipeRight ?? this.postSwipeRight,
+      postSwipeLeft: postSwipeLeft ?? this.postSwipeLeft,
+      notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+      pollMinutes: pollMinutes ?? this.pollMinutes,
+      notifyReplies: notifyReplies ?? this.notifyReplies,
+      notifyMentions: notifyMentions ?? this.notifyMentions,
+      notifyMessages: notifyMessages ?? this.notifyMessages,
+      unifiedPushEnabled: unifiedPushEnabled ?? this.unifiedPushEnabled,
+      gatewayUrl: gatewayUrl ?? this.gatewayUrl,
     );
   }
 }

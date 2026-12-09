@@ -297,12 +297,23 @@ class DiscoverController extends BaseController {
       throw const ApiException('Sign in to follow communities.');
     }
     final target = !community.isSubscribed;
-    final updated = await _repository.followCommunity(
-      community.community.id,
-      target,
+    final optimistic = community.copyWith(
+      subscription: target
+          ? SubscriptionState.subscribed
+          : SubscriptionState.notSubscribed,
     );
-    replaceCommunity(updated);
-    return updated;
+    replaceCommunity(optimistic);
+    try {
+      final updated = await _repository.followCommunity(
+        community.community.id,
+        target,
+      );
+      replaceCommunity(updated);
+      return updated;
+    } on Object {
+      replaceCommunity(community);
+      rethrow;
+    }
   }
 
   @override

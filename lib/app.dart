@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'core/api/api_client.dart';
+import 'core/notifications/notification_controller.dart';
 import 'core/settings/settings_controller.dart';
 import 'core/storage/preferences_store.dart';
 import 'core/storage/secure_token_store.dart';
@@ -54,6 +55,16 @@ class LemmitApp extends StatelessWidget {
         ),
         ChangeNotifierProvider<ConnectivityController>(
           create: (_) => ConnectivityController(),
+        ),
+        ChangeNotifierProvider<NotificationController>(
+          create: (context) {
+            final controller = NotificationController(
+              settings: settings,
+              session: context.read<SessionController>(),
+            );
+            controller.init();
+            return controller;
+          },
         ),
       ],
       child: ListenableBuilder(

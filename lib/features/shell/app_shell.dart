@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'dart:async';
+
+import '../../core/notifications/notification_service.dart';
 import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../auth/login_screen.dart';
@@ -28,6 +31,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   late final ConnectivityController _connectivity;
   int _index = 0;
   bool _showingExpiredDialog = false;
+  StreamSubscription<String>? _notificationTaps;
 
   @override
   void initState() {
@@ -38,10 +42,28 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     _session.addListener(_onSessionChanged);
     _connectivity = context.read<ConnectivityController>();
     _connectivity.start();
+    _notificationTaps =
+        NotificationService.instance.taps.listen(_onNotificationTap);
+    final pending = NotificationService.instance.takePendingPayload();
+    if (pending != null) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _onNotificationTap(pending),
+      );
+    }
+  }
+
+  void _onNotificationTap(String payload) {
+    if (!mounted) return;
+    if (payload == 'chat') {
+      _selectTab(3);
+    } else if (payload == 'inbox') {
+      _selectTab(4);
+    }
   }
 
   @override
   void dispose() {
+    _notificationTaps?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _session.removeListener(_onSessionChanged);
     super.dispose();

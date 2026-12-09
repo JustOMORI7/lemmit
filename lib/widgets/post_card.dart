@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../core/settings/app_settings.dart';
 import '../core/settings/settings_controller.dart';
 import '../core/theme/app_colors.dart';
 import '../core/utils/relative_time.dart';
@@ -9,6 +10,8 @@ import '../features/shell/session_controller.dart';
 import 'action_pills.dart';
 import 'avatars.dart';
 import 'markdown_view.dart';
+import 'nsfw_badge.dart';
+import 'swipe_actions.dart';
 import 'post_media.dart';
 import 'sensitive_reveal.dart';
 
@@ -37,9 +40,53 @@ class PostCard extends StatelessWidget {
   final SessionController? session;
   final bool sensitiveBlur;
 
+  SwipeActionSpec? _specFor(SwipeAction action) {
+    switch (action) {
+      case SwipeAction.none:
+        return null;
+      case SwipeAction.upvote:
+        if (onVote == null) return null;
+        return SwipeActionSpec(
+          icon: Icons.arrow_upward_rounded,
+          label: 'Upvote',
+          onTrigger: () => onVote!(1),
+        );
+      case SwipeAction.downvote:
+        if (onVote == null) return null;
+        return SwipeActionSpec(
+          icon: Icons.arrow_downward_rounded,
+          label: 'Downvote',
+          onTrigger: () => onVote!(-1),
+        );
+      case SwipeAction.save:
+        if (onSave == null) return null;
+        return SwipeActionSpec(
+          icon: post.saved
+              ? Icons.bookmark_remove_rounded
+              : Icons.bookmark_add_rounded,
+          label: post.saved ? 'Unsave' : 'Save',
+          onTrigger: onSave!,
+        );
+      case SwipeAction.reply:
+        return SwipeActionSpec(
+          icon: Icons.mode_comment_outlined,
+          label: 'Comments',
+          onTrigger: onComments,
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final content = _content(context);
+    var content = _content(context);
+    final settings = maybeSettings(context);
+    if (!sensitiveBlur && (settings?.swipeEnabled ?? true)) {
+      content = SwipeActions(
+        startToEnd: _specFor(settings?.postSwipeRight ?? SwipeAction.upvote),
+        endToStart: _specFor(settings?.postSwipeLeft ?? SwipeAction.save),
+        child: content,
+      );
+    }
     if (!sensitiveBlur) return content;
     return SensitiveReveal(
       label: 'Sensitive post',
@@ -124,17 +171,31 @@ class PostCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  post.post.name,
-                  maxLines: compact ? 2 : 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: context.colors.textPrimary,
-                    fontSize: 16.5,
-                    fontWeight: FontWeight.w700,
-                    height: 1.28,
-                    letterSpacing: -0.1,
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        post.post.name,
+                        maxLines: compact ? 2 : 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: context.colors.textPrimary,
+                          fontSize: 16.5,
+                          fontWeight: FontWeight.w700,
+                          height: 1.28,
+                          letterSpacing: -0.1,
+                        ),
+                      ),
+                    ),
+                    if (post.isNsfw) ...[
+                      const SizedBox(width: 8),
+                      const Padding(
+                        padding: EdgeInsets.only(top: 3),
+                        child: NsfwBadge(),
+                      ),
+                    ],
+                  ],
                 ),
                 if (bodyPreview.isNotEmpty) ...[
                   const SizedBox(height: 8),

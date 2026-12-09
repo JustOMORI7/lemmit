@@ -17,8 +17,10 @@ import '../../data/repositories/lemmy_repository.dart';
 import '../../widgets/action_pills.dart';
 import '../../widgets/avatars.dart';
 import '../../widgets/markdown_view.dart';
+import '../../widgets/nsfw_badge.dart';
 import '../../widgets/post_media.dart';
 import '../../widgets/sensitive_reveal.dart';
+import '../../widgets/swipe_actions.dart';
 import '../../widgets/state_views.dart';
 import '../auth/auth_gate.dart';
 import '../community/community_screen.dart';
@@ -710,15 +712,29 @@ class _PostHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          Text(
-            post.post.name,
-            style: TextStyle(
-              color: context.colors.textPrimary,
-              fontSize: 21,
-              fontWeight: FontWeight.w800,
-              height: 1.26,
-              letterSpacing: -0.25,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  post.post.name,
+                  style: TextStyle(
+                    color: context.colors.textPrimary,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                    height: 1.26,
+                    letterSpacing: -0.25,
+                  ),
+                ),
+              ),
+              if (post.isNsfw) ...[
+                const SizedBox(width: 8),
+                const Padding(
+                  padding: EdgeInsets.only(top: 5),
+                  child: NsfwBadge(),
+                ),
+              ],
+            ],
           ),
           if (body.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -1030,190 +1046,214 @@ class _CommentTile extends StatelessWidget {
             ? context.colors.downvote
             : context.colors.textMuted;
 
-    return Stack(
-      children: [
-        if (depth > 0)
-          Positioned(
-            left: 16 + indent - 9,
-            top: 0,
-            bottom: 0,
-            child: Container(width: 1.4, color: context.colors.border),
-          ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(16 + indent, 10, 12, 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+    final swipeEnabled = maybeSettings(context)?.swipeEnabled ?? true;
+    return SwipeActions(
+      enabled: swipeEnabled && !collapsed,
+      startToEnd: SwipeActionSpec(
+        icon: Icons.reply_rounded,
+        label: 'Reply',
+        onTrigger: onReply,
+      ),
+      endToStart: SwipeActionSpec(
+        icon: view.saved
+            ? Icons.bookmark_remove_rounded
+            : Icons.bookmark_add_rounded,
+        label: view.saved ? 'Unsave' : 'Save',
+        onTrigger: onSave,
+      ),
+      child: Stack(
+        children: [
+          if (depth > 0)
+            Positioned(
+              left: 16 + indent - 9,
+              top: 0,
+              bottom: 0,
+              child: Container(width: 1.4, color: context.colors.border),
+            ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(16 + indent, 10, 12, 4),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onToggle,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  GestureDetector(
-                    onTap: onUser,
-                    child: UserAvatar(
-                      name: view.creator.name,
-                      imageUrl: view.creator.avatar,
-                      size: 23,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: onUser,
-                      child: Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              view.creator.displayNameOrName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: context.colors.textSecondary,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          if (view.creatorIsModerator ||
-                              view.creatorIsAdmin) ...[
-                            const SizedBox(width: 5),
-                            const _Badge(
-                              label: 'MOD',
-                              color: Color(0xFF57A773),
-                            ),
-                          ],
-                          if (isPostAuthor) ...[
-                            const SizedBox(width: 5),
-                            _Badge(
-                              label: 'OP',
-                              color: context.colors.accent,
-                            ),
-                          ],
-                          const SizedBox(width: 5),
-                          Text(
-                            '· ${RelativeTime.short(comment.published)}',
-                            style: TextStyle(
-                              color: context.colors.textFaint,
-                              fontSize: 10.5,
-                            ),
-                          ),
-                        ],
+                  Row(
+                    children: [
+                      GestureDetector(
+                        onTap: onUser,
+                        child: UserAvatar(
+                          name: view.creator.name,
+                          imageUrl: view.creator.avatar,
+                          size: 23,
+                        ),
                       ),
-                    ),
-                  ),
-                  if (node.children.isNotEmpty)
-                    Semantics(
-                      button: true,
-                      label: collapsed ? 'Expand replies' : 'Collapse replies',
-                      child: InkResponse(
-                        onTap: onToggle,
-                        radius: 17,
-                        child: Padding(
-                          padding: const EdgeInsets.all(4),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: onUser,
                           child: Row(
-                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                collapsed
-                                    ? Icons.add_rounded
-                                    : Icons.remove_rounded,
-                                size: 14,
-                                color: context.colors.textMuted,
+                              Flexible(
+                                child: Text(
+                                  view.creator.displayNameOrName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: context.colors.textSecondary,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                               ),
-                              const SizedBox(width: 2),
+                              if (view.creatorIsModerator ||
+                                  view.creatorIsAdmin) ...[
+                                const SizedBox(width: 5),
+                                const _Badge(
+                                  label: 'MOD',
+                                  color: Color(0xFF57A773),
+                                ),
+                              ],
+                              if (isPostAuthor) ...[
+                                const SizedBox(width: 5),
+                                _Badge(
+                                  label: 'OP',
+                                  color: context.colors.accent,
+                                ),
+                              ],
+                              const SizedBox(width: 5),
                               Text(
-                                '${node.children.length}',
+                                '· ${RelativeTime.short(comment.published)}',
                                 style: TextStyle(
-                                  color: context.colors.textMuted,
-                                  fontSize: 10,
+                                  color: context.colors.textFaint,
+                                  fontSize: 10.5,
                                 ),
                               ),
                             ],
                           ),
                         ),
                       ),
-                    ),
-                ],
-              ),
-              if (collapsed)
-                Padding(
-                  padding: const EdgeInsets.only(left: 31, top: 6, bottom: 4),
-                  child: Text(
-                    '${node.children.length} ${node.children.length == 1 ? 'reply' : 'replies'} hidden',
-                    style: TextStyle(
-                      color: context.colors.textFaint,
-                      fontSize: 11,
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                )
-              else ...[
-                Padding(
-                  padding: const EdgeInsets.only(left: 31, top: 5),
-                  child: removed
-                      ? Text(
-                          '[removed by moderator]',
-                          style: TextStyle(
-                            color: context.colors.textFaint,
-                            fontSize: 12,
-                            fontStyle: FontStyle.italic,
-                          ),
-                        )
-                      : MarkdownView(
-                          data: comment.content,
-                          instanceBase: instanceBase,
-                          compact: true,
-                        ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(left: 26, top: 2),
-                  child: Row(
-                    children: [
-                      _VoteIcon(
-                        icon: Icons.arrow_upward_rounded,
-                        color: view.myVote == 1
-                            ? context.colors.accent
-                            : context.colors.textSecondary,
-                        onTap: () => onVote(1),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 5),
-                        child: Text(
-                          RelativeTime.compactCount(view.counts.score),
-                          style: TextStyle(
-                            color: scoreColor,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
+                      Semantics(
+                        button: true,
+                        label:
+                            collapsed ? 'Expand comment' : 'Collapse comment',
+                        child: InkResponse(
+                          onTap: onToggle,
+                          radius: 17,
+                          child: Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  collapsed
+                                      ? Icons.add_rounded
+                                      : Icons.remove_rounded,
+                                  size: 14,
+                                  color: context.colors.textMuted,
+                                ),
+                                const SizedBox(width: 2),
+                                if (node.children.isNotEmpty)
+                                  Text(
+                                    '${node.children.length}',
+                                    style: TextStyle(
+                                      color: context.colors.textMuted,
+                                      fontSize: 10,
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                      _VoteIcon(
-                        icon: Icons.arrow_downward_rounded,
-                        color: view.myVote == -1
-                            ? context.colors.downvote
-                            : context.colors.textSecondary,
-                        onTap: () => onVote(-1),
-                      ),
-                      const SizedBox(width: 8),
-                      _CommentAction(
-                        icon: Icons.reply_rounded,
-                        label: 'Reply',
-                        onTap: onReply,
-                      ),
-                      _CommentAction(
-                        icon: view.saved
-                            ? Icons.bookmark_rounded
-                            : Icons.bookmark_border_rounded,
-                        label: view.saved ? 'Saved' : 'Save',
-                        active: view.saved,
-                        onTap: onSave,
                       ),
                     ],
                   ),
-                ),
-              ],
-            ],
+                  if (collapsed)
+                    Padding(
+                      padding:
+                          const EdgeInsets.only(left: 31, top: 6, bottom: 4),
+                      child: Text(
+                        node.children.isEmpty
+                            ? 'Comment hidden · tap to expand'
+                            : '${node.children.length} ${node.children.length == 1 ? 'reply' : 'replies'} hidden · tap to expand',
+                        style: TextStyle(
+                          color: context.colors.textFaint,
+                          fontSize: 11,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    )
+                  else ...[
+                    Padding(
+                      padding: const EdgeInsets.only(left: 31, top: 5),
+                      child: removed
+                          ? Text(
+                              '[removed by moderator]',
+                              style: TextStyle(
+                                color: context.colors.textFaint,
+                                fontSize: 12,
+                                fontStyle: FontStyle.italic,
+                              ),
+                            )
+                          : MarkdownView(
+                              data: comment.content,
+                              instanceBase: instanceBase,
+                              compact: true,
+                            ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 26, top: 2),
+                      child: Row(
+                        children: [
+                          _VoteIcon(
+                            icon: Icons.arrow_upward_rounded,
+                            color: view.myVote == 1
+                                ? context.colors.accent
+                                : context.colors.textSecondary,
+                            onTap: () => onVote(1),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 5),
+                            child: Text(
+                              RelativeTime.compactCount(view.counts.score),
+                              style: TextStyle(
+                                color: scoreColor,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          _VoteIcon(
+                            icon: Icons.arrow_downward_rounded,
+                            color: view.myVote == -1
+                                ? context.colors.downvote
+                                : context.colors.textSecondary,
+                            onTap: () => onVote(-1),
+                          ),
+                          const SizedBox(width: 8),
+                          _CommentAction(
+                            icon: Icons.reply_rounded,
+                            label: 'Reply',
+                            onTap: onReply,
+                          ),
+                          _CommentAction(
+                            icon: view.saved
+                                ? Icons.bookmark_rounded
+                                : Icons.bookmark_border_rounded,
+                            label: view.saved ? 'Saved' : 'Save',
+                            active: view.saved,
+                            onTap: onSave,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

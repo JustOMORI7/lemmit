@@ -13,6 +13,7 @@ import '../../data/models/post.dart';
 import '../../data/repositories/lemmy_repository.dart';
 import '../../widgets/avatars.dart';
 import '../../widgets/markdown_view.dart';
+import '../../widgets/nsfw_badge.dart';
 import '../../widgets/post_card.dart';
 import '../../widgets/sensitive_reveal.dart';
 import '../../widgets/state_views.dart';
@@ -295,7 +296,12 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   child: LoadingView(message: 'Loading posts…'),
                 )
               else
-                ..._buildFeedSlivers(feed, session, policy),
+                ListenableBuilder(
+                  listenable: feed,
+                  builder: (context, _) => SliverMainAxisGroup(
+                    slivers: _buildFeedSlivers(feed, session, policy),
+                  ),
+                ),
               const SliverToBoxAdapter(child: SizedBox(height: 20)),
             ],
           ),
@@ -484,14 +490,28 @@ class _CommunityHeader extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 3),
-                      Text(
-                        'c/${community.community.name} · ${community.community.instanceLabel}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: context.colors.textMuted,
-                          fontSize: 11,
-                        ),
+                      Row(
+                        children: [
+                          const SizedBox(width: 0),
+                          Flexible(
+                            child: Text(
+                              'c/${community.community.name} · ${community.community.instanceLabel}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: context.colors.textMuted,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          if (community.community.isNsfw) const NsfwBadge(),
+                          if (community.subscription ==
+                              SubscriptionState.pending) ...[
+                            const SizedBox(width: 6),
+                            const PendingBadge(),
+                          ],
+                        ],
                       ),
                     ],
                   ),
@@ -501,7 +521,10 @@ class _CommunityHeader extends StatelessWidget {
               SizedBox(
                 height: 38,
                 child: FilledButton(
-                  onPressed: changing ? null : onToggle,
+                  onPressed: changing ||
+                          community.subscription == SubscriptionState.pending
+                      ? null
+                      : onToggle,
                   style: FilledButton.styleFrom(
                     backgroundColor: subscribed
                         ? context.colors.surfaceRaised

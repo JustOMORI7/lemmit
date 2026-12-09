@@ -12,20 +12,28 @@ the real Lemmy v3 HTTP API. The interface is dark-only and tuned to the supplied
 - **Content controls**: sensitive content can be hidden, blurred behind a
   tap-to-reveal overlay, or shown. Feed images can load always, on Wi-Fi only,
   or never. Markdown images can optionally render inline.
+- **Swipe gestures**: swipe posts for upvote/save (configurable per direction),
+  comments for reply/save, and community rows for join/favorite.
 - **Home feed** with All / Local / Subscribed listings, sort selection, pull to
   refresh and cursor-based infinite scrolling (page-number fallback for older
   instances).
 - **Discover** with popular-community browsing, debounced search across posts,
   comments, communities and users, and paginated results.
 - **Post detail** with vote/save actions, markdown rendering, cached images,
-  threaded comments with pagination ("load more"), sorting, collapsing and
-  inline replies. Comment actions use larger, easier tap targets.
+  threaded comments with pagination ("load more"), sorting, tap-to-collapse
+  on any comment, and inline replies. Comment actions use larger tap targets.
+  NSFW posts show an "NSFW" badge next to the title.
 - **Create** posts with community picking, optional URL or markdown body.
 - **Chat** built on Lemmy private messages, grouped into conversations with
   read state and sending.
 - **Inbox** with replies and mentions, unread badges and mark-as-read.
 - **Drawer communities**: communities you follow and locally favorited
   communities are listed in the hamburger menu, with instant cached rendering.
+  The account card opens your profile ("View profile").
+- **Notifications**: optional UnifiedPush registration (bring your own
+  distributor/gateway) plus local background polling (15–60 min) for replies,
+  mentions and private messages, with per-category toggles and a test
+  notification. Tapping a notification opens the matching tab.
 - **Profile and settings**: session view, saved posts, instance switching,
   sign out, cache controls, settings reset and privacy information.
 - **Onboarding** with recommended instances or any custom HTTPS instance, then
@@ -102,6 +110,9 @@ never build API URLs or parse raw JSON; all HTTP calls go through
 - `connectivity_plus` – offline banner and Wi-Fi image policy
 - `flutter_cache_manager` – clears cached images from Settings
 - `url_launcher` – external links
+- `unifiedpush` – optional UnifiedPush distributor registration
+- `flutter_local_notifications` – local notification display
+- `workmanager` – background unread polling
 - `material_ui` – Material 3 widgets used by this Flutter version
 
 ## Requirements
@@ -143,7 +154,7 @@ does not return `next_page`.
   emulator in this environment.
 - Comment threads paginate 50 at a time with an explicit "load more" action.
 - Federated search and feeds are limited to the connected instance's API.
-- No push notifications yet. Lemmy v3 has no push API; real push requires a
-  UnifiedPush distributor plus a gateway. Unread badges refresh on launch,
-  sign-in, app resume and explicit refresh. A local release keystore is used
-  for this build.
+- Push needs a UnifiedPush distributor installed on the device; Lemmy itself
+  has no push API, so without an optional self-hosted gateway the app falls
+  back to periodic background polling (Android minimum 15 minutes). A local
+  release keystore is used for this build.
