@@ -19,6 +19,7 @@ enum NsfwMode {
 enum FeedImageMode {
   always('Always', 'Load images on any connection'),
   wifiOnly('Wi-Fi only', 'Load images only while on Wi-Fi'),
+  dataSaver('Data saver', 'Load small thumbnails only to save data'),
   never('Never', 'Never load feed images automatically');
 
   const FeedImageMode(this.label, this.description);
@@ -40,6 +41,17 @@ enum SwipeAction {
   final String label;
 }
 
+/// How post images are sized in feeds.
+enum PostImageHeight {
+  cropped('Cropped', 'Uniform height — images are center-cropped'),
+  natural('Natural', 'Exact image height — nothing is cropped');
+
+  const PostImageHeight(this.label, this.description);
+
+  final String label;
+  final String description;
+}
+
 @immutable
 class AppSettings {
   const AppSettings({
@@ -50,6 +62,7 @@ class AppSettings {
     this.nsfwMode = NsfwMode.hide,
     this.blurMedia = false,
     this.feedImageMode = FeedImageMode.always,
+    this.imageHeightMode = PostImageHeight.cropped,
     this.inlineMarkdownImages = false,
     this.defaultListing = PostListingType.all,
     this.defaultPostSort = PostSortType.hot,
@@ -75,6 +88,7 @@ class AppSettings {
   final NsfwMode nsfwMode;
   final bool blurMedia;
   final FeedImageMode feedImageMode;
+  final PostImageHeight imageHeightMode;
   final bool inlineMarkdownImages;
   final PostListingType defaultListing;
   final PostSortType defaultPostSort;
@@ -100,6 +114,7 @@ class AppSettings {
     NsfwMode? nsfwMode,
     bool? blurMedia,
     FeedImageMode? feedImageMode,
+    PostImageHeight? imageHeightMode,
     bool? inlineMarkdownImages,
     PostListingType? defaultListing,
     PostSortType? defaultPostSort,
@@ -125,6 +140,7 @@ class AppSettings {
       nsfwMode: nsfwMode ?? this.nsfwMode,
       blurMedia: blurMedia ?? this.blurMedia,
       feedImageMode: feedImageMode ?? this.feedImageMode,
+      imageHeightMode: imageHeightMode ?? this.imageHeightMode,
       inlineMarkdownImages: inlineMarkdownImages ?? this.inlineMarkdownImages,
       defaultListing: defaultListing ?? this.defaultListing,
       defaultPostSort: defaultPostSort ?? this.defaultPostSort,

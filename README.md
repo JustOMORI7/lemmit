@@ -11,7 +11,11 @@ the real Lemmy v3 HTTP API. The interface is dark-only and tuned to the supplied
   default feed/sort choices, haptics and remembered tabs.
 - **Content controls**: sensitive content can be hidden, blurred behind a
   tap-to-reveal overlay, or shown. Feed images can load always, on Wi-Fi only,
-  or never. Markdown images can optionally render inline.
+  in Data saver mode (small thumbnails, capped decode size), or never.
+  Markdown images can optionally render inline. Post images can use uniform
+  cropped height or their natural height (Settings → Content). Long-pressing
+  any post image opens the full-screen viewer (pinch/double-tap zoom,
+  tap to hide chrome, download to Pictures/lemmit, copy link).
 - **Swipe gestures**: swipe posts for upvote/save (configurable per direction),
   comments for reply/save, and community rows for join/favorite.
 - **Home feed** with All / Local / Subscribed listings, sort selection, pull to

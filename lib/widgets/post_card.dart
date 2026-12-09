@@ -101,7 +101,14 @@ class PostCard extends StatelessWidget {
     final instanceBase =
         session?.instanceUrl ?? 'https://${post.community.instanceLabel}';
     final bodyPreview = plainTextPreview(post.post.body);
-    final imageUrl = post.feedImageUrl;
+    final imageUrl = (settings?.isDataSaver ?? false)
+        ? (post.post.thumbnailUrl ?? post.feedImageUrl)
+        : post.feedImageUrl;
+    final imageAspect =
+        (settings?.imageHeightMode ?? PostImageHeight.cropped) ==
+                PostImageHeight.natural
+            ? (post.imageAspectRatio ?? (16 / 9)).clamp(0.6, 2.2).toDouble()
+            : 16 / 9;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -222,6 +229,7 @@ class PostCard extends StatelessWidget {
           const SizedBox(height: 10),
           PostMedia(
             imageUrl: imageUrl,
+            aspectRatio: imageAspect,
             altText: post.post.altText,
             blurred: settings?.blurMedia ?? false,
             onTap: onOpen,

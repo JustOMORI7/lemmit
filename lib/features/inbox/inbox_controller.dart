@@ -123,6 +123,17 @@ class InboxController extends BaseController {
     for (final item in unread) {
       _replace(item.copyWith(isRead: true));
     }
+    // Replies: prefer the bulk endpoint (single-reply route is gone on
+    // newer Lemmy builds).
+    if (_tab == InboxTab.replies) {
+      try {
+        await _repository.markAllAsRead();
+        await _session.refreshUnreadCounts();
+        return;
+      } on Object {
+        // Fall through to per-item marking for older instances.
+      }
+    }
     for (final item in unread) {
       try {
         if (item.isMention) {

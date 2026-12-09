@@ -1,4 +1,5 @@
 import '../../core/api/api_client.dart';
+import '../../core/api/api_exception.dart';
 import '../../core/utils/json.dart';
 import '../models/comment.dart';
 import '../models/community.dart';
@@ -227,10 +228,15 @@ class LemmyRepository {
   }
 
   Future<PostView> savePost(int postId, bool save) async {
-    final json = await _api.post(
-      '/api/v3/post/save',
-      body: {'post_id': postId, 'save': save},
-    );
+    final body = <String, Object?>{'post_id': postId, 'save': save};
+    // Newer Lemmy instances moved save from POST to PUT (POST returns 404).
+    JsonMap json;
+    try {
+      json = await _api.put('/api/v3/post/save', body: body);
+    } on ApiException catch (error) {
+      if (error.statusCode != 404) rethrow;
+      json = await _api.post('/api/v3/post/save', body: body);
+    }
     return PostView.fromJson(jsonMap(json['post_view']));
   }
 
@@ -243,10 +249,14 @@ class LemmyRepository {
   }
 
   Future<CommentView> saveComment(int commentId, bool save) async {
-    final json = await _api.post(
-      '/api/v3/comment/save',
-      body: {'comment_id': commentId, 'save': save},
-    );
+    final body = <String, Object?>{'comment_id': commentId, 'save': save};
+    JsonMap json;
+    try {
+      json = await _api.put('/api/v3/comment/save', body: body);
+    } on ApiException catch (error) {
+      if (error.statusCode != 404) rethrow;
+      json = await _api.post('/api/v3/comment/save', body: body);
+    }
     return CommentView.fromJson(jsonMap(json['comment_view']));
   }
 
@@ -340,11 +350,28 @@ class LemmyRepository {
     );
   }
 
+  /// Marks a single reply read. Newer Lemmy builds removed the
+  /// single-reply endpoint (404); fall back to the bulk endpoint there.
   Future<void> markReplyRead(int replyId, bool read) async {
-    await _api.post(
-      '/api/v3/user/reply/mark_as_read',
-      body: {'comment_reply_id': replyId, 'read': read},
-    );
+    final body = <String, Object?>{'comment_reply_id': replyId, 'read': read};
+    try {
+      await _api.post('/api/v3/user/reply/mark_as_read', body: body);
+      return;
+    } on ApiException catch (error) {
+      if (error.statusCode != 404) rethrow;
+    }
+    try {
+      await _api.put('/api/v3/user/reply/mark_as_read', body: body);
+      return;
+    } on ApiException catch (error) {
+      if (error.statusCode != 404) rethrow;
+    }
+    await markAllAsRead();
+  }
+
+  /// Marks every reply/mention notification as read (newer Lemmy builds).
+  Future<void> markAllAsRead() async {
+    await _api.post('/api/v3/user/mark_all_as_read');
   }
 
   Future<void> markMentionRead(int mentionId, bool read) async {

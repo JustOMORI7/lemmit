@@ -417,6 +417,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       onTap: () => _pickFeedImages(settings),
                     ),
                     const Divider(height: 1),
+                    _SettingRow(
+                      icon: Icons.aspect_ratio_rounded,
+                      title: 'Post image height',
+                      subtitle: settings.imageHeightMode.description,
+                      trailing:
+                          _StaticBadge(label: settings.imageHeightMode.label),
+                      onTap: () => _pickOption<PostImageHeight>(
+                        title: 'Post image height',
+                        values: PostImageHeight.values,
+                        selected: settings.imageHeightMode,
+                        label: (v) => v.label,
+                        subtitle: (v) => v.description,
+                        onSelected: settings.setImageHeightMode,
+                      ),
+                    ),
+                    const Divider(height: 1),
                     _SwitchRow(
                       icon: Icons.code_rounded,
                       title: 'Inline markdown images',

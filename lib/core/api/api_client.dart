@@ -49,6 +49,13 @@ class ApiClient {
     return _send('POST', path, body: body);
   }
 
+  Future<JsonMap> put(
+    String path, {
+    Map<String, Object?> body = const <String, Object?>{},
+  }) {
+    return _send('PUT', path, body: body);
+  }
+
   Future<JsonMap> _send(
     String method,
     String path, {
@@ -69,14 +76,15 @@ class ApiClient {
     final uri = _buildUri(baseUrl, path, query);
     final headers = <String, String>{
       'Accept': 'application/json',
-      if (method == 'POST') 'Content-Type': 'application/json',
+      if (method == 'POST' || method == 'PUT')
+        'Content-Type': 'application/json',
       if (_token != null) 'Authorization': 'Bearer $_token',
     };
 
     http.Response response;
     try {
       final request = http.Request(method, uri)..headers.addAll(headers);
-      if (method == 'POST') {
+      if (method == 'POST' || method == 'PUT') {
         request.body = jsonEncode(body);
       }
       final streamed =

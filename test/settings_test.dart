@@ -108,6 +108,19 @@ void main() {
       expect(reloaded.gatewayUrl, 'https://push.example.com');
     });
 
+    test('persists data saver and image height modes', () async {
+      final controller = SettingsController();
+      await controller.load();
+      await controller.setFeedImageMode(FeedImageMode.dataSaver);
+      await controller.setImageHeightMode(PostImageHeight.natural);
+
+      final reloaded = SettingsController();
+      await reloaded.load();
+      expect(reloaded.feedImageMode, FeedImageMode.dataSaver);
+      expect(reloaded.isDataSaver, isTrue);
+      expect(reloaded.imageHeightMode, PostImageHeight.natural);
+    });
+
     test('font scale is clamped to a safe range', () async {
       final controller = SettingsController();
       await controller.load();

@@ -22,6 +22,7 @@ class SettingsController extends ChangeNotifier {
   static const _keyNsfw = 'settings.nsfwMode';
   static const _keyBlurMedia = 'settings.blurMedia';
   static const _keyFeedImages = 'settings.feedImageMode';
+  static const _keyImageHeight = 'settings.imageHeightMode';
   static const _keyInlineImages = 'settings.inlineMarkdownImages';
   static const _keyListing = 'settings.defaultListing';
   static const _keyPostSort = 'settings.defaultPostSort';
@@ -54,6 +55,8 @@ class SettingsController extends ChangeNotifier {
   NsfwMode get nsfwMode => _settings.nsfwMode;
   bool get blurMedia => _settings.blurMedia;
   FeedImageMode get feedImageMode => _settings.feedImageMode;
+  PostImageHeight get imageHeightMode => _settings.imageHeightMode;
+  bool get isDataSaver => _settings.feedImageMode == FeedImageMode.dataSaver;
   bool get inlineMarkdownImages => _settings.inlineMarkdownImages;
   PostListingType get defaultListing => _settings.defaultListing;
   PostSortType get defaultPostSort => _settings.defaultPostSort;
@@ -105,6 +108,11 @@ class SettingsController extends ChangeNotifier {
         FeedImageMode.values,
         prefs.getString(_keyFeedImages),
         FeedImageMode.always,
+      ),
+      imageHeightMode: _enumByName(
+        PostImageHeight.values,
+        prefs.getString(_keyImageHeight),
+        PostImageHeight.cropped,
       ),
       inlineMarkdownImages: prefs.getBool(_keyInlineImages) ?? false,
       defaultListing: _enumByName(
@@ -178,6 +186,12 @@ class SettingsController extends ChangeNotifier {
 
   Future<void> setBlurMedia(bool value) =>
       _update(_settings.copyWith(blurMedia: value), _keyBlurMedia, value);
+
+  Future<void> setImageHeightMode(PostImageHeight value) => _update(
+        _settings.copyWith(imageHeightMode: value),
+        _keyImageHeight,
+        value.name,
+      );
 
   Future<void> setFeedImageMode(FeedImageMode value) => _update(
         _settings.copyWith(feedImageMode: value),
@@ -283,6 +297,7 @@ class SettingsController extends ChangeNotifier {
       _keyNsfw,
       _keyBlurMedia,
       _keyFeedImages,
+      _keyImageHeight,
       _keyInlineImages,
       _keyListing,
       _keyPostSort,

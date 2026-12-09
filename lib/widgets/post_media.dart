@@ -1,5 +1,10 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
 import '../core/settings/app_settings.dart';
@@ -8,10 +13,41 @@ import '../core/theme/app_colors.dart';
 import '../features/shell/connectivity_controller.dart';
 import 'sensitive_reveal.dart';
 
-/// Full-bleed post image with a fixed aspect ratio in feeds.
+/// Downloads [url] into the app's Pictures/lemmit folder and returns the
+/// saved file path. Throws on network/file errors.
+Future<String> downloadImage(String url) async {
+  final uri = Uri.parse(url);
+  final response = await http.get(uri).timeout(const Duration(seconds: 60));
+  if (response.statusCode < 200 || response.statusCode >= 300) {
+    throw HttpException('Download failed (${response.statusCode})');
+  }
+  final ext = _extensionFor(uri);
+  final base = await getExternalStorageDirectory() ??
+      await getApplicationDocumentsDirectory();
+  final dir = Directory('${base.path}/Pictures/lemmit');
+  await dir.create(recursive: true);
+  final file = File(
+    '${dir.path}/${DateTime.now().millisecondsSinceEpoch}.$ext',
+  );
+  await file.writeAsBytes(response.bodyBytes);
+  return file.path;
+}
+
+String _extensionFor(Uri uri) {
+  final segment = uri.pathSegments.isEmpty ? '' : uri.pathSegments.last;
+  final dot = segment.lastIndexOf('.');
+  if (dot > 0 && dot < segment.length - 1) {
+    final ext = segment.substring(dot + 1).toLowerCase();
+    if (ext.length <= 5 && RegExp(r'^[a-z0-9]+$').hasMatch(ext)) return ext;
+  }
+  return 'jpg';
+}
+
+/// Full-bleed post image.
 ///
-/// Respects the "load images" preference and can blur media behind a
-/// tap-to-reveal surface.
+/// Decoding is sized to the actual layout width at device pixel ratio (with
+/// an optional data-saver cap) and rendered with high filter quality so
+/// images stay sharp. Long-press opens the full-screen preview.
 class PostMedia extends StatefulWidget {
   const PostMedia({
     super.key,
@@ -19,6 +55,7 @@ class PostMedia extends StatefulWidget {
     this.aspectRatio = 16 / 9,
     this.altText,
     this.onTap,
+    this.onLongPress,
     this.blurred = false,
   });
 
@@ -26,6 +63,7 @@ class PostMedia extends StatefulWidget {
   final double aspectRatio;
   final String? altText;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final bool blurred;
 
   @override
@@ -46,61 +84,95 @@ class _PostMediaState extends State<PostMedia> {
         return true;
       }
     }
+    // always + dataSaver load (dataSaver callers pass thumbnail URLs and a
+    // capped decode width below).
     return true;
+  }
+
+  void _openPreview() {
+    if (widget.onLongPress != null) {
+      widget.onLongPress!();
+      return;
+    }
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ImagePreviewScreen(
+          imageUrl: widget.imageUrl,
+          altText: widget.altText,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    final dpr = MediaQuery.devicePixelRatioOf(context);
     final colors = context.colors;
+    final settings = maybeSettings(context);
+    final dataSaver = settings?.isDataSaver ?? false;
     final allowed = _allowed(context);
 
-    final image = allowed
-        ? CachedNetworkImage(
-            imageUrl: widget.imageUrl,
-            fit: BoxFit.cover,
-            width: double.infinity,
-            memCacheWidth: (width * dpr).clamp(320, 1800).round(),
-            fadeInDuration: const Duration(milliseconds: 180),
-            placeholder: (context, url) => ColoredBox(
-              color: colors.surfaceRaised,
-              child: const Center(
-                child: SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final dpr = MediaQuery.devicePixelRatioOf(context);
+        final layoutWidth = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : MediaQuery.sizeOf(context).width;
+        final decodeWidth = dataSaver
+            ? (layoutWidth * dpr).clamp(320, 640).round()
+            : (layoutWidth * dpr).clamp(320, 2560).round();
+
+        final image = allowed
+            ? CachedNetworkImage(
+                imageUrl: widget.imageUrl,
+                fit: BoxFit.cover,
+                width: double.infinity,
+                height: double.infinity,
+                memCacheWidth: decodeWidth,
+                filterQuality: FilterQuality.high,
+                fadeInDuration: const Duration(milliseconds: 180),
+                placeholder: (context, url) => ColoredBox(
+                  color: colors.surfaceRaised,
+                  child: const Center(
+                    child: SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            errorWidget: (context, url, error) => _Unavailable(colors: colors),
-          )
-        : _ImagePaused(
-            colors: colors,
-            onLoad: () => setState(() => _forceLoad = true),
+                errorWidget: (context, url, error) =>
+                    _Unavailable(colors: colors),
+              )
+            : _ImagePaused(
+                colors: colors,
+                onLoad: () => setState(() => _forceLoad = true),
+              );
+
+        Widget content =
+            KeyedSubtree(key: ValueKey(widget.imageUrl), child: image);
+        if (widget.blurred) {
+          content = SensitiveReveal(
+            label: 'Sensitive media',
+            borderRadius: 0,
+            child: image,
           );
+        }
 
-    Widget content = KeyedSubtree(key: ValueKey(widget.imageUrl), child: image);
-    if (widget.blurred) {
-      content = SensitiveReveal(
-        label: 'Sensitive media',
-        borderRadius: 0,
-        child: image,
-      );
-    }
-
-    return Semantics(
-      image: true,
-      label: widget.altText == null || widget.altText!.isEmpty
-          ? 'Post image'
-          : widget.altText,
-      child: AspectRatio(
-        aspectRatio: widget.aspectRatio,
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: content,
-        ),
-      ),
+        return Semantics(
+          image: true,
+          label: widget.altText == null || widget.altText!.isEmpty
+              ? 'Post image'
+              : widget.altText,
+          child: AspectRatio(
+            aspectRatio: widget.aspectRatio,
+            child: GestureDetector(
+              onTap: widget.onTap,
+              onLongPress: _openPreview,
+              child: content,
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -188,7 +260,9 @@ class _ImagePaused extends StatelessWidget {
   }
 }
 
-class ImagePreviewScreen extends StatelessWidget {
+/// Full-screen image viewer: pinch/double-tap zoom, tap to toggle chrome,
+/// download and copy-link actions, alt-text caption.
+class ImagePreviewScreen extends StatefulWidget {
   const ImagePreviewScreen({
     super.key,
     required this.imageUrl,
@@ -199,33 +273,148 @@ class ImagePreviewScreen extends StatelessWidget {
   final String? altText;
 
   @override
+  State<ImagePreviewScreen> createState() => _ImagePreviewScreenState();
+}
+
+class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
+  final TransformationController _controller = TransformationController();
+  bool _showChrome = true;
+  bool _downloading = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onDoubleTap(TapDownDetails details) {
+    final scale = _controller.value.getMaxScaleOnAxis();
+    if (scale > 1.1) {
+      _controller.value = Matrix4.identity();
+      return;
+    }
+    const zoom = 2.5;
+    final point = details.localPosition;
+    _controller.value = Matrix4.identity()
+      ..translateByDouble(
+        -point.dx * (zoom - 1),
+        -point.dy * (zoom - 1),
+        0,
+        1,
+      )
+      ..scaleByDouble(zoom, zoom, zoom, 1);
+  }
+
+  Future<void> _download() async {
+    if (_downloading) return;
+    setState(() => _downloading = true);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final path = await downloadImage(widget.imageUrl);
+      messenger.showSnackBar(
+        SnackBar(content: Text('Saved to $path')),
+      );
+    } on Object {
+      messenger.showSnackBar(
+        const SnackBar(
+            content: Text('Download failed. Check your connection.')),
+      );
+    } finally {
+      if (mounted) setState(() => _downloading = false);
+    }
+  }
+
+  void _copyLink() {
+    Clipboard.setData(ClipboardData(text: widget.imageUrl));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Image link copied')),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final alt = widget.altText;
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        title: Text(
-          altText == null || altText!.isEmpty ? 'Image' : altText!,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-        ),
-      ),
-      body: InteractiveViewer(
-        minScale: 0.8,
-        maxScale: 4,
-        child: Center(
-          child: CachedNetworkImage(
-            imageUrl: imageUrl,
-            fit: BoxFit.contain,
-            placeholder: (context, url) => const CircularProgressIndicator(),
-            errorWidget: (context, url, error) => const Text(
-              'Image unavailable',
-              style: TextStyle(color: Colors.white70),
+      appBar: _showChrome
+          ? AppBar(
+              backgroundColor: Colors.black,
+              foregroundColor: Colors.white,
+              title: Text(
+                alt == null || alt.isEmpty ? 'Image' : alt,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              actions: [
+                IconButton(
+                  tooltip: 'Copy image link',
+                  onPressed: _copyLink,
+                  icon: const Icon(Icons.link_rounded),
+                ),
+                IconButton(
+                  tooltip: 'Download image',
+                  onPressed: _downloading ? null : _download,
+                  icon: _downloading
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(Icons.download_rounded),
+                ),
+              ],
+            )
+          : null,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: () => setState(() => _showChrome = !_showChrome),
+              onDoubleTapDown: _onDoubleTap,
+              child: InteractiveViewer(
+                transformationController: _controller,
+                minScale: 0.8,
+                maxScale: 5,
+                child: Center(
+                  child: CachedNetworkImage(
+                    imageUrl: widget.imageUrl,
+                    fit: BoxFit.contain,
+                    filterQuality: FilterQuality.high,
+                    placeholder: (context, url) =>
+                        const CircularProgressIndicator(),
+                    errorWidget: (context, url, error) => const Text(
+                      'Image unavailable',
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
-        ),
+          if (_showChrome && alt != null && alt.isNotEmpty)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
+                color: Colors.black.withValues(alpha: 0.55),
+                child: Text(
+                  alt,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

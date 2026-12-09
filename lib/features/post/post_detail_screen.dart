@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/content/content_policy.dart';
+import '../../core/settings/app_settings.dart';
 import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/haptics.dart';
@@ -750,7 +751,13 @@ class _PostHeader extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               child: PostMedia(
                 imageUrl: image,
-                aspectRatio: post.imageAspectRatio ?? (16 / 9),
+                aspectRatio: (maybeSettings(context)?.imageHeightMode ??
+                            PostImageHeight.cropped) ==
+                        PostImageHeight.natural
+                    ? (post.imageAspectRatio ?? (16 / 9))
+                        .clamp(0.6, 2.2)
+                        .toDouble()
+                    : 16 / 9,
                 altText: post.post.altText,
                 blurred: maybeSettings(context)?.blurMedia ?? false,
                 onTap: onOpenImage,
