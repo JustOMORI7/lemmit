@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/utils/haptics.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/content/content_policy.dart';
 import '../../core/settings/settings_controller.dart';
@@ -147,6 +148,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       action: 'follow communities',
     );
     if (!allowed || !mounted) return;
+    hapticTap(context);
     setState(() => _busyCommunities.add(community.community.id));
     try {
       final updated = await _controller.toggleFollow(community);
@@ -176,6 +178,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       action: 'vote on posts',
     );
     if (!allowed || !mounted) return;
+    hapticTap(context);
     final newVote = post.myVote == direction ? 0 : direction;
     final delta = newVote - post.myVote;
     final optimistic = post.copyWith(
@@ -201,6 +204,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       action: 'save posts',
     );
     if (!allowed || !mounted) return;
+    hapticTap(context);
     final target = !post.saved;
     _controller.replacePost(post.copyWith(saved: target));
     try {

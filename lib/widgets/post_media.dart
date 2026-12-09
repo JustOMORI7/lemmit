@@ -13,25 +13,63 @@ import '../core/theme/app_colors.dart';
 import '../features/shell/connectivity_controller.dart';
 import 'sensitive_reveal.dart';
 
-/// Downloads [url] into the app's Pictures/lemmit folder and returns the
-/// saved file path. Throws on network/file errors.
-Future<String> downloadImage(String url) async {
+const _downloadChannel = MethodChannel('lemmit/downloads');
+
+/// Downloads [url] into the public gallery (Pictures/folder for images,
+/// Movies/folder for videos) via MediaStore, so downloads show up in the
+/// user's gallery apps instead of hiding in Android/data. Returns the media
+/// URI or file path. Falls back to the app-specific external folder when the
+/// platform channel is unavailable (e.g. tests).
+Future<String> downloadImage(String url, {String folder = 'lemmit'}) async {
   final uri = Uri.parse(url);
   final response = await http.get(uri).timeout(const Duration(seconds: 60));
   if (response.statusCode < 200 || response.statusCode >= 300) {
     throw HttpException('Download failed (${response.statusCode})');
   }
   final ext = _extensionFor(uri);
+  final mime = _mimeForExtension(ext);
+  final displayName = '${DateTime.now().millisecondsSinceEpoch}.$ext';
+  final safeFolder = SettingsController.sanitizeDownloadFolder(folder);
+  final relativePath = mime.startsWith('image/')
+      ? 'Pictures/$safeFolder'
+      : mime.startsWith('video/')
+          ? 'Movies/$safeFolder'
+          : 'Download/$safeFolder';
+  try {
+    final saved = await _downloadChannel.invokeMethod<String>('saveToGallery', {
+      'bytes': response.bodyBytes,
+      'displayName': displayName,
+      'mimeType': mime,
+      'relativePath': relativePath,
+    });
+    if (saved != null && saved.isNotEmpty) return saved;
+  } on PlatformException {
+    // Fall through to the legacy file-based save below.
+  } on MissingPluginException {
+    // Fall through.
+  }
   final base = await getExternalStorageDirectory() ??
       await getApplicationDocumentsDirectory();
-  final dir = Directory('${base.path}/Pictures/lemmit');
+  final dir = Directory('${base.path}/$relativePath');
   await dir.create(recursive: true);
-  final file = File(
-    '${dir.path}/${DateTime.now().millisecondsSinceEpoch}.$ext',
-  );
+  final file = File('${dir.path}/$displayName');
   await file.writeAsBytes(response.bodyBytes);
   return file.path;
 }
+
+String _mimeForExtension(String ext) => switch (ext) {
+      'jpg' || 'jpeg' => 'image/jpeg',
+      'png' => 'image/png',
+      'webp' => 'image/webp',
+      'gif' => 'image/gif',
+      'avif' => 'image/avif',
+      'bmp' => 'image/bmp',
+      'mp4' => 'video/mp4',
+      'webm' => 'video/webm',
+      'mov' => 'video/quicktime',
+      'mkv' => 'video/x-matroska',
+      _ => 'application/octet-stream',
+    };
 
 String _extensionFor(Uri uri) {
   final segment = uri.pathSegments.isEmpty ? '' : uri.pathSegments.last;
@@ -152,7 +190,9 @@ class _PostMediaState extends State<PostMedia> {
             KeyedSubtree(key: ValueKey(widget.imageUrl), child: image);
         if (widget.blurred) {
           content = SensitiveReveal(
-            label: 'Sensitive media',
+            // Media blurred by the voluntary "blur all" setting should not
+            // carry a "sensitive" warning — only a quiet tap-to-reveal hint.
+            label: null,
             borderRadius: 0,
             child: image,
           );
@@ -310,9 +350,16 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
     setState(() => _downloading = true);
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final path = await downloadImage(widget.imageUrl);
+      final folder = maybeSettings(context)?.downloadFolder ?? 'lemmit';
+      final saved = await downloadImage(widget.imageUrl, folder: folder);
       messenger.showSnackBar(
-        SnackBar(content: Text('Saved to $path')),
+        SnackBar(
+          content: Text(
+            saved.startsWith('content://')
+                ? 'Saved to your gallery'
+                : 'Saved to $saved',
+          ),
+        ),
       );
     } on Object {
       messenger.showSnackBar(

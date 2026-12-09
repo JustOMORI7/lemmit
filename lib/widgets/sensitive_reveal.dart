@@ -19,7 +19,11 @@ class SensitiveReveal extends StatefulWidget {
   });
 
   final Widget child;
-  final String label;
+
+  /// Warning text shown over the blur. Null shows only a small eye icon —
+  /// used for the voluntary "blur all media" setting, where a "sensitive"
+  /// warning on every normal post is just noise.
+  final String? label;
   final double borderRadius;
   final double blurSigma;
 
@@ -58,27 +62,29 @@ class _SensitiveRevealState extends State<SensitiveReveal> {
                       children: [
                         Icon(
                           Icons.visibility_off_outlined,
-                          size: 28,
+                          size: widget.label == null ? 22 : 28,
                           color: colors.textPrimary,
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          widget.label,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: colors.textPrimary,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
+                        if (widget.label != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            widget.label!,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: colors.textPrimary,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          'Tap to reveal',
-                          style: TextStyle(
-                            color: colors.textSecondary,
-                            fontSize: 11,
+                          const SizedBox(height: 3),
+                          Text(
+                            'Tap to reveal',
+                            style: TextStyle(
+                              color: colors.textSecondary,
+                              fontSize: 11,
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),

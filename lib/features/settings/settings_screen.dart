@@ -579,6 +579,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _Card(
                   children: [
                     _SettingRow(
+                      icon: Icons.folder_outlined,
+                      title: 'Download folder',
+                      subtitle:
+                          'Gallery/Pictures/${settings.downloadFolder} (images), '
+                          'Movies/${settings.downloadFolder} (videos)',
+                      trailing: _StaticBadge(label: settings.downloadFolder),
+                      onTap: () => _editDownloadFolder(settings),
+                    ),
+                    const Divider(height: 1),
+                    _SettingRow(
                       icon: Icons.cleaning_services_outlined,
                       title: 'Clear cached data',
                       subtitle: 'Community lists plus downloaded images',
@@ -640,6 +650,49 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _editDownloadFolder(SettingsController settings) async {
+    final controller = TextEditingController(text: settings.downloadFolder);
+    final result = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Download folder'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Media downloads save to the public gallery in this folder: '
+              'Pictures/<folder> for images and Movies/<folder> for videos, '
+              'where your gallery apps can find them.',
+              style: TextStyle(fontSize: 12, height: 1.45),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: controller,
+              autocorrect: false,
+              decoration: const InputDecoration(
+                labelText: 'Folder name',
+                hintText: 'lemmit',
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (result != null) await settings.setDownloadFolder(result);
   }
 
   Future<void> _editGatewayUrl(SettingsController settings) async {

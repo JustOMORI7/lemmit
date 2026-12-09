@@ -40,6 +40,7 @@ class SettingsController extends ChangeNotifier {
   static const _keyNotifyMessages = 'settings.notifyMessages';
   static const _keyUnifiedPushEnabled = 'settings.unifiedPushEnabled';
   static const _keyGatewayUrl = 'settings.gatewayUrl';
+  static const _keyDownloadFolder = 'settings.downloadFolder';
 
   SharedPreferences? _prefs;
   AppSettings _settings = const AppSettings();
@@ -73,6 +74,7 @@ class SettingsController extends ChangeNotifier {
   bool get notifyMessages => _settings.notifyMessages;
   bool get unifiedPushEnabled => _settings.unifiedPushEnabled;
   String get gatewayUrl => _settings.gatewayUrl;
+  String get downloadFolder => _settings.downloadFolder;
   bool get isLight => colors.isLight;
 
   LemmitColors get colors =>
@@ -150,6 +152,7 @@ class SettingsController extends ChangeNotifier {
       notifyMessages: prefs.getBool(_keyNotifyMessages) ?? true,
       unifiedPushEnabled: prefs.getBool(_keyUnifiedPushEnabled) ?? false,
       gatewayUrl: prefs.getString(_keyGatewayUrl) ?? '',
+      downloadFolder: prefs.getString(_keyDownloadFolder) ?? 'lemmit',
     );
     _loaded = true;
     notifyListeners();
@@ -280,6 +283,22 @@ class SettingsController extends ChangeNotifier {
         value,
       );
 
+  static String sanitizeDownloadFolder(String value) {
+    final cleaned =
+        value.trim().replaceAll(RegExp(r'[^A-Za-z0-9 _-]'), '').trim();
+    if (cleaned.isEmpty) return 'lemmit';
+    return cleaned.length > 32 ? cleaned.substring(0, 32) : cleaned;
+  }
+
+  Future<void> setDownloadFolder(String value) {
+    final folder = sanitizeDownloadFolder(value);
+    return _update(
+      _settings.copyWith(downloadFolder: folder),
+      _keyDownloadFolder,
+      folder,
+    );
+  }
+
   Future<void> setGatewayUrl(String value) => _update(
         _settings.copyWith(gatewayUrl: value.trim()),
         _keyGatewayUrl,
@@ -315,6 +334,7 @@ class SettingsController extends ChangeNotifier {
       _keyNotifyMessages,
       _keyUnifiedPushEnabled,
       _keyGatewayUrl,
+      _keyDownloadFolder,
     ];
     for (final key in keys) {
       await prefs.remove(key);

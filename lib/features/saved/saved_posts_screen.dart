@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/utils/haptics.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/content/content_policy.dart';
 import '../../core/theme/app_colors.dart';
@@ -113,6 +114,7 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
   Future<void> _vote(PostView post, int direction) async {
     final feed = _feed;
     if (feed == null) return;
+    hapticTap(context);
     try {
       await feed.vote(post, direction);
     } on Object catch (error) {
@@ -127,6 +129,7 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
     final feed = _feed;
     if (feed == null) return;
     final wasSaved = post.saved;
+    hapticTap(context);
     try {
       await feed.toggleSave(post);
       if (wasSaved && mounted) {

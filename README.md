@@ -12,6 +12,10 @@ the real Lemmy v3 HTTP API. The interface is dark-only and tuned to the supplied
 - **Content controls**: sensitive content can be hidden, blurred behind a
   tap-to-reveal overlay, or shown. Feed images can load always, on Wi-Fi only,
   in Data saver mode (small thumbnails, capped decode size), or never.
+  Feeds load the full-resolution original image, not Lemmy's small proxy.
+  The "blur media" option blurs quietly (no sensitive warning) since it is
+  something you chose yourself. Downloads save to the public gallery
+  (Pictures/<folder>, Movies/<folder> for videos), configurable in Settings.
   Markdown images can optionally render inline. Post images can use uniform
   cropped height or their natural height (Settings → Content). Long-pressing
   any post image opens the full-screen viewer (pinch/double-tap zoom,

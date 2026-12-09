@@ -92,8 +92,10 @@ void main() {
     test('uses image details and thumbnail fallbacks', () {
       final view = PostView.fromJson(_postView(image: true));
       expect(view.isImagePost, isTrue);
-      expect(view.detailImageUrl, 'https://example.com/full.jpg');
-      expect(view.feedImageUrl, 'https://example.com/full.jpg');
+      // The original post URL wins: image_details.link is only a small
+      // pictrs proxy (~512px) and looks blurry full-screen.
+      expect(view.detailImageUrl, 'https://example.com/photo.jpg');
+      expect(view.feedImageUrl, 'https://example.com/photo.jpg');
       expect(view.imageAspectRatio, closeTo(16 / 9, 0.001));
       expect(view.externalHost, isNull);
     });

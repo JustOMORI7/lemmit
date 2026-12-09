@@ -121,6 +121,20 @@ void main() {
       expect(reloaded.imageHeightMode, PostImageHeight.natural);
     });
 
+    test('persists and sanitizes the download folder', () async {
+      final controller = SettingsController();
+      await controller.load();
+      await controller.setDownloadFolder('My Pics!');
+      expect(controller.downloadFolder, 'My Pics');
+
+      final reloaded = SettingsController();
+      await reloaded.load();
+      expect(reloaded.downloadFolder, 'My Pics');
+
+      await controller.setDownloadFolder('///');
+      expect(controller.downloadFolder, 'lemmit');
+    });
+
     test('font scale is clamped to a safe range', () async {
       final controller = SettingsController();
       await controller.load();

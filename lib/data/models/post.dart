@@ -176,21 +176,20 @@ class PostView {
     return _imageExtension.hasMatch(url);
   }
 
+  /// The full-resolution original. Lemmy's `image_details.link` is a small
+  /// pictrs proxy (often ~512px), which looks blurry stretched full-screen,
+  /// so image posts always prefer the original post URL.
   String? get feedImageUrl {
+    if (isImagePost) {
+      final url = post.url;
+      if (url != null && url.isNotEmpty) return url;
+    }
     final details = imageDetails?.link;
     if (details != null) return details;
-    final thumbnail = post.thumbnailUrl;
-    if (thumbnail != null) return thumbnail;
-    if (isImagePost) return post.url;
-    return null;
-  }
-
-  String? get detailImageUrl {
-    final details = imageDetails?.link;
-    if (details != null) return details;
-    if (isImagePost) return post.url;
     return post.thumbnailUrl;
   }
+
+  String? get detailImageUrl => feedImageUrl;
 
   double? get imageAspectRatio => imageDetails?.aspectRatio;
 

@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/utils/haptics.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/content/content_policy.dart';
 import '../../core/settings/settings_controller.dart';
@@ -146,6 +147,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       action: 'follow communities',
     );
     if (!allowed || !mounted) return;
+    hapticTap(context);
     final target = !community.isSubscribed;
     setState(() {
       _changingSubscription = true;

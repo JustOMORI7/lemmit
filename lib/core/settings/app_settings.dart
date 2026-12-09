@@ -79,6 +79,7 @@ class AppSettings {
     this.notifyMessages = true,
     this.unifiedPushEnabled = false,
     this.gatewayUrl = '',
+    this.downloadFolder = 'lemmit',
   });
 
   final LemmitThemeId themeId;
@@ -105,6 +106,7 @@ class AppSettings {
   final bool notifyMessages;
   final bool unifiedPushEnabled;
   final String gatewayUrl;
+  final String downloadFolder;
 
   AppSettings copyWith({
     LemmitThemeId? themeId,
@@ -131,6 +133,7 @@ class AppSettings {
     bool? notifyMessages,
     bool? unifiedPushEnabled,
     String? gatewayUrl,
+    String? downloadFolder,
   }) {
     return AppSettings(
       themeId: themeId ?? this.themeId,
@@ -157,6 +160,7 @@ class AppSettings {
       notifyMessages: notifyMessages ?? this.notifyMessages,
       unifiedPushEnabled: unifiedPushEnabled ?? this.unifiedPushEnabled,
       gatewayUrl: gatewayUrl ?? this.gatewayUrl,
+      downloadFolder: downloadFolder ?? this.downloadFolder,
     );
   }
 }

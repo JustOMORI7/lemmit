@@ -1,5 +1,83 @@
 package com.lemmit.app
 
+import android.content.ContentValues
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import java.io.File
+import java.io.IOException
 
-class MainActivity : FlutterActivity()
+class MainActivity : FlutterActivity() {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "lemmit/downloads",
+        ).setMethodCallHandler { call, result ->
+            if (call.method != "saveToGallery") {
+                result.notImplemented()
+                return@setMethodCallHandler
+            }
+            val bytes = call.argument<ByteArray>("bytes")
+            val displayName = call.argument<String>("displayName") ?: "lemmit-media.jpg"
+            val mimeType = call.argument<String>("mimeType") ?: "image/jpeg"
+            val relativePath = call.argument<String>("relativePath") ?: "Pictures/lemmit"
+            if (bytes == null) {
+                result.error("BAD_ARGS", "Missing bytes", null)
+                return@setMethodCallHandler
+            }
+            Thread {
+                try {
+                    val saved = saveToGallery(bytes, displayName, mimeType, relativePath)
+                    runOnUiThread { result.success(saved) }
+                } catch (e: Exception) {
+                    runOnUiThread { result.error("SAVE_FAILED", e.message, null) }
+                }
+            }.start()
+        }
+    }
+
+    private fun saveToGallery(
+        bytes: ByteArray,
+        displayName: String,
+        mimeType: String,
+        relativePath: String,
+    ): String {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
+                put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
+                put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+            val collection = when {
+                mimeType.startsWith("image/") -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+                mimeType.startsWith("video/") -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+                else -> MediaStore.Files.getContentUri("external")
+            }
+            val uri = contentResolver.insert(collection, values)
+                ?: throw IOException("Could not create media entry")
+            contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+                ?: throw IOException("Could not open media output")
+            values.clear()
+            values.put(MediaStore.MediaColumns.IS_PENDING, 0)
+            contentResolver.update(uri, values, null, null)
+            return uri.toString()
+        }
+        // Android 9 and below: write to the public folder directly.
+        val typeDir = if (mimeType.startsWith("video/")) {
+            Environment.DIRECTORY_MOVIES
+        } else {
+            Environment.DIRECTORY_PICTURES
+        }
+        val folder = relativePath.substringAfter("/", "lemmit")
+        val dir = File(Environment.getExternalStoragePublicDirectory(typeDir), folder)
+        dir.mkdirs()
+        val file = File(dir, displayName)
+        file.writeBytes(bytes)
+        return file.absolutePath
+    }
+}
