@@ -14,22 +14,15 @@ class LemmitWordmark extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: fontSize * 1.02,
-          height: fontSize * 1.02,
-          decoration: BoxDecoration(
-            color: context.colors.accent,
-            shape: BoxShape.circle,
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            'L',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: fontSize * 0.62,
-              fontWeight: FontWeight.w900,
-              height: 1,
-            ),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(fontSize * 0.22),
+          child: Image.asset(
+            'assets/lemmit_icon.png',
+            width: fontSize * 1.05,
+            height: fontSize * 1.05,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) =>
+                const SizedBox.shrink(),
           ),
         ),
         const SizedBox(width: 8),
