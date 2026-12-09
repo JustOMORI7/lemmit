@@ -153,9 +153,6 @@ does not return `next_page`.
 
 ## Limitations
 
-- Automated verification here covered formatting, static analysis, unit/widget
-  tests and APK builds. The app was **not** run on a physical Android device or
-  emulator in this environment.
 - Comment threads paginate 50 at a time with an explicit "load more" action.
 - Federated search and feeds are limited to the connected instance's API.
 - Push needs a UnifiedPush distributor installed on the device; Lemmy itself
