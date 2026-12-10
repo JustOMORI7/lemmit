@@ -171,6 +171,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   Widget build(BuildContext context) {
     final session = context.watch<SessionController>();
     final person = _personView?.person ?? widget.person;
+    final isSelf = session.myUser?.person.id == person.id;
 
     return Scaffold(
       appBar: DetailAppBar(
@@ -178,11 +179,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         session: session,
         onProfile: _openProfile,
         actions: [
-          IconButton(
-            tooltip: 'Send message',
-            onPressed: _message,
-            icon: const Icon(Icons.mail_outline_rounded, size: 21),
-          ),
+          if (!isSelf)
+            IconButton(
+              tooltip: 'Send message',
+              onPressed: _message,
+              icon: const Icon(Icons.mail_outline_rounded, size: 21),
+            ),
         ],
       ),
       body: _loading
@@ -197,6 +199,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
 
   Widget _buildContent(Person person, SessionController session) {
+    final isSelf = session.myUser?.person.id == person.id;
     return RefreshIndicator(
       color: context.colors.accent,
       backgroundColor: context.colors.surface,
@@ -213,7 +216,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   counts: _personView?.counts,
                   isAdmin: _personView?.isAdmin ?? false,
                   host: session.instanceHost,
-                  onMessage: _message,
+                  onMessage: isSelf ? null : _message,
                 ),
               ),
               SliverToBoxAdapter(
@@ -319,14 +322,14 @@ class _UserHeader extends StatelessWidget {
     required this.counts,
     required this.isAdmin,
     required this.host,
-    required this.onMessage,
+    this.onMessage,
   });
 
   final Person person;
   final PersonCounts? counts;
   final bool isAdmin;
   final String host;
-  final VoidCallback onMessage;
+  final VoidCallback? onMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -425,18 +428,19 @@ class _UserHeader extends StatelessWidget {
                 label: 'comments',
               ),
               const Spacer(),
-              SizedBox(
-                height: 36,
-                child: OutlinedButton.icon(
-                  onPressed: onMessage,
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(48, 36),
-                    padding: const EdgeInsets.symmetric(horizontal: 13),
+              if (onMessage != null)
+                SizedBox(
+                  height: 36,
+                  child: OutlinedButton.icon(
+                    onPressed: onMessage,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(48, 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 13),
+                    ),
+                    icon: const Icon(Icons.mail_outline_rounded, size: 16),
+                    label: const Text('Message'),
                   ),
-                  icon: const Icon(Icons.mail_outline_rounded, size: 16),
-                  label: const Text('Message'),
                 ),
-              ),
             ],
           ),
           const SizedBox(height: 14),

@@ -7,6 +7,7 @@ import '../../data/models/site.dart';
 import '../../widgets/avatars.dart';
 import '../auth/login_screen.dart';
 import '../saved/saved_posts_screen.dart';
+import 'user_profile_screen.dart';
 import '../settings/settings_screen.dart';
 import '../shell/remmy_app_bar.dart';
 import '../shell/session_controller.dart';
@@ -72,6 +73,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  void _openPublicProfile() {
+    final user = context.read<SessionController>().myUser;
+    if (user == null) return;
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => UserProfileScreen(person: user.person),
+      ),
+    );
+  }
+
   void _openSaved() {
     Navigator.of(context).push<void>(
       MaterialPageRoute(builder: (_) => const SavedPostsScreen()),
@@ -134,6 +145,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 22),
               _MenuSection(
                 children: [
+                  if (user != null)
+                    _MenuItem(
+                      icon: Icons.account_circle_outlined,
+                      title: 'View my public profile',
+                      subtitle: 'Your posts and comments as others see them',
+                      onTap: _openPublicProfile,
+                    ),
                   _MenuItem(
                     icon: Icons.bookmark_border_rounded,
                     title: 'Saved posts',
