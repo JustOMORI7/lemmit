@@ -15,7 +15,7 @@ class SensitiveReveal extends StatefulWidget {
   const SensitiveReveal({
     super.key,
     required this.child,
-    this.label = 'Sensitive content',
+    this.label = l.sensitiveContentSubtitle,
     this.borderRadius = 16,
     this.blurSigma = 16,
   });

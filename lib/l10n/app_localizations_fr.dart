@@ -1544,4 +1544,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get signInCreatePosts =>
       'Connectez-vous pour créer des posts et lancer des discussions.';
+
+  @override
+  String get showMore => 'Afficher plus';
+
+  @override
+  String get commentOptions => 'Options du commentaire';
 }

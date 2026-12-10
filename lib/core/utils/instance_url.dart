@@ -13,40 +13,39 @@ class InstanceUrl {
   static String normalize(String input) {
     final trimmed = input.trim();
     if (trimmed.isEmpty) {
-      throw const FormatException('Enter an instance address.');
+      throw const FormatException(l.urlErrEmpty);
     }
     if (trimmed.contains(RegExp(r'\s'))) {
-      throw const FormatException('Instance addresses cannot contain spaces.');
+      throw const FormatException(l.urlErrSpaces);
     }
 
     final withScheme = trimmed.contains('://') ? trimmed : 'https://$trimmed';
     final uri = Uri.tryParse(withScheme);
     if (uri == null || uri.host.isEmpty) {
-      throw const FormatException('Enter a valid instance address.');
+      throw const FormatException(l.urlErrInvalid);
     }
     if (uri.scheme != 'https') {
       throw const FormatException(
-        'Only HTTPS instances are supported to keep your connection secure.',
+        l.urlErrHttpsOnly,
       );
     }
     if (uri.userInfo.isNotEmpty) {
-      throw const FormatException(
-          'Instance addresses cannot include credentials.');
+      throw const FormatException(l.urlErrCredentials);
     }
     if (uri.hasQuery || uri.hasFragment) {
       throw const FormatException(
-        'Enter only the instance address, without a path or query.',
+        l.urlErrPathQuery,
       );
     }
     if (uri.path.isNotEmpty && uri.path != '/') {
       throw const FormatException(
-        'Enter only the instance address, without a path.',
+        l.urlErrPath,
       );
     }
 
     final host = uri.host.toLowerCase();
     if (host != 'localhost' && !_hostname.hasMatch(host)) {
-      throw const FormatException('Enter a valid instance domain name.');
+      throw const FormatException(l.urlErrDomain);
     }
 
     return 'https://$host';

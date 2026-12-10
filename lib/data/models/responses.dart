@@ -18,7 +18,8 @@ class PostPage {
   factory PostPage.fromJson(JsonMap json) {
     final cursor = jsonString(json['next_page']);
     return PostPage(
-      posts: jsonMapList(json['posts']).map(PostView.fromJson).toList(),
+      posts:
+          jsonMapList(json[l.postsCountLabel]).map(PostView.fromJson).toList(),
       nextCursor: cursor == null || cursor.isEmpty ? null : cursor,
     );
   }
@@ -31,8 +32,9 @@ class CommentPage {
 
   factory CommentPage.fromJson(JsonMap json) {
     return CommentPage(
-      comments:
-          jsonMapList(json['comments']).map(CommentView.fromJson).toList(),
+      comments: jsonMapList(json[l.commentCountLabel])
+          .map(CommentView.fromJson)
+          .toList(),
     );
   }
 }
@@ -80,9 +82,11 @@ class SearchResults {
 
   factory SearchResults.fromJson(JsonMap json) {
     return SearchResults(
-      posts: jsonMapList(json['posts']).map(PostView.fromJson).toList(),
-      comments:
-          jsonMapList(json['comments']).map(CommentView.fromJson).toList(),
+      posts:
+          jsonMapList(json[l.postsCountLabel]).map(PostView.fromJson).toList(),
+      comments: jsonMapList(json[l.commentCountLabel])
+          .map(CommentView.fromJson)
+          .toList(),
       communities:
           jsonMapList(json['communities']).map(CommunityView.fromJson).toList(),
       users: jsonMapList(json['users']).map(PersonView.fromJson).toList(),
@@ -139,9 +143,11 @@ class UserResponse {
   factory UserResponse.fromJson(JsonMap json) {
     return UserResponse(
       personView: PersonView.fromJson(jsonMap(json['person_view'])),
-      posts: jsonMapList(json['posts']).map(PostView.fromJson).toList(),
-      comments:
-          jsonMapList(json['comments']).map(CommentView.fromJson).toList(),
+      posts:
+          jsonMapList(json[l.postsCountLabel]).map(PostView.fromJson).toList(),
+      comments: jsonMapList(json[l.commentCountLabel])
+          .map(CommentView.fromJson)
+          .toList(),
     );
   }
 }

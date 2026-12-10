@@ -60,8 +60,8 @@ class SiteCounts {
   factory SiteCounts.fromJson(JsonMap json) {
     return SiteCounts(
       users: jsonInt(json['users']),
-      posts: jsonInt(json['posts']),
-      comments: jsonInt(json['comments']),
+      posts: jsonInt(json[l.postsCountLabel]),
+      comments: jsonInt(json[l.commentCountLabel]),
       communities: jsonInt(json['communities']),
       usersActiveMonth: jsonInt(json['users_active_month']),
     );

@@ -617,5 +617,7 @@
   "loadingMessages": "Nachrichten werden geladen…",
   "signInPromptProfile": "Melde dich an, um abzustimmen, zu kommentieren, zu posten, Communities zu folgen und den Posteingang zu nutzen.",
   "signInSendMessages": "Melde dich an, um private Nachrichten zu senden.",
-  "signInCreatePosts": "Melde dich an, um Beiträge zu erstellen und neue Diskussionen zu starten."
+  "signInCreatePosts": "Melde dich an, um Beiträge zu erstellen und neue Diskussionen zu starten.",
+  "showMore": "Mehr anzeigen",
+  "commentOptions": "Kommentaroptionen"
 }

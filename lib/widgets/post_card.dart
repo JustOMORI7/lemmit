@@ -50,6 +50,19 @@ class PostCard extends StatelessWidget {
   final ValueChanged<PostView>? onPostChanged;
   final ValueChanged<int>? onPostDeleted;
 
+  bool _isOwnPost(BuildContext context) {
+    final myId = session?.myUser?.person.id ?? _sessionFromContext(context);
+    return myId != null && myId == post.creator.id;
+  }
+
+  int? _sessionFromContext(BuildContext context) {
+    try {
+      return context.read<SessionController>().myUser?.person.id;
+    } on Object {
+      return null;
+    }
+  }
+
   SwipeActionSpec? _specFor(BuildContext context, SwipeAction action) {
     final l = AppLocalizations.of(context);
     switch (action) {
@@ -218,7 +231,7 @@ class PostCard extends StatelessWidget {
                 post: post,
                 instanceBase: instanceBase,
                 onSave: onSave,
-                isOwn: session?.myUser?.person.id == post.creator.id,
+                isOwn: _isOwnPost(context),
                 onPostChanged: onPostChanged,
                 onPostDeleted: onPostDeleted,
               ),

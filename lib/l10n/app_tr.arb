@@ -617,5 +617,7 @@
   "loadingMessages": "Mesajlar yükleniyor…",
   "signInPromptProfile": "Oy vermek, yorum yapmak, gönderi oluşturmak, topluluk takip etmek ve gelen kutusunu kullanmak için giriş yapın.",
   "signInSendMessages": "Özel mesaj göndermek için giriş yapın.",
-  "signInCreatePosts": "Gönderi oluşturmak ve yeni tartışmalar başlatmak için giriş yapın."
+  "signInCreatePosts": "Gönderi oluşturmak ve yeni tartışmalar başlatmak için giriş yapın.",
+  "showMore": "Daha fazla göster",
+  "commentOptions": "Yorum seçenekleri"
 }

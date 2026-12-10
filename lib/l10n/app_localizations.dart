@@ -2926,6 +2926,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in to create posts and start new discussions.'**
   String get signInCreatePosts;
+
+  /// No description provided for @showMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get showMore;
+
+  /// No description provided for @commentOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment options'**
+  String get commentOptions;
 }
 
 class _AppLocalizationsDelegate

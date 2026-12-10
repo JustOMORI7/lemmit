@@ -1525,4 +1525,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get signInCreatePosts =>
       'Gönderi oluşturmak ve yeni tartışmalar başlatmak için giriş yapın.';
+
+  @override
+  String get showMore => 'Daha fazla göster';
+
+  @override
+  String get commentOptions => 'Yorum seçenekleri';
 }

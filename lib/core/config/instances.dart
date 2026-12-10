@@ -16,21 +16,21 @@ const recommendedInstances = <RecommendedInstance>[
   RecommendedInstance(
     name: 'Lemmy.World',
     url: 'https://lemmy.world',
-    description: 'General-purpose, large and well federated',
+    description: l.recommendationLargeFederated,
   ),
   RecommendedInstance(
     name: 'lemmy.zip',
     url: 'https://lemmy.zip',
-    description: 'General-purpose community',
+    description: l.recommendationGeneralCommunity,
   ),
   RecommendedInstance(
     name: 'Programming.dev',
     url: 'https://programming.dev',
-    description: 'Software development and technology',
+    description: l.recommendationSoftware,
   ),
   RecommendedInstance(
     name: 'sh.itjust.works',
     url: 'https://sh.itjust.works',
-    description: 'General-purpose instance',
+    description: l.recommendationGeneralInstance,
   ),
 ];

@@ -617,5 +617,7 @@
   "loadingMessages": "Chargement des messages…",
   "signInPromptProfile": "Connectez-vous pour voter, commenter, publier, suivre des communautés et utiliser la boîte de réception.",
   "signInSendMessages": "Connectez-vous pour envoyer des messages privés.",
-  "signInCreatePosts": "Connectez-vous pour créer des posts et lancer des discussions."
+  "signInCreatePosts": "Connectez-vous pour créer des posts et lancer des discussions.",
+  "showMore": "Afficher plus",
+  "commentOptions": "Options du commentaire"
 }

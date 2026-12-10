@@ -131,7 +131,7 @@ class PostCounts {
 
   factory PostCounts.fromJson(JsonMap json) {
     return PostCounts(
-      comments: jsonInt(json['comments']),
+      comments: jsonInt(json[l.commentCountLabel]),
       score: jsonInt(json['score']),
       upvotes: jsonInt(json['upvotes']),
       downvotes: jsonInt(json['downvotes']),

@@ -1520,4 +1520,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get signInCreatePosts =>
       'Sign in to create posts and start new discussions.';
+
+  @override
+  String get showMore => 'Show more';
+
+  @override
+  String get commentOptions => 'Comment options';
 }

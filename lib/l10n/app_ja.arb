@@ -617,5 +617,7 @@
   "loadingMessages": "メッセージを読み込み中…",
   "signInPromptProfile": "投票・コメント・投稿・コミュニティのフォロー・受信トレイの利用にはサインインしてください。",
   "signInSendMessages": "プライベートメッセージを送信するにはサインインしてください。",
-  "signInCreatePosts": "投稿を作成し新しいディスカッションを始めるにはサインインしてください。"
+  "signInCreatePosts": "投稿を作成し新しいディスカッションを始めるにはサインインしてください。",
+  "showMore": "もっと表示",
+  "commentOptions": "コメントオプション"
 }

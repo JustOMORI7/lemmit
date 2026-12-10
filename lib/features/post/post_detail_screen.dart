@@ -1386,37 +1386,42 @@ class _CommentTile extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Semantics(
-                        button: true,
-                        label: collapsed ? l.expandComment : l.collapseComment,
-                        child: InkResponse(
-                          onTap: onToggle,
-                          radius: 17,
-                          child: Padding(
-                            padding: const EdgeInsets.all(4),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  collapsed
-                                      ? Icons.add_rounded
-                                      : Icons.remove_rounded,
-                                  size: 14,
-                                  color: context.colors.textMuted,
-                                ),
-                                const SizedBox(width: 2),
-                                if (node.children.isNotEmpty)
-                                  Text(
-                                    '${node.children.length}',
-                                    style: TextStyle(
-                                      color: context.colors.textMuted,
-                                      fontSize: 10,
-                                    ),
-                                  ),
-                              ],
+                      PopupMenuButton<String>(
+                        tooltip: l.commentOptions,
+                        padding: EdgeInsets.zero,
+                        iconSize: 20,
+                        icon: Icon(
+                          Icons.more_horiz_rounded,
+                          color: context.colors.textMuted,
+                        ),
+                        onSelected: (value) {
+                          switch (value) {
+                            case 'toggle':
+                              onToggle();
+                            case 'edit':
+                              onEdit?.call();
+                            case 'delete':
+                              onDelete?.call();
+                          }
+                        },
+                        itemBuilder: (context) => [
+                          PopupMenuItem(
+                            value: 'toggle',
+                            child: Text(
+                              collapsed ? l.expandComment : l.collapseComment,
                             ),
                           ),
-                        ),
+                          if (isOwn && onEdit != null)
+                            PopupMenuItem(
+                              value: 'edit',
+                              child: Text(l.editAction),
+                            ),
+                          if (isOwn && onDelete != null)
+                            PopupMenuItem(
+                              value: 'delete',
+                              child: Text(l.deleteAction),
+                            ),
+                        ],
                       ),
                     ],
                   ),

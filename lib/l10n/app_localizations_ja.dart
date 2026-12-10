@@ -1477,4 +1477,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get signInCreatePosts => '投稿を作成し新しいディスカッションを始めるにはサインインしてください。';
+
+  @override
+  String get showMore => 'もっと表示';
+
+  @override
+  String get commentOptions => 'コメントオプション';
 }
