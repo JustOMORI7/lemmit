@@ -386,6 +386,66 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onSelected: settings.setPostSwipeLeft,
                       ),
                     ),
+                    const Divider(height: 1),
+                    _SettingRow(
+                      icon: Icons.arrow_forward_rounded,
+                      title: 'Long swipe right',
+                      subtitle:
+                          'Action past the heavy threshold, swiping right',
+                      trailing: _StaticBadge(
+                        label: settings.postSwipeRightHeavy.label,
+                      ),
+                      onTap: () => _pickOption<SwipeAction>(
+                        title: 'Long swipe right on posts',
+                        values: SwipeAction.values,
+                        selected: settings.postSwipeRightHeavy,
+                        label: (v) => v.label,
+                        onSelected: settings.setPostSwipeRightHeavy,
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    _SettingRow(
+                      icon: Icons.arrow_back_rounded,
+                      title: 'Long swipe left',
+                      subtitle: 'Action past the heavy threshold, swiping left',
+                      trailing: _StaticBadge(
+                        label: settings.postSwipeLeftHeavy.label,
+                      ),
+                      onTap: () => _pickOption<SwipeAction>(
+                        title: 'Long swipe left on posts',
+                        values: SwipeAction.values,
+                        selected: settings.postSwipeLeftHeavy,
+                        label: (v) => v.label,
+                        onSelected: settings.setPostSwipeLeftHeavy,
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    _SliderRow(
+                      icon: Icons.touch_app_rounded,
+                      title: 'Light swipe distance',
+                      value: '${settings.swipeLightPercent}%',
+                      slider: Slider(
+                        value: settings.swipeLightPercent.toDouble(),
+                        min: 10,
+                        max: 40,
+                        divisions: 6,
+                        onChanged: (v) =>
+                            settings.setSwipeLightPercent(v.round()),
+                      ),
+                    ),
+                    _SliderRow(
+                      icon: Icons.gesture_rounded,
+                      title: 'Heavy swipe distance',
+                      value: '${settings.swipeHeavyPercent}%',
+                      slider: Slider(
+                        value: settings.swipeHeavyPercent.toDouble(),
+                        min: 35,
+                        max: 80,
+                        divisions: 9,
+                        onChanged: (v) =>
+                            settings.setSwipeHeavyPercent(v.round()),
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 22),

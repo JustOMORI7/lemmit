@@ -135,6 +135,22 @@ void main() {
       expect(controller.downloadFolder, 'remmy');
     });
 
+    test('persists heavy swipe actions and distances', () async {
+      final controller = SettingsController();
+      await controller.load();
+      await controller.setPostSwipeRightHeavy(SwipeAction.save);
+      await controller.setPostSwipeLeftHeavy(SwipeAction.upvote);
+      await controller.setSwipeLightPercent(15);
+      await controller.setSwipeHeavyPercent(65);
+
+      final reloaded = SettingsController();
+      await reloaded.load();
+      expect(reloaded.postSwipeRightHeavy, SwipeAction.save);
+      expect(reloaded.postSwipeLeftHeavy, SwipeAction.upvote);
+      expect(reloaded.swipeLightPercent, 15);
+      expect(reloaded.swipeHeavyPercent, 65);
+    });
+
     test('font scale is clamped to a safe range', () async {
       final controller = SettingsController();
       await controller.load();

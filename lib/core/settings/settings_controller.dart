@@ -33,6 +33,10 @@ class SettingsController extends ChangeNotifier {
   static const _keySwipeEnabled = 'settings.swipeEnabled';
   static const _keyPostSwipeRight = 'settings.postSwipeRight';
   static const _keyPostSwipeLeft = 'settings.postSwipeLeft';
+  static const _keyPostSwipeRightHeavy = 'settings.postSwipeRightHeavy';
+  static const _keyPostSwipeLeftHeavy = 'settings.postSwipeLeftHeavy';
+  static const _keySwipeLight = 'settings.swipeLightPercent';
+  static const _keySwipeHeavy = 'settings.swipeHeavyPercent';
   static const _keyNotificationsEnabled = 'settings.notificationsEnabled';
   static const _keyPollMinutes = 'settings.pollMinutes';
   static const _keyNotifyReplies = 'settings.notifyReplies';
@@ -66,7 +70,13 @@ class SettingsController extends ChangeNotifier {
   bool get haptics => _settings.haptics;
   bool get swipeEnabled => _settings.swipeEnabled;
   SwipeAction get postSwipeRight => _settings.postSwipeRight;
+  SwipeAction get postSwipeRightHeavy => _settings.postSwipeRightHeavy;
   SwipeAction get postSwipeLeft => _settings.postSwipeLeft;
+  SwipeAction get postSwipeLeftHeavy => _settings.postSwipeLeftHeavy;
+  int get swipeLightPercent => _settings.swipeLightPercent;
+  int get swipeHeavyPercent => _settings.swipeHeavyPercent;
+  double get swipeLightFactor => _settings.swipeLightPercent / 100;
+  double get swipeHeavyFactor => _settings.swipeHeavyPercent / 100;
   bool get notificationsEnabled => _settings.notificationsEnabled;
   int get pollMinutes => _settings.pollMinutes;
   bool get notifyReplies => _settings.notifyReplies;
@@ -145,6 +155,18 @@ class SettingsController extends ChangeNotifier {
         prefs.getString(_keyPostSwipeLeft),
         SwipeAction.save,
       ),
+      postSwipeRightHeavy: _enumByName(
+        SwipeAction.values,
+        prefs.getString(_keyPostSwipeRightHeavy),
+        SwipeAction.downvote,
+      ),
+      postSwipeLeftHeavy: _enumByName(
+        SwipeAction.values,
+        prefs.getString(_keyPostSwipeLeftHeavy),
+        SwipeAction.reply,
+      ),
+      swipeLightPercent: (prefs.getInt(_keySwipeLight) ?? 25).clamp(10, 40),
+      swipeHeavyPercent: (prefs.getInt(_keySwipeHeavy) ?? 50).clamp(35, 80),
       notificationsEnabled: prefs.getBool(_keyNotificationsEnabled) ?? false,
       pollMinutes: prefs.getInt(_keyPollMinutes) ?? 15,
       notifyReplies: prefs.getBool(_keyNotifyReplies) ?? true,
@@ -241,6 +263,42 @@ class SettingsController extends ChangeNotifier {
         value.name,
       );
 
+  Future<void> setPostSwipeRightHeavy(SwipeAction value) => _update(
+        _settings.copyWith(postSwipeRightHeavy: value),
+        _keyPostSwipeRightHeavy,
+        value.name,
+      );
+
+  Future<void> setPostSwipeLeftHeavy(SwipeAction value) => _update(
+        _settings.copyWith(postSwipeLeftHeavy: value),
+        _keyPostSwipeLeftHeavy,
+        value.name,
+      );
+
+  Future<void> setSwipeLightPercent(int value) {
+    final clamped = value.clamp(10, 40);
+    final heavy = _settings.swipeHeavyPercent <= clamped + 5
+        ? clamped + 15
+        : _settings.swipeHeavyPercent;
+    return _update(
+      _settings.copyWith(swipeLightPercent: clamped, swipeHeavyPercent: heavy),
+      _keySwipeLight,
+      clamped,
+    );
+  }
+
+  Future<void> setSwipeHeavyPercent(int value) {
+    final clamped = value.clamp(35, 80);
+    final light = _settings.swipeLightPercent >= clamped - 5
+        ? clamped - 15
+        : _settings.swipeLightPercent;
+    return _update(
+      _settings.copyWith(swipeLightPercent: light, swipeHeavyPercent: clamped),
+      _keySwipeHeavy,
+      clamped,
+    );
+  }
+
   Future<void> setPostSwipeLeft(SwipeAction value) => _update(
         _settings.copyWith(postSwipeLeft: value),
         _keyPostSwipeLeft,
@@ -335,6 +393,10 @@ class SettingsController extends ChangeNotifier {
       _keyUnifiedPushEnabled,
       _keyGatewayUrl,
       _keyDownloadFolder,
+      _keyPostSwipeRightHeavy,
+      _keyPostSwipeLeftHeavy,
+      _keySwipeLight,
+      _keySwipeHeavy,
     ];
     for (final key in keys) {
       await prefs.remove(key);

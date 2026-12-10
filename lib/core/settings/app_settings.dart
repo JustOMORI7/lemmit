@@ -71,7 +71,11 @@ class AppSettings {
     this.haptics = true,
     this.swipeEnabled = true,
     this.postSwipeRight = SwipeAction.upvote,
+    this.postSwipeRightHeavy = SwipeAction.downvote,
     this.postSwipeLeft = SwipeAction.save,
+    this.postSwipeLeftHeavy = SwipeAction.reply,
+    this.swipeLightPercent = 25,
+    this.swipeHeavyPercent = 50,
     this.notificationsEnabled = false,
     this.pollMinutes = 15,
     this.notifyReplies = true,
@@ -98,7 +102,11 @@ class AppSettings {
   final bool haptics;
   final bool swipeEnabled;
   final SwipeAction postSwipeRight;
+  final SwipeAction postSwipeRightHeavy;
   final SwipeAction postSwipeLeft;
+  final SwipeAction postSwipeLeftHeavy;
+  final int swipeLightPercent;
+  final int swipeHeavyPercent;
   final bool notificationsEnabled;
   final int pollMinutes;
   final bool notifyReplies;
@@ -125,7 +133,11 @@ class AppSettings {
     bool? haptics,
     bool? swipeEnabled,
     SwipeAction? postSwipeRight,
+    SwipeAction? postSwipeRightHeavy,
     SwipeAction? postSwipeLeft,
+    SwipeAction? postSwipeLeftHeavy,
+    int? swipeLightPercent,
+    int? swipeHeavyPercent,
     bool? notificationsEnabled,
     int? pollMinutes,
     bool? notifyReplies,
@@ -152,7 +164,11 @@ class AppSettings {
       haptics: haptics ?? this.haptics,
       swipeEnabled: swipeEnabled ?? this.swipeEnabled,
       postSwipeRight: postSwipeRight ?? this.postSwipeRight,
+      postSwipeRightHeavy: postSwipeRightHeavy ?? this.postSwipeRightHeavy,
       postSwipeLeft: postSwipeLeft ?? this.postSwipeLeft,
+      postSwipeLeftHeavy: postSwipeLeftHeavy ?? this.postSwipeLeftHeavy,
+      swipeLightPercent: swipeLightPercent ?? this.swipeLightPercent,
+      swipeHeavyPercent: swipeHeavyPercent ?? this.swipeHeavyPercent,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       pollMinutes: pollMinutes ?? this.pollMinutes,
       notifyReplies: notifyReplies ?? this.notifyReplies,

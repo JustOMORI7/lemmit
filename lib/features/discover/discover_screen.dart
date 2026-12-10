@@ -689,8 +689,18 @@ class _CommunityTile extends StatelessWidget {
     final subscribed = community.isSubscribed;
     final pending = community.subscription == SubscriptionState.pending;
     final swipeEnabled = maybeSettings(context)?.swipeEnabled ?? true;
+    final swipeSettings = maybeSettings(context);
     return SwipeActions(
       enabled: swipeEnabled && !busy && !pending,
+      lightFactor: swipeSettings?.swipeLightFactor ?? 0.25,
+      heavyFactor: swipeSettings?.swipeHeavyFactor ?? 0.5,
+      startToEndHeavy: onFavorite == null
+          ? null
+          : SwipeActionSpec(
+              icon: favorite ? Icons.star_rounded : Icons.star_border_rounded,
+              label: favorite ? 'Unfavorite' : 'Favorite',
+              onTrigger: onFavorite!,
+            ),
       startToEnd: pending
           ? null
           : SwipeActionSpec(

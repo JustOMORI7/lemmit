@@ -393,8 +393,11 @@ class _InboxScreenState extends State<InboxScreen>
           final swipeEnabled = (maybeSettings(context)?.swipeEnabled ?? true) &&
               !_selecting &&
               !policy.shouldBlur(sensitive);
+          final swipeSettings = maybeSettings(context);
           return SwipeActions(
             enabled: swipeEnabled,
+            lightFactor: swipeSettings?.swipeLightFactor ?? 0.25,
+            heavyFactor: swipeSettings?.swipeHeavyFactor ?? 0.5,
             endToStart: SwipeActionSpec(
               icon: Icons.delete_outline_rounded,
               label: 'Delete',

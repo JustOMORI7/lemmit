@@ -20,25 +20,32 @@ class SwipeActionSpec {
 
 /// Wraps a child so horizontal swipes reveal and trigger actions.
 ///
-/// Dragging right ("start to end") triggers [startToEnd]; dragging left
-/// triggers [endToStart]. The child springs back after release; the action
-/// fires only past [thresholdFactor] of the widget width. Vertical scrolling
-/// is unaffected because the drag recognizer only wins horizontal gestures.
+/// Two-tier gestures: dragging right past [lightFactor] triggers
+/// [startToEnd]; dragging further past [heavyFactor] swaps the revealed
+/// action to [startToEndHeavy] (falling back to [startToEnd]). Mirrored for
+/// left swipes. The child springs back after release. Vertical scrolling is
+/// unaffected because the drag recognizer only wins horizontal gestures.
 class SwipeActions extends StatefulWidget {
   const SwipeActions({
     super.key,
     required this.child,
     this.startToEnd,
     this.endToStart,
+    this.startToEndHeavy,
+    this.endToStartHeavy,
     this.enabled = true,
-    this.thresholdFactor = 0.35,
+    this.lightFactor = 0.25,
+    this.heavyFactor = 0.5,
   });
 
   final Widget child;
   final SwipeActionSpec? startToEnd;
   final SwipeActionSpec? endToStart;
+  final SwipeActionSpec? startToEndHeavy;
+  final SwipeActionSpec? endToStartHeavy;
   final bool enabled;
-  final double thresholdFactor;
+  final double lightFactor;
+  final double heavyFactor;
 
   @override
   State<SwipeActions> createState() => _SwipeActionsState();
@@ -49,7 +56,8 @@ class _SwipeActionsState extends State<SwipeActions>
   late final AnimationController _resetController;
   double _offset = 0;
   double _resetFrom = 0;
-  bool _crossed = false;
+  bool _crossedLight = false;
+  bool _crossedHeavy = false;
   double _width = 0;
 
   bool get _animating => _resetController.isAnimating;
@@ -72,38 +80,56 @@ class _SwipeActionsState extends State<SwipeActions>
     super.dispose();
   }
 
-  double get _threshold => _width * widget.thresholdFactor;
+  double get _light => _width * widget.lightFactor;
+  double get _heavy => _width * widget.heavyFactor;
+
+  SwipeActionSpec? _specFor(double offset, {required bool heavy}) {
+    if (offset >= 0) {
+      return heavy && widget.startToEndHeavy != null
+          ? widget.startToEndHeavy
+          : widget.startToEnd;
+    }
+    return heavy && widget.endToStartHeavy != null
+        ? widget.endToStartHeavy
+        : widget.endToStart;
+  }
 
   void _onDragStart(DragStartDetails _) {
     _resetController.stop();
     _offset = _currentOffset;
-    _crossed = _offset.abs() > _threshold;
+    _crossedLight = _offset.abs() > _light;
+    _crossedHeavy = _offset.abs() > _heavy;
   }
 
   void _onDragUpdate(DragUpdateDetails details) {
     final next = _offset + details.delta.dx;
-    final maxRight = widget.startToEnd == null ? 0.0 : _width * 0.6;
-    final maxLeft = widget.endToStart == null ? 0.0 : -_width * 0.6;
+    final maxRight = widget.startToEnd == null ? 0.0 : _width * 0.75;
+    final maxLeft = widget.endToStart == null ? 0.0 : -_width * 0.75;
     setState(() {
       _offset = next.clamp(maxLeft, maxRight).toDouble();
     });
-    final crossed = _offset.abs() > _threshold;
-    if (crossed && !_crossed) {
+    final light = _offset.abs() > _light;
+    final heavy = _offset.abs() > _heavy;
+    if (light && !_crossedLight) {
       HapticFeedback.selectionClick();
     }
-    _crossed = crossed;
+    if (heavy && !_crossedHeavy) {
+      HapticFeedback.lightImpact();
+    }
+    _crossedLight = light;
+    _crossedHeavy = heavy;
   }
 
   void _onDragEnd(DragEndDetails _) {
     final offset = _offset;
-    final triggered = offset > _threshold
-        ? widget.startToEnd
-        : offset < -_threshold
-            ? widget.endToStart
-            : null;
+    SwipeActionSpec? triggered;
+    if (offset.abs() > _light) {
+      triggered = _specFor(offset, heavy: offset.abs() > _heavy);
+    }
     _resetFrom = offset;
     _offset = 0;
-    _crossed = false;
+    _crossedLight = false;
+    _crossedHeavy = false;
     if (mounted) {
       setState(() {});
       _resetController.forward(from: 0);
@@ -122,7 +148,7 @@ class _SwipeActionsState extends State<SwipeActions>
       builder: (context, constraints) {
         _width = constraints.maxWidth;
         final offset = _currentOffset;
-        final spec = offset >= 0 ? widget.startToEnd : widget.endToStart;
+        final spec = _specFor(offset, heavy: offset.abs() > _heavy);
         final active = offset.abs() > 8 && spec != null;
         final color = spec?.color ?? colors.accent;
 

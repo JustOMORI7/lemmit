@@ -82,8 +82,16 @@ class PostCard extends StatelessWidget {
     final settings = maybeSettings(context);
     if (!sensitiveBlur && (settings?.swipeEnabled ?? true)) {
       content = SwipeActions(
+        lightFactor: settings?.swipeLightFactor ?? 0.25,
+        heavyFactor: settings?.swipeHeavyFactor ?? 0.5,
         startToEnd: _specFor(settings?.postSwipeRight ?? SwipeAction.upvote),
+        startToEndHeavy: _specFor(
+          settings?.postSwipeRightHeavy ?? SwipeAction.downvote,
+        ),
         endToStart: _specFor(settings?.postSwipeLeft ?? SwipeAction.save),
+        endToStartHeavy: _specFor(
+          settings?.postSwipeLeftHeavy ?? SwipeAction.reply,
+        ),
         child: content,
       );
     }

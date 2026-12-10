@@ -1053,13 +1053,28 @@ class _CommentTile extends StatelessWidget {
             ? context.colors.downvote
             : context.colors.textMuted;
 
-    final swipeEnabled = maybeSettings(context)?.swipeEnabled ?? true;
+    final swipeSettings = maybeSettings(context);
+    final swipeEnabled = swipeSettings?.swipeEnabled ?? true;
     return SwipeActions(
       enabled: swipeEnabled && !collapsed,
+      lightFactor: swipeSettings?.swipeLightFactor ?? 0.25,
+      heavyFactor: swipeSettings?.swipeHeavyFactor ?? 0.5,
       startToEnd: SwipeActionSpec(
         icon: Icons.reply_rounded,
         label: 'Reply',
         onTrigger: onReply,
+      ),
+      startToEndHeavy: SwipeActionSpec(
+        icon: Icons.arrow_upward_rounded,
+        label: 'Upvote',
+        color: context.colors.accent,
+        onTrigger: () => onVote(1),
+      ),
+      endToStartHeavy: SwipeActionSpec(
+        icon: Icons.arrow_downward_rounded,
+        label: 'Downvote',
+        color: context.colors.downvote,
+        onTrigger: () => onVote(-1),
       ),
       endToStart: SwipeActionSpec(
         icon: view.saved

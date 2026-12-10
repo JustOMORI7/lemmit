@@ -75,4 +75,39 @@ void main() {
 
     expect(triggered, 1);
   });
+
+  testWidgets('long swipe triggers the heavy action', (tester) async {
+    var light = 0;
+    var heavy = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.build(RemmyColors.base(RemmyThemeId.ember)),
+        home: Scaffold(
+          body: SwipeActions(
+            startToEnd: SwipeActionSpec(
+              icon: Icons.arrow_upward_rounded,
+              label: 'Upvote',
+              onTrigger: () => light += 1,
+            ),
+            startToEndHeavy: SwipeActionSpec(
+              icon: Icons.arrow_downward_rounded,
+              label: 'Downvote',
+              onTrigger: () => heavy += 1,
+            ),
+            child: const SizedBox(
+              height: 80,
+              width: 400,
+              child: Text('card body two'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.drag(find.text('card body two'), const Offset(520, 0));
+    await tester.pumpAndSettle();
+
+    expect(light, 0);
+    expect(heavy, 1);
+  });
 }
