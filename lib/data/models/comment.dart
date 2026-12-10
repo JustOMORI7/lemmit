@@ -25,7 +25,11 @@ class Comment {
   final String path;
   final String apId;
   final bool isRemoved;
+
+  /// True when a moderator removed this comment.
   final bool isDeleted;
+
+  /// True when the author deleted this comment.
   final bool isDistinguished;
   final DateTime? published;
 

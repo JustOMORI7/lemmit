@@ -210,12 +210,19 @@ class LemmyRepository {
     return CommentPage.fromJson(json);
   }
 
-  Future<UserResponse> getUser({int? id, String? username}) async {
+  Future<UserResponse> getUser({
+    int? id,
+    String? username,
+    int page = 1,
+    int limit = 20,
+  }) async {
     final json = await _api.get(
       '/api/v3/user',
       query: <String, Object?>{
         if (id != null) 'person_id': id,
         if (username != null) 'username': username,
+        'page': page,
+        'limit': limit,
       },
     );
     return UserResponse.fromJson(json);

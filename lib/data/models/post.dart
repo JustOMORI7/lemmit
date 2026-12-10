@@ -168,6 +168,12 @@ class PostView {
 
   bool get isNsfw => post.isNsfw || community.isNsfw;
 
+  /// True when a moderator removed this post.
+  bool get isRemoved => post.isRemoved;
+
+  /// True when the author deleted this post (and it wasn't also removed).
+  bool get isAuthorDeleted => post.isDeleted && !post.isRemoved;
+
   bool get isImagePost {
     final contentType = post.urlContentType;
     if (contentType != null && contentType.startsWith('image/')) return true;

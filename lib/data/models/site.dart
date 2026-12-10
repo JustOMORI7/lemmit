@@ -83,7 +83,11 @@ class MyUser {
     final localUserView = jsonMap(json['local_user_view']);
     final localUser = jsonMap(localUserView['local_user']);
     final person = jsonMap(localUserView['person']);
-    final counts = jsonMap(localUserView['counts']);
+    var counts = jsonMap(localUserView['counts']);
+    if (counts.isEmpty) {
+      // Newer instances may nest counts under person_view instead.
+      counts = jsonMap(jsonMap(json['person_view'])['counts']);
+    }
     final isAdmin = jsonBool(localUser['admin']) ||
         jsonBool(localUserView['is_admin']) ||
         jsonBool(json['is_admin']);

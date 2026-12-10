@@ -17,6 +17,7 @@ import '../../data/models/post.dart';
 import '../../data/repositories/lemmy_repository.dart';
 import '../../widgets/action_pills.dart';
 import '../../widgets/avatars.dart';
+import '../../widgets/deletion_label.dart';
 import '../../widgets/markdown_view.dart';
 import '../../widgets/nsfw_badge.dart';
 import '../../widgets/post_media.dart';
@@ -737,7 +738,30 @@ class _PostHeader extends StatelessWidget {
               ],
             ],
           ),
-          if (body.isNotEmpty) ...[
+          if (post.isRemoved || post.isAuthorDeleted) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Icon(
+                  Icons.block_rounded,
+                  size: 15,
+                  color: context.colors.textMuted,
+                ),
+                const SizedBox(width: 7),
+                Text(
+                  post.isRemoved
+                      ? 'This post was removed by a moderator.'
+                      : 'This post was deleted by its author.',
+                  style: TextStyle(
+                    color: context.colors.textMuted,
+                    fontSize: 12.5,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (body.isNotEmpty && !post.isRemoved) ...[
             const SizedBox(height: 12),
             MarkdownView(
               data: body,
@@ -1045,7 +1069,11 @@ class _CommentTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final view = node.view;
     final comment = view.comment;
-    final removed = comment.isRemoved || comment.isDeleted;
+    final removed = comment.isRemoved;
+    final deletionText = deletionNotice(
+      removed: comment.isRemoved,
+      deleted: comment.isDeleted,
+    );
     final indent = math.min(depth, 6) * 14.0;
     final scoreColor = view.myVote == 1
         ? context.colors.accent
@@ -1223,7 +1251,7 @@ class _CommentTile extends StatelessWidget {
                                     const EdgeInsets.only(left: 31, top: 5),
                                 child: removed
                                     ? Text(
-                                        '[removed by moderator]',
+                                        deletionText ?? '[removed]',
                                         style: TextStyle(
                                           color: context.colors.textFaint,
                                           fontSize: 12,

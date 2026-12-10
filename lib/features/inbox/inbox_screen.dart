@@ -10,6 +10,7 @@ import '../../core/utils/relative_time.dart';
 import '../../data/models/notifications.dart';
 import '../../data/repositories/lemmy_repository.dart';
 import '../../widgets/avatars.dart';
+import '../../widgets/deletion_label.dart';
 import '../../widgets/markdown_view.dart';
 import '../../widgets/sensitive_reveal.dart';
 import '../../widgets/swipe_actions.dart';
@@ -633,9 +634,16 @@ class _NotificationTile extends StatelessWidget {
                   const SizedBox(height: 9),
                   Padding(
                     padding: const EdgeInsets.only(left: 44),
-                    child: view.comment.isDeleted || view.comment.isRemoved
+                    child: deletionNotice(
+                              removed: view.comment.isRemoved,
+                              deleted: view.comment.isDeleted,
+                            ) !=
+                            null
                         ? Text(
-                            '[comment removed]',
+                            deletionNotice(
+                              removed: view.comment.isRemoved,
+                              deleted: view.comment.isDeleted,
+                            )!,
                             style: TextStyle(
                               color: context.colors.textFaint,
                               fontSize: 12,

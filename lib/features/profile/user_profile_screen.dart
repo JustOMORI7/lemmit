@@ -37,11 +37,72 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   bool _loading = true;
   Object? _error;
   int _tab = 0;
+  final ScrollController _scroll = ScrollController();
+  bool _loadingMore = false;
+  bool _hasMorePosts = true;
+  bool _hasMoreComments = true;
+  int _page = 1;
+  Object? _loadMoreError;
 
+  @override
   @override
   void initState() {
     super.initState();
+    _scroll.addListener(_onScroll);
     _load();
+  }
+
+  @override
+  void dispose() {
+    _scroll
+      ..removeListener(_onScroll)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scroll.hasClients) return;
+    if (_scroll.position.extentAfter < 700) {
+      _loadMore();
+    }
+  }
+
+  Future<void> _loadMore() async {
+    if (_loading || _loadingMore || _loadMoreError != null) return;
+    final wantPosts = _tab == 0 ? _hasMorePosts : _hasMoreComments;
+    if (!wantPosts) return;
+    final nextPage = _page + 1;
+    setState(() {
+      _loadingMore = true;
+      _loadMoreError = null;
+    });
+    try {
+      final response = await context.read<LemmyRepository>().getUser(
+            id: widget.person.id,
+            page: nextPage,
+          );
+      if (!mounted) return;
+      setState(() {
+        final postIds = _posts.map((p) => p.post.id).toSet();
+        for (final p in response.posts) {
+          if (postIds.add(p.post.id)) _posts.add(p);
+        }
+        final commentIds = _comments.map((c) => c.comment.id).toSet();
+        for (final c in response.comments) {
+          if (commentIds.add(c.comment.id)) _comments.add(c);
+        }
+        _hasMorePosts = response.posts.length >= 20;
+        _hasMoreComments = response.comments.length >= 20;
+        _page = nextPage;
+        _loadingMore = false;
+      });
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loadingMore = false;
+        _loadMoreError = error;
+      });
+    }
   }
 
   Future<void> _load() async {
@@ -58,6 +119,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         _personView = response.personView;
         _posts = response.posts;
         _comments = response.comments;
+        _hasMorePosts = response.posts.length >= 20;
+        _hasMoreComments = response.comments.length >= 20;
+        _page = 1;
+        _loadMoreError = null;
         _loading = false;
       });
     } on Object catch (error) {
@@ -208,6 +273,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
           child: CustomScrollView(
+            controller: _scroll,
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverToBoxAdapter(
@@ -224,13 +290,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
                   child: _TabSwitcher(
                     selected: _tab,
-                    postCount:
+                    postCount: _personView?.counts.postCount ??
                         ContentPolicy.of(context).visiblePosts(_posts).length,
-                    commentCount: _comments
-                        .where((view) => ContentPolicy.of(context).allows(
-                              view.post.isNsfw || view.community.isNsfw,
-                            ))
-                        .length,
+                    commentCount:
+                        _personView?.counts.commentCount ?? _comments.length,
                     onChanged: (value) => setState(() => _tab = value),
                   ),
                 ),
@@ -239,6 +302,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 ..._buildPosts(session)
               else
                 ..._buildComments(session),
+              if (_loadingMore)
+                const SliverToBoxAdapter(child: ListFooterLoading()),
+              if (_loadMoreError != null)
+                SliverToBoxAdapter(
+                  child: LoadMoreError(
+                    message: ApiException.friendly(_loadMoreError!),
+                    onRetry: () {
+                      setState(() => _loadMoreError = null);
+                      _loadMore();
+                    },
+                  ),
+                ),
               const SliverToBoxAdapter(child: SizedBox(height: 24)),
             ],
           ),
@@ -250,6 +325,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   List<Widget> _buildPosts(SessionController session) {
     final policy = ContentPolicy.of(context);
     final posts = policy.visiblePosts(_posts);
+    if (posts.length < 6 &&
+        _hasMorePosts &&
+        !_loadingMore &&
+        !_loading &&
+        _loadMoreError == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _loadMore();
+      });
+    }
     if (posts.isEmpty) {
       return const [
         SliverToBoxAdapter(
@@ -289,6 +373,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               view.post.isNsfw || view.community.isNsfw,
             ))
         .toList(growable: false);
+    if (comments.length < 6 &&
+        _hasMoreComments &&
+        !_loadingMore &&
+        !_loading &&
+        _loadMoreError == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _loadMore();
+      });
+    }
     if (comments.isEmpty) {
       return const [
         SliverToBoxAdapter(
