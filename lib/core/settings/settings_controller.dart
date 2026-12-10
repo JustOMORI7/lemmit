@@ -183,6 +183,14 @@ class SettingsController extends ChangeNotifier {
       _settings.localeCode.isEmpty ? null : Locale(_settings.localeCode);
   bool get isLight => colors.isLight;
 
+  bool get isMaterialTheme => switch (_settings.themeId) {
+        RemmyThemeId.materialLight ||
+        RemmyThemeId.materialDark ||
+        RemmyThemeId.dynamicSystem =>
+          true,
+        _ => false,
+      };
+
   RemmyColors get colors =>
       RemmyColors.resolve(_settings.themeId, _settings.accent);
 

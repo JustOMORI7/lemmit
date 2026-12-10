@@ -757,6 +757,27 @@ class _SettingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final titleColor =
         destructive ? const Color(0xFFFF8A8A) : context.colors.textPrimary;
+    if (context.colors.isMaterialScheme) {
+      return ListTile(
+        onTap: onTap,
+        leading: Icon(
+          icon,
+          color: destructive ? titleColor : context.colors.textSecondary,
+        ),
+        title: Text(
+          title,
+          style: TextStyle(color: titleColor, fontWeight: FontWeight.w600),
+        ),
+        subtitle: Text(subtitle),
+        trailing: trailing ??
+            (onTap != null
+                ? Icon(
+                    Icons.chevron_right_rounded,
+                    color: context.colors.textFaint,
+                  )
+                : null),
+      );
+    }
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -1000,6 +1021,17 @@ class _SwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.colors.isMaterialScheme) {
+      return ListTile(
+        leading: Icon(icon, color: context.colors.textSecondary),
+        title: Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        subtitle: Text(subtitle),
+        trailing: Switch(value: value, onChanged: onChanged),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
@@ -1053,6 +1085,30 @@ class _SliderRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.colors.isMaterialScheme) {
+      return ListTile(
+        leading: Icon(icon, color: context.colors.textSecondary),
+        title: Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+            Text(
+              value,
+              style: TextStyle(
+                color: context.colors.textMuted,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        subtitle: slider,
+      );
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
       child: Column(

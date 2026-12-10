@@ -197,39 +197,103 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             ),
           ],
         ),
-        bottomNavigationBar: AppBottomNavigation(
-          selectedIndex: _index,
-          onSelected: _selectTab,
-          destinations: [
-            ShellDestination(
-              label: l.home,
-              icon: Icons.home_outlined,
-              selectedIcon: Icons.home_rounded,
-            ),
-            ShellDestination(
-              label: l.discover,
-              icon: Icons.travel_explore_outlined,
-              selectedIcon: Icons.travel_explore_rounded,
-            ),
-            ShellDestination(
-              label: l.create,
-              icon: Icons.add_box_outlined,
-              selectedIcon: Icons.add_box_rounded,
-            ),
-            ShellDestination(
-              label: l.chat,
-              icon: Icons.chat_bubble_outline_rounded,
-              selectedIcon: Icons.chat_bubble_rounded,
-              badgeCount: session.unread.privateMessages,
-            ),
-            ShellDestination(
-              label: l.inbox,
-              icon: Icons.inbox_outlined,
-              selectedIcon: Icons.inbox_rounded,
-              badgeCount: session.unread.inboxTotal,
-            ),
-          ],
-        ),
+        bottomNavigationBar: context.watch<SettingsController>().isMaterialTheme
+            ? NavigationBar(
+                selectedIndex: _index,
+                onDestinationSelected: _selectTab,
+                destinations: [
+                  NavigationDestination(
+                    icon: const Icon(Icons.home_outlined),
+                    selectedIcon: const Icon(Icons.home_rounded),
+                    label: l.home,
+                  ),
+                  NavigationDestination(
+                    icon: const Icon(Icons.travel_explore_outlined),
+                    selectedIcon: const Icon(Icons.travel_explore_rounded),
+                    label: l.discover,
+                  ),
+                  NavigationDestination(
+                    icon: const Icon(Icons.add_box_outlined),
+                    selectedIcon: const Icon(Icons.add_box_rounded),
+                    label: l.create,
+                  ),
+                  NavigationDestination(
+                    icon: Badge(
+                      isLabelVisible: session.unread.privateMessages > 0,
+                      label: Text(
+                        session.unread.privateMessages > 99
+                            ? '99+'
+                            : '${session.unread.privateMessages}',
+                      ),
+                      child: const Icon(Icons.chat_bubble_outline_rounded),
+                    ),
+                    selectedIcon: Badge(
+                      isLabelVisible: session.unread.privateMessages > 0,
+                      label: Text(
+                        session.unread.privateMessages > 99
+                            ? '99+'
+                            : '${session.unread.privateMessages}',
+                      ),
+                      child: const Icon(Icons.chat_bubble_rounded),
+                    ),
+                    label: l.chat,
+                  ),
+                  NavigationDestination(
+                    icon: Badge(
+                      isLabelVisible: session.unread.inboxTotal > 0,
+                      label: Text(
+                        session.unread.inboxTotal > 99
+                            ? '99+'
+                            : '${session.unread.inboxTotal}',
+                      ),
+                      child: const Icon(Icons.inbox_outlined),
+                    ),
+                    selectedIcon: Badge(
+                      isLabelVisible: session.unread.inboxTotal > 0,
+                      label: Text(
+                        session.unread.inboxTotal > 99
+                            ? '99+'
+                            : '${session.unread.inboxTotal}',
+                      ),
+                      child: const Icon(Icons.inbox_rounded),
+                    ),
+                    label: l.inbox,
+                  ),
+                ],
+              )
+            : AppBottomNavigation(
+                selectedIndex: _index,
+                onSelected: _selectTab,
+                destinations: [
+                  ShellDestination(
+                    label: l.home,
+                    icon: Icons.home_outlined,
+                    selectedIcon: Icons.home_rounded,
+                  ),
+                  ShellDestination(
+                    label: l.discover,
+                    icon: Icons.travel_explore_outlined,
+                    selectedIcon: Icons.travel_explore_rounded,
+                  ),
+                  ShellDestination(
+                    label: l.create,
+                    icon: Icons.add_box_outlined,
+                    selectedIcon: Icons.add_box_rounded,
+                  ),
+                  ShellDestination(
+                    label: l.chat,
+                    icon: Icons.chat_bubble_outline_rounded,
+                    selectedIcon: Icons.chat_bubble_rounded,
+                    badgeCount: session.unread.privateMessages,
+                  ),
+                  ShellDestination(
+                    label: l.inbox,
+                    icon: Icons.inbox_outlined,
+                    selectedIcon: Icons.inbox_rounded,
+                    badgeCount: session.unread.inboxTotal,
+                  ),
+                ],
+              ),
       ),
     );
   }

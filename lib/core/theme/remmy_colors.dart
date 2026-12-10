@@ -92,6 +92,14 @@ class RemmyColors extends ThemeExtension<RemmyColors> {
 
   bool get isLight => brightness == Brightness.light;
 
+  /// True for seed-generated and system-dynamic Material schemes, where the
+  /// UI switches to stock Material components (NavigationBar, drawer
+  /// destinations, ListTiles).
+  bool get isMaterialScheme =>
+      id == RemmyThemeId.materialLight ||
+      id == RemmyThemeId.materialDark ||
+      id == RemmyThemeId.dynamicSystem;
+
   List<Color> get avatarPalette => AppColors.avatarPalette;
 
   /// The base palette for a theme, before any accent override.

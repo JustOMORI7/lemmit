@@ -83,256 +83,274 @@ class AppDrawer extends StatelessWidget {
     final unread = session.unread;
     final communities = context.watch<CommunitiesController>();
 
+    final header = <Widget>[
+      const Padding(
+        padding: EdgeInsets.fromLTRB(18, 20, 18, 16),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: RemmyWordmark(fontSize: 24),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: Material(
+          color: context.colors.surface,
+          borderRadius: BorderRadius.circular(14),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: user == null
+                ? null
+                : () => _closeThen(
+                      context,
+                      () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => const ProfileScreen(),
+                        ),
+                      ),
+                    ),
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: context.colors.border),
+              ),
+              child: Row(
+                children: [
+                  user == null
+                      ? Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: context.colors.surfaceRaised,
+                            shape: BoxShape.circle,
+                            border:
+                                Border.all(color: context.colors.borderStrong),
+                          ),
+                          child: Icon(
+                            Icons.person_outline_rounded,
+                            size: 20,
+                            color: context.colors.textMuted,
+                          ),
+                        )
+                      : ProfileButton(
+                          session: session,
+                          size: 40,
+                          onTap: () => _closeThen(
+                            context,
+                            () => Navigator.of(context).push<void>(
+                              MaterialPageRoute(
+                                builder: (_) => ProfileScreen(),
+                              ),
+                            ),
+                          ),
+                        ),
+                  SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          user?.person.displayNameOrName ??
+                              l.browsingAnonymously,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: context.colors.textPrimary,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          user == null
+                              ? session.instanceHost
+                              : 'u/${user.person.name} · View profile',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: context.colors.textMuted,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (user == null)
+                    TextButton(
+                      onPressed: () => _signIn(context),
+                      child: Text(l.signIn),
+                    )
+                  else
+                    IconButton(
+                      tooltip: l.signOut,
+                      onPressed: () => _signOut(context),
+                      icon: Icon(
+                        Icons.logout_rounded,
+                        size: 19,
+                        color: context.colors.textMuted,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ];
+    final items = <Widget>[
+      _DrawerItem(
+        icon: Icons.home_outlined,
+        label: l.home,
+        onTap: () => _closeThen(context, () => onSelectTab(0)),
+      ),
+      _DrawerItem(
+        icon: Icons.travel_explore_rounded,
+        label: l.discover,
+        onTap: () => _closeThen(context, () => onSelectTab(1)),
+      ),
+      _DrawerItem(
+        icon: Icons.add_box_outlined,
+        label: l.createPost,
+        onTap: () => _closeThen(context, () => onSelectTab(2)),
+      ),
+      _DrawerItem(
+        icon: Icons.forum_outlined,
+        label: l.chat,
+        badge: unread.privateMessages,
+        onTap: () => _closeThen(context, () => onSelectTab(3)),
+      ),
+      _DrawerItem(
+        icon: Icons.inbox_outlined,
+        label: l.inbox,
+        badge: unread.inboxTotal,
+        onTap: () => _closeThen(context, () => onSelectTab(4)),
+      ),
+      Padding(
+        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Divider(height: 1),
+      ),
+      _DrawerCommunities(
+        communities: communities,
+        signedIn: user != null,
+        onOpenCommunity: (community) => _openCommunity(context, community),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        child: TextButton.icon(
+          onPressed: () => _closeThen(
+            context,
+            () => onSelectTab(1),
+          ),
+          icon: Icon(Icons.travel_explore_rounded, size: 17),
+          label: Text(l.browseCommunities),
+          style: TextButton.styleFrom(
+            alignment: Alignment.centerLeft,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+          ),
+        ),
+      ),
+      Padding(
+        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Divider(height: 1),
+      ),
+      _DrawerItem(
+        icon: Icons.bookmark_border_rounded,
+        label: l.savedPosts,
+        onTap: () => _closeThen(
+          context,
+          () => Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => SavedPostsScreen(),
+            ),
+          ),
+        ),
+      ),
+      _DrawerItem(
+        icon: Icons.person_outline_rounded,
+        label: l.profile,
+        onTap: () => _closeThen(
+          context,
+          () => Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => ProfileScreen(),
+            ),
+          ),
+        ),
+      ),
+      _DrawerItem(
+        icon: Icons.settings_outlined,
+        label: l.settings,
+        onTap: () => _closeThen(
+          context,
+          () => Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => SettingsScreen(),
+            ),
+          ),
+        ),
+      ),
+    ];
+    final footer = <Widget>[
+      Padding(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
+        child: Row(
+          children: [
+            Icon(
+              Icons.public_rounded,
+              size: 13,
+              color: context.colors.textFaint,
+            ),
+            SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                session.instanceHost.isEmpty
+                    ? l.noInstanceConnected
+                    : session.instanceHost,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: context.colors.textFaint,
+                  fontSize: 10,
+                ),
+              ),
+            ),
+            Text(
+              'Lemmy v3',
+              style: TextStyle(
+                color: context.colors.textFaint,
+                fontSize: 9,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ];
+
+    if (context.colors.isMaterialScheme) {
+      return NavigationDrawer(
+        children: [
+          ...header,
+          const SizedBox(height: 14),
+          ...items,
+          ...footer,
+        ],
+      );
+    }
+
     return Drawer(
       backgroundColor: context.colors.background,
       child: SafeArea(
         child: Column(
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(18, 20, 18, 16),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: RemmyWordmark(fontSize: 24),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Material(
-                color: context.colors.surface,
-                borderRadius: BorderRadius.circular(14),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: user == null
-                      ? null
-                      : () => _closeThen(
-                            context,
-                            () => Navigator.of(context).push<void>(
-                              MaterialPageRoute(
-                                builder: (_) => const ProfileScreen(),
-                              ),
-                            ),
-                          ),
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: context.colors.border),
-                    ),
-                    child: Row(
-                      children: [
-                        user == null
-                            ? Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: context.colors.surfaceRaised,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                      color: context.colors.borderStrong),
-                                ),
-                                child: Icon(
-                                  Icons.person_outline_rounded,
-                                  size: 20,
-                                  color: context.colors.textMuted,
-                                ),
-                              )
-                            : ProfileButton(
-                                session: session,
-                                size: 40,
-                                onTap: () => _closeThen(
-                                  context,
-                                  () => Navigator.of(context).push<void>(
-                                    MaterialPageRoute(
-                                      builder: (_) => ProfileScreen(),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                        SizedBox(width: 11),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                user?.person.displayNameOrName ??
-                                    l.browsingAnonymously,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: context.colors.textPrimary,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              SizedBox(height: 2),
-                              Text(
-                                user == null
-                                    ? session.instanceHost
-                                    : 'u/${user.person.name} · View profile',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: context.colors.textMuted,
-                                  fontSize: 10,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (user == null)
-                          TextButton(
-                            onPressed: () => _signIn(context),
-                            child: Text(l.signIn),
-                          )
-                        else
-                          IconButton(
-                            tooltip: l.signOut,
-                            onPressed: () => _signOut(context),
-                            icon: Icon(
-                              Icons.logout_rounded,
-                              size: 19,
-                              color: context.colors.textMuted,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(height: 14),
+            ...header,
+            const SizedBox(height: 14),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
-                children: [
-                  _DrawerItem(
-                    icon: Icons.home_outlined,
-                    label: l.home,
-                    onTap: () => _closeThen(context, () => onSelectTab(0)),
-                  ),
-                  _DrawerItem(
-                    icon: Icons.travel_explore_rounded,
-                    label: l.discover,
-                    onTap: () => _closeThen(context, () => onSelectTab(1)),
-                  ),
-                  _DrawerItem(
-                    icon: Icons.add_box_outlined,
-                    label: l.createPost,
-                    onTap: () => _closeThen(context, () => onSelectTab(2)),
-                  ),
-                  _DrawerItem(
-                    icon: Icons.forum_outlined,
-                    label: l.chat,
-                    badge: unread.privateMessages,
-                    onTap: () => _closeThen(context, () => onSelectTab(3)),
-                  ),
-                  _DrawerItem(
-                    icon: Icons.inbox_outlined,
-                    label: l.inbox,
-                    badge: unread.inboxTotal,
-                    onTap: () => _closeThen(context, () => onSelectTab(4)),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    child: Divider(height: 1),
-                  ),
-                  _DrawerCommunities(
-                    communities: communities,
-                    signedIn: user != null,
-                    onOpenCommunity: (community) =>
-                        _openCommunity(context, community),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: TextButton.icon(
-                      onPressed: () => _closeThen(
-                        context,
-                        () => onSelectTab(1),
-                      ),
-                      icon: Icon(Icons.travel_explore_rounded, size: 17),
-                      label: Text(l.browseCommunities),
-                      style: TextButton.styleFrom(
-                        alignment: Alignment.centerLeft,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    child: Divider(height: 1),
-                  ),
-                  _DrawerItem(
-                    icon: Icons.bookmark_border_rounded,
-                    label: l.savedPosts,
-                    onTap: () => _closeThen(
-                      context,
-                      () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (_) => SavedPostsScreen(),
-                        ),
-                      ),
-                    ),
-                  ),
-                  _DrawerItem(
-                    icon: Icons.person_outline_rounded,
-                    label: l.profile,
-                    onTap: () => _closeThen(
-                      context,
-                      () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (_) => ProfileScreen(),
-                        ),
-                      ),
-                    ),
-                  ),
-                  _DrawerItem(
-                    icon: Icons.settings_outlined,
-                    label: l.settings,
-                    onTap: () => _closeThen(
-                      context,
-                      () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (_) => SettingsScreen(),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                children: items,
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.public_rounded,
-                    size: 13,
-                    color: context.colors.textFaint,
-                  ),
-                  SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      session.instanceHost.isEmpty
-                          ? l.noInstanceConnected
-                          : session.instanceHost,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: context.colors.textFaint,
-                        fontSize: 10,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    'Lemmy v3',
-                    style: TextStyle(
-                      color: context.colors.textFaint,
-                      fontSize: 9,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            ...footer,
           ],
         ),
       ),
@@ -355,6 +373,27 @@ class _DrawerItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.colors.isMaterialScheme) {
+      return InkWell(
+        onTap: onTap,
+        child: NavigationDrawerDestination(
+          icon: Icon(icon),
+          label: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(label),
+              if (badge > 0) ...[
+                const SizedBox(width: 8),
+                Badge(
+                  label: Text(badge > 99 ? '99+' : '$badge'),
+                  child: const SizedBox.shrink(),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 1),
       child: Material(
@@ -446,6 +485,38 @@ class _DrawerCommunity extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    if (context.colors.isMaterialScheme) {
+      return ListTile(
+        onTap: onTap,
+        leading: CommunityAvatar(
+          name: community.name,
+          imageUrl: community.icon,
+          size: 34,
+        ),
+        title: Text(
+          'c/${community.name}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        subtitle: community.subscribers > 0
+            ? Text(
+                '${RelativeTime.compactCount(community.subscribers)} members',
+              )
+            : null,
+        trailing: onStarTap == null
+            ? null
+            : IconButton(
+                tooltip: favorite ? l.removeFavorite : l.addFavorite,
+                onPressed: onStarTap,
+                icon: Icon(
+                  favorite ? Icons.star_rounded : Icons.star_border_rounded,
+                  color: favorite
+                      ? context.colors.accent
+                      : context.colors.textFaint,
+                ),
+              ),
+      );
+    }
     return Material(
       color: Colors.transparent,
       child: InkWell(
