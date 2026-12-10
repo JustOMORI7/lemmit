@@ -20,6 +20,7 @@ import '../../widgets/post_card.dart';
 import '../../widgets/sensitive_reveal.dart';
 import '../../widgets/state_views.dart';
 import '../auth/auth_gate.dart';
+import 'community_search_screen.dart';
 import '../communities/communities_controller.dart';
 import '../home/post_feed_controller.dart';
 import '../post/post_detail_screen.dart';
@@ -225,6 +226,18 @@ class _CommunityScreenState extends State<CommunityScreen> {
         session: session,
         onProfile: _openProfile,
         actions: [
+          if (community != null)
+            IconButton(
+              tooltip: 'Search in this community',
+              onPressed: () {
+                Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => CommunitySearchScreen(community: community),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.search_rounded, size: 21),
+            ),
           if (community != null)
             IconButton(
               tooltip:

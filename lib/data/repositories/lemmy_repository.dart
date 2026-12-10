@@ -173,6 +173,7 @@ class LemmyRepository {
     PostListingType listingType = PostListingType.all,
     int page = 1,
     int limit = _defaultLimit,
+    int? communityId,
   }) async {
     final json = await _api.get(
       '/api/v3/search',
@@ -183,6 +184,7 @@ class LemmyRepository {
         'listing_type': listingType.apiValue,
         'page': page,
         'limit': limit,
+        if (communityId != null) 'community_id': communityId,
       },
     );
     return SearchResults.fromJson(json);
