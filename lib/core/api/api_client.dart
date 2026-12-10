@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -54,6 +55,105 @@ class ApiClient {
     Map<String, Object?> body = const <String, Object?>{},
   }) {
     return _send('PUT', path, body: body);
+  }
+
+  /// Uploads an image to the instance's pictrs host
+  /// (`POST {instance}/pictrs/upload`, multipart field "image") and returns
+  /// its public URL. Newer pictrs replies include a ready-made `url`;
+  /// older ones only return a file id, which we expand ourselves.
+  Future<String> uploadImage({
+    required Uint8List bytes,
+    required String filename,
+  }) async {
+    final baseUrl = _baseUrl;
+    if (baseUrl == null) {
+      throw const ApiException(
+        'No Lemmy instance is configured yet.',
+        isNetworkError: true,
+      );
+    }
+    if (_closed) {
+      throw const ApiException('The API client was closed.');
+    }
+    final uri = Uri.parse('$baseUrl/pictrs/upload');
+    final request = http.MultipartRequest('POST', uri)
+      ..headers['Accept'] = 'application/json'
+      ..files.add(
+        http.MultipartFile.fromBytes('image', bytes, filename: filename),
+      );
+    if (_token != null) {
+      request.headers['Authorization'] = 'Bearer $_token';
+    }
+    http.StreamedResponse streamed;
+    try {
+      streamed = await _http.send(request).timeout(const Duration(seconds: 60));
+    } on TimeoutException {
+      throw ApiException.network(TimeoutException('request timed out'));
+    } on SocketException {
+      throw ApiException.network(
+        const SocketException('could not reach instance'),
+      );
+    } on http.ClientException catch (error) {
+      throw ApiException.network(error);
+    } on HandshakeException {
+      throw const ApiException(
+        'A secure connection to the instance could not be established.',
+        isNetworkError: true,
+      );
+    }
+    final response = await http.Response.fromStream(streamed);
+    final decoded = _decode(response);
+    final status = response.statusCode;
+    if (status >= 200 && status < 300) {
+      final url = parsePictrsUploadResponse(response.body, baseUrl);
+      if (url == null || url.isEmpty) {
+        throw const ApiException(
+          'The instance did not return an image URL.',
+          statusCode: 502,
+        );
+      }
+      return url;
+    }
+    if (status == 401) {
+      final hadToken = _token != null;
+      _token = null;
+      if (hadToken) onUnauthorized?.call();
+      throw const ApiException(
+        'Your session has expired. Please sign in again.',
+        statusCode: 401,
+        isUnauthorized: true,
+      );
+    }
+    final message = _errorMessage(decoded) ?? _defaultMessage(status);
+    throw ApiException(message, statusCode: status);
+  }
+
+  /// Extracts the public image URL from a pictrs upload response body.
+  /// Pure and static so it can be unit-tested without a network.
+  static String? parsePictrsUploadResponse(String body, String instanceBase) {
+    Object? decoded;
+    try {
+      decoded = jsonDecode(body);
+    } on FormatException {
+      return null;
+    }
+    if (decoded is! Map<String, dynamic>) return null;
+    final url = decoded['url'];
+    if (url is String && url.trim().isNotEmpty) return url.trim();
+    final files = decoded['files'];
+    if (files is List && files.isNotEmpty) {
+      final first = files.first;
+      if (first is Map) {
+        final file = first['file'];
+        if (file is String && file.trim().isNotEmpty) {
+          final base = instanceBase.endsWith('/')
+              ? instanceBase.substring(0, instanceBase.length - 1)
+              : instanceBase;
+          return '$base/pictrs/image/${file.trim()}';
+        }
+      }
+    }
+    return null;
   }
 
   Future<JsonMap> _send(

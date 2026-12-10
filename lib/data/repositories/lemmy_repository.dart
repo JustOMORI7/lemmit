@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/utils/json.dart';
@@ -297,6 +299,15 @@ class LemmyRepository {
       },
     );
     return PostView.fromJson(jsonMap(json['post_view']));
+  }
+
+  /// Uploads an image to this instance's pictrs host and returns its
+  /// public URL, ready to use as a post URL or Markdown image.
+  Future<String> uploadImage({
+    required Uint8List bytes,
+    required String filename,
+  }) {
+    return _api.uploadImage(bytes: bytes, filename: filename);
   }
 
   Future<PostView> editPost({
