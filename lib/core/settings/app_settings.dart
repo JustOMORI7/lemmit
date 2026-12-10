@@ -85,6 +85,7 @@ class AppSettings {
     this.gatewayUrl = '',
     this.downloadFolder = 'remmy',
     this.localeCode = '',
+    this.videoAutoplay = false,
   });
 
   final RemmyThemeId themeId;
@@ -117,6 +118,7 @@ class AppSettings {
   final String gatewayUrl;
   final String downloadFolder;
   final String localeCode;
+  final bool videoAutoplay;
 
   AppSettings copyWith({
     RemmyThemeId? themeId,
@@ -149,6 +151,7 @@ class AppSettings {
     String? gatewayUrl,
     String? downloadFolder,
     String? localeCode,
+    bool? videoAutoplay,
   }) {
     return AppSettings(
       themeId: themeId ?? this.themeId,
@@ -181,6 +184,7 @@ class AppSettings {
       gatewayUrl: gatewayUrl ?? this.gatewayUrl,
       downloadFolder: downloadFolder ?? this.downloadFolder,
       localeCode: localeCode ?? this.localeCode,
+      videoAutoplay: videoAutoplay ?? this.videoAutoplay,
     );
   }
 }

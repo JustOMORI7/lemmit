@@ -174,6 +174,31 @@ class PostView {
   /// True when the author deleted this post (and it wasn't also removed).
   bool get isAuthorDeleted => post.isDeleted && !post.isRemoved;
 
+  /// Directly playable video file (mp4/webm/mov/m3u8), as opposed to a
+  /// watch-page on YouTube/Vimeo which needs an external browser.
+  bool get isVideoPost {
+    final contentType = post.urlContentType;
+    if (contentType != null && contentType.startsWith('video/')) {
+      return !isExternalVideoPage;
+    }
+    final url = post.url;
+    if (url == null || isExternalVideoPage) return false;
+    final path = Uri.tryParse(url)?.path.toLowerCase() ?? '';
+    return path.endsWith('.mp4') ||
+        path.endsWith('.webm') ||
+        path.endsWith('.mov') ||
+        path.endsWith('.mkv') ||
+        path.endsWith('.m3u8');
+  }
+
+  bool get isExternalVideoPage {
+    final host = (post.url == null ? '' : (Uri.tryParse(post.url!)?.host ?? ''))
+        .toLowerCase();
+    return host.contains('youtube.') ||
+        host == 'youtu.be' ||
+        host.contains('vimeo.');
+  }
+
   bool get isImagePost {
     final contentType = post.urlContentType;
     if (contentType != null && contentType.startsWith('image/')) return true;

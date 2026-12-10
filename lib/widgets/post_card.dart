@@ -111,6 +111,32 @@ class PostCard extends StatelessWidget {
     );
   }
 
+  Widget _withPlayBadge(Widget child) {
+    if (!post.isVideoPost) return child;
+    return Stack(
+      children: [
+        child,
+        Positioned(
+          right: 8,
+          bottom: 8,
+          child: Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.55),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.play_arrow_rounded,
+              color: Colors.white,
+              size: 19,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _content(BuildContext context) {
     final settings = maybeSettings(context);
     final compact = settings?.compactCards ?? false;
@@ -255,13 +281,13 @@ class PostCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(10),
                           child: SizedBox(
                             width: 92,
-                            child: PostMedia(
+                            child: _withPlayBadge(PostMedia(
                               imageUrl: imageUrl,
                               aspectRatio: 4 / 3,
                               altText: post.post.altText,
                               blurred: settings?.blurMedia ?? false,
                               onTap: onOpen,
-                            ),
+                            )),
                           ),
                         ),
                       ],
@@ -319,13 +345,13 @@ class PostCard extends StatelessWidget {
         ),
         if (imageUrl != null && !compact) ...[
           const SizedBox(height: 10),
-          PostMedia(
+          _withPlayBadge(PostMedia(
             imageUrl: imageUrl,
             aspectRatio: imageAspect,
             altText: post.post.altText,
             blurred: settings?.blurMedia ?? false,
             onTap: onOpen,
-          ),
+          )),
         ],
         Padding(
           padding:

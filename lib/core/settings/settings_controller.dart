@@ -46,6 +46,7 @@ class SettingsController extends ChangeNotifier {
   static const _keyGatewayUrl = 'settings.gatewayUrl';
   static const _keyDownloadFolder = 'settings.downloadFolder';
   static const _keyLocale = 'settings.localeCode';
+  static const _keyVideoAutoplay = 'settings.videoAutoplay';
 
   SharedPreferences? _prefs;
   AppSettings _settings = const AppSettings();
@@ -177,6 +178,7 @@ class SettingsController extends ChangeNotifier {
   String get gatewayUrl => _settings.gatewayUrl;
   String get downloadFolder => _settings.downloadFolder;
   String get localeCode => _settings.localeCode;
+  bool get videoAutoplay => _settings.videoAutoplay;
 
   /// Null means "follow the system language".
   Locale? get locale =>
@@ -280,6 +282,7 @@ class SettingsController extends ChangeNotifier {
       gatewayUrl: prefs.getString(_keyGatewayUrl) ?? '',
       downloadFolder: prefs.getString(_keyDownloadFolder) ?? 'remmy',
       localeCode: prefs.getString(_keyLocale) ?? '',
+      videoAutoplay: prefs.getBool(_keyVideoAutoplay) ?? false,
     );
     _loaded = true;
     notifyListeners();
@@ -453,6 +456,12 @@ class SettingsController extends ChangeNotifier {
     return cleaned.length > 32 ? cleaned.substring(0, 32) : cleaned;
   }
 
+  Future<void> setVideoAutoplay(bool value) => _update(
+        _settings.copyWith(videoAutoplay: value),
+        _keyVideoAutoplay,
+        value,
+      );
+
   Future<void> setLocaleCode(String value) => _update(
         _settings.copyWith(localeCode: value),
         _keyLocale,
@@ -505,6 +514,7 @@ class SettingsController extends ChangeNotifier {
       _keyGatewayUrl,
       _keyDownloadFolder,
       _keyLocale,
+      _keyVideoAutoplay,
       _keyPostSwipeRightHeavy,
       _keyPostSwipeLeftHeavy,
       _keySwipeLight,

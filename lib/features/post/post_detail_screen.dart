@@ -22,6 +22,7 @@ import '../../widgets/markdown_view.dart';
 import '../../widgets/nsfw_badge.dart';
 import '../../widgets/post_media.dart';
 import '../../widgets/sensitive_reveal.dart';
+import '../../widgets/video_player_view.dart';
 import '../../widgets/swipe_actions.dart';
 import '../../widgets/state_views.dart';
 import '../auth/auth_gate.dart';
@@ -939,7 +940,18 @@ class _PostHeader extends StatelessWidget {
               selectable: true,
             ),
           ],
-          if (image != null) ...[
+          if (post.isVideoPost && post.post.url != null) ...[
+            const SizedBox(height: 14),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: VideoPlayerView(
+                url: post.post.url!,
+                posterUrl: post.post.thumbnailUrl ?? image,
+                autoplay: (maybeSettings(context)?.videoAutoplay ?? false) &&
+                    !(maybeSettings(context)?.isDataSaver ?? false),
+              ),
+            ),
+          ] else if (image != null) ...[
             const SizedBox(height: 14),
             ClipRRect(
               borderRadius: BorderRadius.circular(14),

@@ -27,6 +27,7 @@ dependencies:
 
   flutter_localizations:
     sdk: flutter
+  video_player: ^2.14.1
 
 dev_dependencies:
   flutter_test:

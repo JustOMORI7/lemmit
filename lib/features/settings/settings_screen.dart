@@ -1656,7 +1656,16 @@ class _FeedSettingsPage extends StatelessWidget {
                           _StaticBadge(label: settings.feedImageMode.label),
                       onTap: () => _pickFeedImages(context, settings),
                     ),
-                    Divider(height: 1),
+                    const Divider(height: 1),
+                    _SwitchRow(
+                      icon: Icons.play_circle_outline_rounded,
+                      title: 'Autoplay videos',
+                      subtitle:
+                          'Start videos automatically when opening a post',
+                      value: settings.videoAutoplay,
+                      onChanged: settings.setVideoAutoplay,
+                    ),
+                    const Divider(height: 1),
                     _SettingRow(
                       icon: Icons.aspect_ratio_rounded,
                       title: l.postImageHeight,
