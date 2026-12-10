@@ -204,7 +204,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ],
                 ),
-                SizedBox(height: 22),
+                SizedBox(height: 18),
                 _SectionTitle(l.instance),
                 _Card(
                   children: [
@@ -236,6 +236,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 18),
                 _SectionTitle(l.preferences),
                 _Card(
                   children: [
@@ -702,7 +703,7 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+      padding: const EdgeInsets.fromLTRB(4, 2, 4, 10),
       child: Text(
         title.toUpperCase(),
         style: TextStyle(
@@ -761,7 +762,7 @@ class _SettingRow extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
               Icon(
@@ -1000,7 +1001,7 @@ class _SwitchRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         children: [
           Icon(icon, size: 20, color: context.colors.textSecondary),
@@ -1053,7 +1054,7 @@ class _SliderRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 2),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
       child: Column(
         children: [
           Row(
@@ -1080,6 +1081,7 @@ class _SliderRow extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 2),
           slider,
         ],
       ),
