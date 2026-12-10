@@ -79,10 +79,6 @@ class AppDrawer extends StatelessWidget {
     final user = session.myUser;
     final unread = session.unread;
     final communities = context.watch<CommunitiesController>();
-    final favoriteIds = communities.favorites.map((item) => item.id).toSet();
-    final joined = communities.joined
-        .where((item) => !favoriteIds.contains(item.id))
-        .toList(growable: false);
 
     return Drawer(
       backgroundColor: context.colors.background,
@@ -237,39 +233,12 @@ class AppDrawer extends StatelessWidget {
                     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     child: Divider(height: 1),
                   ),
-                  if (communities.favorites.isNotEmpty) ...[
-                    const _DrawerSectionLabel('Favorites'),
-                    for (final community in communities.favorites)
-                      _DrawerCommunity(
-                        community: community,
-                        favorite: true,
-                        onTap: () => _openCommunity(context, community),
-                      ),
-                  ],
-                  _DrawerSectionLabel(
-                    user == null ? 'Your communities' : 'Joined communities',
+                  _DrawerCommunities(
+                    communities: communities,
+                    signedIn: user != null,
+                    onOpenCommunity: (community) =>
+                        _openCommunity(context, community),
                   ),
-                  if (joined.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 2, 20, 8),
-                      child: Text(
-                        user == null
-                            ? 'Sign in to see the communities you follow.'
-                            : 'Join communities to see them here.',
-                        style: TextStyle(
-                          color: context.colors.textFaint,
-                          fontSize: 10.5,
-                          height: 1.4,
-                        ),
-                      ),
-                    )
-                  else
-                    for (final community in joined)
-                      _DrawerCommunity(
-                        community: community,
-                        favorite: false,
-                        onTap: () => _openCommunity(context, community),
-                      ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     child: TextButton.icon(
@@ -463,11 +432,13 @@ class _DrawerCommunity extends StatelessWidget {
     required this.community,
     required this.favorite,
     required this.onTap,
+    this.onStarTap,
   });
 
   final CommunitySummary community;
   final bool favorite;
   final VoidCallback onTap;
+  final VoidCallback? onStarTap;
 
   @override
   Widget build(BuildContext context) {
@@ -511,14 +482,207 @@ class _DrawerCommunity extends StatelessWidget {
                   ],
                 ),
               ),
-              if (favorite)
-                Icon(
-                  Icons.star_rounded,
-                  size: 15,
-                  color: context.colors.accent,
+              if (onStarTap != null)
+                IconButton(
+                  tooltip:
+                      favorite ? 'Remove from favorites' : 'Add to favorites',
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints:
+                      const BoxConstraints(minWidth: 34, minHeight: 34),
+                  onPressed: onStarTap,
+                  icon: Icon(
+                    favorite ? Icons.star_rounded : Icons.star_border_rounded,
+                    size: 19,
+                    color: favorite
+                        ? context.colors.accent
+                        : context.colors.textFaint,
+                  ),
                 ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Favorites + joined communities for the drawer: quick starring on every
+/// row, a local search field, and a 15-row cap with "show all" expansion
+/// per section.
+class _DrawerCommunities extends StatefulWidget {
+  const _DrawerCommunities({
+    required this.communities,
+    required this.signedIn,
+    required this.onOpenCommunity,
+  });
+
+  final CommunitiesController communities;
+  final bool signedIn;
+  final ValueChanged<CommunitySummary> onOpenCommunity;
+
+  @override
+  State<_DrawerCommunities> createState() => _DrawerCommunitiesState();
+}
+
+class _DrawerCommunitiesState extends State<_DrawerCommunities> {
+  static const int _cap = 15;
+
+  final TextEditingController _search = TextEditingController();
+  String _query = '';
+  bool _showAllFavorites = false;
+  bool _showAllJoined = false;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  bool _matches(CommunitySummary c) {
+    if (_query.isEmpty) return true;
+    final q = _query.toLowerCase();
+    return c.name.toLowerCase().contains(q) ||
+        c.title.toLowerCase().contains(q);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final communities = widget.communities;
+    final favoriteIds = communities.favorites.map((i) => i.id).toSet();
+    final allFavorites =
+        communities.favorites.where(_matches).toList(growable: false);
+    final allJoined = communities.joined
+        .where((i) => !favoriteIds.contains(i.id) && _matches(i))
+        .toList(growable: false);
+    final searching = _query.trim().isNotEmpty;
+    final hasAny =
+        communities.favorites.isNotEmpty || communities.joined.isNotEmpty;
+
+    final favoritesVisible = (searching || _showAllFavorites)
+        ? allFavorites
+        : allFavorites.take(_cap).toList(growable: false);
+    final joinedVisible = (searching || _showAllJoined)
+        ? allJoined
+        : allJoined.take(_cap).toList(growable: false);
+
+    Widget starRow(CommunitySummary c, bool fav) => _DrawerCommunity(
+          community: c,
+          favorite: fav,
+          onTap: () => widget.onOpenCommunity(c),
+          onStarTap: () => communities.toggleFavorite(c),
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (hasAny)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 2, 14, 6),
+            child: TextField(
+              controller: _search,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                isDense: true,
+                prefixIcon: const Icon(Icons.search_rounded, size: 18),
+                suffixIcon: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear search',
+                        icon: const Icon(Icons.close_rounded, size: 17),
+                        onPressed: () {
+                          _search.clear();
+                          setState(() => _query = '');
+                        },
+                      ),
+                hintText: 'Search your communities',
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              ),
+              onChanged: (value) => setState(() => _query = value),
+            ),
+          ),
+        if (allFavorites.isNotEmpty) ...[
+          const _DrawerSectionLabel('Favorites'),
+          for (final c in favoritesVisible) starRow(c, true),
+          if (!searching && allFavorites.length > _cap)
+            _SeeMoreButton(
+              expanded: _showAllFavorites,
+              total: allFavorites.length,
+              onTap: () =>
+                  setState(() => _showAllFavorites = !_showAllFavorites),
+            ),
+        ],
+        _DrawerSectionLabel(
+          widget.signedIn ? 'Joined communities' : 'Your communities',
+        ),
+        if (searching && allFavorites.isEmpty && allJoined.isEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 2, 20, 8),
+            child: Text(
+              'No communities match "$_query".',
+              style: TextStyle(
+                color: context.colors.textFaint,
+                fontSize: 10.5,
+                height: 1.4,
+              ),
+            ),
+          )
+        else if (allJoined.isEmpty && allFavorites.isEmpty && !searching)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 2, 20, 8),
+            child: Text(
+              widget.signedIn
+                  ? 'Join communities to see them here.'
+                  : 'Sign in to see the communities you follow.',
+              style: TextStyle(
+                color: context.colors.textFaint,
+                fontSize: 10.5,
+                height: 1.4,
+              ),
+            ),
+          )
+        else ...[
+          for (final c in joinedVisible) starRow(c, false),
+          if (!searching && allJoined.length > _cap)
+            _SeeMoreButton(
+              expanded: _showAllJoined,
+              total: allJoined.length,
+              onTap: () => setState(() => _showAllJoined = !_showAllJoined),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+class _SeeMoreButton extends StatelessWidget {
+  const _SeeMoreButton({
+    required this.expanded,
+    required this.total,
+    required this.onTap,
+  });
+
+  final bool expanded;
+  final int total;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 0, 10, 2),
+      child: TextButton.icon(
+        onPressed: onTap,
+        style: TextButton.styleFrom(
+          alignment: Alignment.centerLeft,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+        ),
+        icon: Icon(
+          expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+          size: 17,
+        ),
+        label: Text(
+          expanded ? 'Show less' : 'See all $total communities',
         ),
       ),
     );
