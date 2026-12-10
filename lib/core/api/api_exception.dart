@@ -27,7 +27,7 @@ class ApiException implements Exception {
   static ApiException network(Object error) {
     if (error is TimeoutException) {
       return const ApiException(
-        l.errTimeout,
+        'The instance took too long to respond. Check your connection and try again.',
         isNetworkError: true,
       );
     }
@@ -39,19 +39,19 @@ class ApiException implements Exception {
     }
     if (error is HttpException) {
       return const ApiException(
-        l.errConnection,
+        'The connection to the instance failed. Try again.',
         isNetworkError: true,
       );
     }
     return const ApiException(
-      l.errNetwork,
+      'A network error occurred. Check your connection and try again.',
       isNetworkError: true,
     );
   }
 
   static String friendly(Object error) {
     if (error is ApiException) return error.message;
-    return l.errGeneric;
+    return 'Something went wrong. Please try again.';
   }
 }
 

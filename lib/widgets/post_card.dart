@@ -51,11 +51,11 @@ class PostCard extends StatelessWidget {
   final ValueChanged<int>? onPostDeleted;
 
   bool _isOwnPost(BuildContext context) {
-    final myId = session?.myUser?.person.id ?? _sessionFromContext(context);
+    final myId = session?.myUser?.person.id ?? _sessionIdFromContext(context);
     return myId != null && myId == post.creator.id;
   }
 
-  int? _sessionFromContext(BuildContext context) {
+  int? _sessionIdFromContext(BuildContext context) {
     try {
       return context.read<SessionController>().myUser?.person.id;
     } on Object {

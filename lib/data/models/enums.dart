@@ -1,9 +1,9 @@
 /// Values sent to the Lemmy v3 API. Keeping these in one place avoids
 /// scattering stringly-typed constants throughout the UI.
 enum PostListingType {
-  all(l.searchAll, l.home),
-  local(l.listingLocal, l.listingLocal),
-  subscribed(l.listingSubscribed, l.listingSubscribed);
+  all('All', 'Home'),
+  local('Local', 'Local'),
+  subscribed('Subscribed', 'Subscribed');
 
   const PostListingType(this.apiValue, this.label);
 
@@ -12,16 +12,16 @@ enum PostListingType {
 }
 
 enum PostSortType {
-  active(l.sortActive, l.sortActive),
-  hot(l.sortHot, l.sortHot),
-  newest(l.sortNew, l.sortNew),
-  topDay('TopDay', l.sortTopDay),
-  topWeek('TopWeek', l.sortTopWeek),
-  topMonth('TopMonth', l.sortTopMonth),
-  topYear('TopYear', l.sortTopYear),
-  topAll('TopAll', l.sortTopAll),
-  mostComments('MostComments', l.sortMostComments),
-  newComments('NewComments', l.sortNewComments);
+  active('Active', 'Active'),
+  hot('Hot', 'Hot'),
+  newest('New', 'New'),
+  topDay('TopDay', 'Top today'),
+  topWeek('TopWeek', 'Top this week'),
+  topMonth('TopMonth', 'Top this month'),
+  topYear('TopYear', 'Top this year'),
+  topAll('TopAll', 'Top all time'),
+  mostComments('MostComments', 'Most comments'),
+  newComments('NewComments', 'New comments');
 
   const PostSortType(this.apiValue, this.label);
 
@@ -30,11 +30,11 @@ enum PostSortType {
 }
 
 enum CommentSortType {
-  hot(l.sortHot, l.commentSortBest),
-  top(l.sortTop, l.sortTop),
-  newest(l.sortNew, l.sortNew),
-  old(l.sortOld, l.sortOld),
-  controversial(l.sortControversial, l.sortControversial);
+  hot('Hot', 'Best'),
+  top('Top', 'Top'),
+  newest('New', 'New'),
+  old('Old', 'Old'),
+  controversial('Controversial', 'Controversial');
 
   const CommentSortType(this.apiValue, this.label);
 
@@ -43,11 +43,11 @@ enum CommentSortType {
 }
 
 enum SearchType {
-  all(l.searchAll),
-  comments(l.commentsHeader),
-  posts(l.searchPosts),
-  communities(l.searchCommunities),
-  users(l.searchUsers);
+  all('All'),
+  comments('Comments'),
+  posts('Posts'),
+  communities('Communities'),
+  users('Users');
 
   const SearchType(this.apiValue);
 
@@ -60,7 +60,7 @@ enum SearchSortType {
   topWeek('TopWeek'),
   topMonth('TopMonth'),
   topYear('TopYear'),
-  new_(l.sortNew);
+  new_('New');
 
   const SearchSortType(this.apiValue);
 
@@ -74,15 +74,15 @@ enum SubscriptionState {
 
   static SubscriptionState fromApi(Object? value) {
     return switch (value) {
-      l.listingSubscribed || 'subscribed' => SubscriptionState.subscribed,
-      l.pendingAction || 'pending' => SubscriptionState.pending,
+      'Subscribed' || 'subscribed' => SubscriptionState.subscribed,
+      'Pending' || 'pending' => SubscriptionState.pending,
       _ => SubscriptionState.notSubscribed,
     };
   }
 
   String get apiValue => switch (this) {
-        SubscriptionState.subscribed => l.listingSubscribed,
+        SubscriptionState.subscribed => 'Subscribed',
         SubscriptionState.notSubscribed => 'NotSubscribed',
-        SubscriptionState.pending => l.pendingAction,
+        SubscriptionState.pending => 'Pending',
       };
 }

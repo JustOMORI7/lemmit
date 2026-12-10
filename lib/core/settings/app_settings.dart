@@ -5,9 +5,9 @@ import '../theme/remmy_colors.dart';
 
 /// How sensitive (NSFW) content is presented.
 enum NsfwMode {
-  hide(l.nsfwHideLabel, l.nsfwHideDesc),
-  blur(l.nsfwBlurLabel, l.nsfwBlurDesc),
-  show(l.nsfwShowLabel, l.nsfwShowDesc);
+  hide('Hide', 'Never show sensitive posts or communities'),
+  blur('Blur', 'Show sensitive posts behind a tap-to-reveal blur'),
+  show('Show', 'Show sensitive posts normally');
 
   const NsfwMode(this.label, this.description);
 
@@ -17,10 +17,10 @@ enum NsfwMode {
 
 /// When feed images are downloaded.
 enum FeedImageMode {
-  always(l.feedAlwaysLabel, l.feedAlwaysDesc),
-  wifiOnly(l.feedWifiLabel, l.feedWifiDesc),
-  dataSaver(l.feedDataSaverLabel, l.feedDataSaverDesc),
-  never(l.feedNeverLabel, l.feedNeverDesc);
+  always('Always', 'Load images on any connection'),
+  wifiOnly('Wi-Fi only', 'Load images only while on Wi-Fi'),
+  dataSaver('Data saver', 'Load small thumbnails only to save data'),
+  never('Never', 'Never load feed images automatically');
 
   const FeedImageMode(this.label, this.description);
 
@@ -30,11 +30,11 @@ enum FeedImageMode {
 
 /// Actions that can be bound to a horizontal swipe on a post card.
 enum SwipeAction {
-  none(l.swipeNone),
-  upvote(l.swipeUpvote),
-  downvote(l.swipeDownvote),
-  save(l.saveAction),
-  reply(l.commentsHeader);
+  none('None'),
+  upvote('Upvote'),
+  downvote('Downvote'),
+  save('Save'),
+  reply('Comments');
 
   const SwipeAction(this.label);
 
@@ -43,8 +43,8 @@ enum SwipeAction {
 
 /// How post images are sized in feeds.
 enum PostImageHeight {
-  cropped(l.imgCroppedLabel, l.imgCroppedDesc),
-  natural(l.imgNaturalLabel, l.imgNaturalDesc);
+  cropped('Cropped', 'Uniform height — images are center-cropped'),
+  natural('Natural', 'Exact image height — nothing is cropped');
 
   const PostImageHeight(this.label, this.description);
 

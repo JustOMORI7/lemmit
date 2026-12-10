@@ -21,7 +21,7 @@ class RelativeTime {
     if (time == null) return '';
     final reference = now ?? DateTime.now();
     final difference = reference.difference(time);
-    if (difference.isNegative || difference.inMinutes < 1) return l.timeJustNow;
+    if (difference.isNegative || difference.inMinutes < 1) return 'just now';
     if (difference.inHours < 1) {
       final minutes = difference.inMinutes;
       return '$minutes ${minutes == 1 ? 'minute' : 'minutes'} ago';

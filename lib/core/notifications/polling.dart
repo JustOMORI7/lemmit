@@ -107,7 +107,7 @@ Future<bool> pollUnreadNow() async {
         id: 1001,
         title: 'New replies',
         body: replies == 1
-            ? l.notifRepliesSubtitle
+            ? 'Someone replied to your comment'
             : 'You have $replies new replies',
         payload: 'inbox',
       );

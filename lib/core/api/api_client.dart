@@ -65,7 +65,7 @@ class ApiClient {
     final baseUrl = _baseUrl;
     if (baseUrl == null) {
       throw const ApiException(
-        l.errNoInstance,
+        'No Lemmy instance is configured yet.',
         isNetworkError: true,
       );
     }
@@ -100,7 +100,7 @@ class ApiClient {
       throw ApiException.network(error);
     } on HandshakeException {
       throw const ApiException(
-        l.errSecureConnection,
+        'A secure connection to the instance could not be established.',
         isNetworkError: true,
       );
     }
@@ -117,7 +117,7 @@ class ApiClient {
       _token = null;
       if (hadToken) onUnauthorized?.call();
       throw const ApiException(
-        l.errSessionExpired,
+        'Your session has expired. Please sign in again.',
         statusCode: 401,
         isUnauthorized: true,
       );
@@ -148,16 +148,16 @@ class ApiClient {
 
   String _defaultMessage(int status) {
     if (status == 403) {
-      return l.errForbidden;
+      return 'This instance did not allow that action.';
     }
     if (status == 404) {
-      return l.errEndpointNotSupported;
+      return 'The instance does not expose this Lemmy API endpoint. It may be running an unsupported version.';
     }
     if (status == 429) {
-      return l.errRateLimited;
+      return 'The instance is rate limiting requests. Wait a moment and try again.';
     }
     if (status >= 500) {
-      return l.errServer;
+      return 'The Lemmy instance had a server error. Try again later.';
     }
     return 'The instance rejected the request (HTTP $status).';
   }

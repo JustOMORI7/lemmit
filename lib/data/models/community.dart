@@ -74,8 +74,8 @@ class CommunityCounts {
   factory CommunityCounts.fromJson(JsonMap json) {
     return CommunityCounts(
       subscribers: jsonInt(json['subscribers']),
-      posts: jsonInt(json[l.postsCountLabel]),
-      comments: jsonInt(json[l.commentCountLabel]),
+      posts: jsonInt(json['posts']),
+      comments: jsonInt(json['comments']),
       usersActiveDay: jsonInt(json['users_active_day']),
       usersActiveWeek: jsonInt(json['users_active_week']),
       usersActiveMonth: jsonInt(json['users_active_month']),

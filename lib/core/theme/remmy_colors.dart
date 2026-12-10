@@ -1,22 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/app_localizations.dart';
-
 import 'app_colors.dart';
 
 /// Identifies one of the built-in base palettes.
 enum RemmyThemeId {
-  ember(l.themeEmber, l.themeEmberDesc),
-  midnight(l.themeMidnight, l.themeMidnightDesc),
-  amoled(l.themeAmoled, l.themeAmoledDesc),
-  forest(l.themeForest, l.themeForestDesc),
-  rose(l.themeRose, l.themeRoseDesc),
-  paper(l.themePaper, l.themePaperDesc),
-  materialLight(l.themeMaterialLight, l.themeMaterialLightDesc),
-  materialDark(l.themeMaterialDark, l.themeMaterialDarkDesc),
+  ember('Ember', 'Warm dark, tuned to the original design'),
+  midnight('Midnight', 'Deep blue dark theme'),
+  amoled('AMOLED', 'True black for OLED panels'),
+  forest('Forest', 'Muted green dark theme'),
+  rose('Rosé', 'Soft pink dark theme'),
+  paper('Paper', 'Warm light theme'),
+  materialLight('Material Light', 'Material 3 light scheme from your accent'),
+  materialDark('Material Dark', 'Material 3 dark scheme from your accent'),
   dynamicSystem(
-    l.themeDynamicSystem,
-    l.themeDynamicSystemDesc,
+    'Material You',
+    'Colors from your wallpaper (Android 12+)',
   );
 
   const RemmyThemeId(this.label, this.description);
@@ -27,15 +25,15 @@ enum RemmyThemeId {
 
 /// Optional accent overrides that apply on top of any base palette.
 enum RemmyAccent {
-  themeDefault(l.accentThemeDefault, null),
-  orange(l.accentOrange, Color(0xFFFF6038)),
-  blue(l.accentBlue, Color(0xFF4C8DFF)),
-  green(l.accentGreen, Color(0xFF46B96B)),
-  violet(l.accentViolet, Color(0xFF9A6BFF)),
-  pink(l.accentPink, Color(0xFFF26B9C)),
-  amber(l.accentAmber, Color(0xFFF2B134)),
-  teal(l.accentTeal, Color(0xFF2FB8A6)),
-  red(l.accentRed, Color(0xFFE5544B));
+  themeDefault('Theme', null),
+  orange('Orange', Color(0xFFFF6038)),
+  blue('Blue', Color(0xFF4C8DFF)),
+  green('Green', Color(0xFF46B96B)),
+  violet('Violet', Color(0xFF9A6BFF)),
+  pink('Pink', Color(0xFFF26B9C)),
+  amber('Amber', Color(0xFFF2B134)),
+  teal('Teal', Color(0xFF2FB8A6)),
+  red('Red', Color(0xFFE5544B));
 
   const RemmyAccent(this.label, this.color);
 
