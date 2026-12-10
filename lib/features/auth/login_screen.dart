@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/theme/app_colors.dart';
-import '../shell/lemmit_app_bar.dart';
+import '../shell/remmy_app_bar.dart';
 import '../shell/session_controller.dart';
 
 class LoginScreen extends StatefulWidget {

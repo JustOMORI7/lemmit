@@ -7,7 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/instance_url.dart';
 import '../../core/utils/relative_time.dart';
 import '../auth/login_screen.dart';
-import '../shell/lemmit_app_bar.dart';
+import '../shell/remmy_app_bar.dart';
 import '../shell/session_controller.dart';
 
 class InstanceSetupScreen extends StatefulWidget {
@@ -162,7 +162,7 @@ class _ConnectView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Center(
-          child: LemmitWordmark(fontSize: 38),
+          child: RemmyWordmark(fontSize: 38),
         ),
         const SizedBox(height: 12),
         Text(
@@ -307,7 +307,7 @@ class _ConnectedView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Center(child: LemmitWordmark(fontSize: 34)),
+        const Center(child: RemmyWordmark(fontSize: 34)),
         const SizedBox(height: 38),
         Container(
           padding: const EdgeInsets.all(20),

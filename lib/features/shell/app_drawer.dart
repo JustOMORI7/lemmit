@@ -10,7 +10,7 @@ import '../community/community_screen.dart';
 import '../profile/profile_screen.dart';
 import '../saved/saved_posts_screen.dart';
 import '../settings/settings_screen.dart';
-import 'lemmit_app_bar.dart';
+import 'remmy_app_bar.dart';
 import 'session_controller.dart';
 
 class AppDrawer extends StatelessWidget {
@@ -93,7 +93,7 @@ class AppDrawer extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(18, 20, 18, 16),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: LemmitWordmark(fontSize: 24),
+                child: RemmyWordmark(fontSize: 24),
               ),
             ),
             Padding(

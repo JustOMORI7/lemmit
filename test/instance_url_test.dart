@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lemmit/core/utils/instance_url.dart';
+import 'package:remmy/core/utils/instance_url.dart';
 
 void main() {
   group('InstanceUrl.normalize', () {

@@ -11,7 +11,7 @@ import '../../widgets/avatars.dart';
 import '../../widgets/markdown_view.dart';
 import '../../widgets/state_views.dart';
 import '../profile/profile_screen.dart';
-import '../shell/lemmit_app_bar.dart';
+import '../shell/remmy_app_bar.dart';
 import '../shell/session_controller.dart';
 import 'chat_controller.dart';
 

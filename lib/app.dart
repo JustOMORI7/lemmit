@@ -13,11 +13,11 @@ import 'features/communities/communities_controller.dart';
 import 'features/onboarding/instance_setup_screen.dart';
 import 'features/shell/app_shell.dart';
 import 'features/shell/connectivity_controller.dart';
-import 'features/shell/lemmit_app_bar.dart';
+import 'features/shell/remmy_app_bar.dart';
 import 'features/shell/session_controller.dart';
 
-class LemmitApp extends StatelessWidget {
-  const LemmitApp({super.key, required this.settings});
+class RemmyApp extends StatelessWidget {
+  const RemmyApp({super.key, required this.settings});
 
   final SettingsController settings;
 
@@ -72,7 +72,7 @@ class LemmitApp extends StatelessWidget {
         builder: (context, _) {
           final theme = settings.theme;
           return MaterialApp(
-            title: 'lemmit',
+            title: 'remmy',
             debugShowCheckedModeBanner: false,
             theme: theme,
             darkTheme: theme,
@@ -132,7 +132,7 @@ class _SplashScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const LemmitWordmark(fontSize: 34),
+              const RemmyWordmark(fontSize: 34),
               const SizedBox(height: 26),
               SizedBox(
                 width: 22,

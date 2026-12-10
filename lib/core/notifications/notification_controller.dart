@@ -26,7 +26,7 @@ class NotificationController extends ChangeNotifier {
   })  : _settings = settings,
         _session = session;
 
-  static const _instance = 'lemmit';
+  static const _instance = 'remmy';
 
   final SettingsController _settings;
   final SessionController _session;

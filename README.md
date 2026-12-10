@@ -1,4 +1,4 @@
-# lemmit
+# remmy
 
 A native, privacy-respecting Lemmy client for Android, built with Flutter and
 the real Lemmy v3 HTTP API. The interface is dark-only and tuned to the supplied
@@ -19,7 +19,7 @@ the real Lemmy v3 HTTP API. The interface is dark-only and tuned to the supplied
   Markdown images can optionally render inline. Post images can use uniform
   cropped height or their natural height (Settings → Content). Long-pressing
   any post image opens the full-screen viewer (pinch/double-tap zoom,
-  tap to hide chrome, download to Pictures/lemmit, copy link).
+  tap to hide chrome, download to Pictures/remmy, copy link).
 - **Swipe gestures**: swipe posts for upvote/save (configurable per direction),
   comments for reply/save, and community rows for join/favorite.
 - **Home feed** with All / Local / Subscribed listings, sort selection, pull to

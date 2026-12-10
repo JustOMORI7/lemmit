@@ -27,7 +27,7 @@ import '../auth/auth_gate.dart';
 import '../community/community_screen.dart';
 import '../profile/profile_screen.dart';
 import '../profile/user_profile_screen.dart';
-import '../shell/lemmit_app_bar.dart';
+import '../shell/remmy_app_bar.dart';
 import '../shell/session_controller.dart';
 import 'comments_controller.dart';
 

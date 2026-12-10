@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lemmit/core/content/content_policy.dart';
-import 'package:lemmit/core/settings/app_settings.dart';
-import 'package:lemmit/core/settings/settings_controller.dart';
-import 'package:lemmit/core/theme/lemmit_colors.dart';
+import 'package:remmy/core/content/content_policy.dart';
+import 'package:remmy/core/settings/app_settings.dart';
+import 'package:remmy/core/settings/settings_controller.dart';
+import 'package:remmy/core/theme/remmy_colors.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -35,8 +35,8 @@ void main() {
     test('uses defaults on a fresh install', () async {
       final controller = SettingsController();
       await controller.load();
-      expect(controller.themeId, LemmitThemeId.ember);
-      expect(controller.accent, LemmitAccent.themeDefault);
+      expect(controller.themeId, RemmyThemeId.ember);
+      expect(controller.accent, RemmyAccent.themeDefault);
       expect(controller.nsfwMode, NsfwMode.hide);
       expect(controller.feedImageMode, FeedImageMode.always);
       expect(controller.fontScale, 1.0);
@@ -45,8 +45,8 @@ void main() {
     test('persists theme, accent, nsfw and content options', () async {
       final controller = SettingsController();
       await controller.load();
-      await controller.setTheme(LemmitThemeId.midnight);
-      await controller.setAccent(LemmitAccent.teal);
+      await controller.setTheme(RemmyThemeId.midnight);
+      await controller.setAccent(RemmyAccent.teal);
       await controller.setNsfwMode(NsfwMode.blur);
       await controller.setBlurMedia(true);
       await controller.setFeedImageMode(FeedImageMode.wifiOnly);
@@ -55,8 +55,8 @@ void main() {
 
       final reloaded = SettingsController();
       await reloaded.load();
-      expect(reloaded.themeId, LemmitThemeId.midnight);
-      expect(reloaded.accent, LemmitAccent.teal);
+      expect(reloaded.themeId, RemmyThemeId.midnight);
+      expect(reloaded.accent, RemmyAccent.teal);
       expect(reloaded.nsfwMode, NsfwMode.blur);
       expect(reloaded.blurMedia, isTrue);
       expect(reloaded.feedImageMode, FeedImageMode.wifiOnly);
@@ -67,20 +67,20 @@ void main() {
     test('resolves accent overrides on top of the base palette', () async {
       final controller = SettingsController();
       await controller.load();
-      await controller.setTheme(LemmitThemeId.amoled);
-      await controller.setAccent(LemmitAccent.green);
-      expect(controller.colors.id, LemmitThemeId.amoled);
-      expect(controller.colors.accent, LemmitAccent.green.color);
+      await controller.setTheme(RemmyThemeId.amoled);
+      await controller.setAccent(RemmyAccent.green);
+      expect(controller.colors.id, RemmyThemeId.amoled);
+      expect(controller.colors.accent, RemmyAccent.green.color);
       expect(controller.colors.isLight, isFalse);
     });
 
     test('reset restores defaults', () async {
       final controller = SettingsController();
       await controller.load();
-      await controller.setTheme(LemmitThemeId.paper);
+      await controller.setTheme(RemmyThemeId.paper);
       await controller.setNsfwMode(NsfwMode.show);
       await controller.reset();
-      expect(controller.themeId, LemmitThemeId.ember);
+      expect(controller.themeId, RemmyThemeId.ember);
       expect(controller.nsfwMode, NsfwMode.hide);
     });
 
@@ -132,7 +132,7 @@ void main() {
       expect(reloaded.downloadFolder, 'My Pics');
 
       await controller.setDownloadFolder('///');
-      expect(controller.downloadFolder, 'lemmit');
+      expect(controller.downloadFolder, 'remmy');
     });
 
     test('font scale is clamped to a safe range', () async {

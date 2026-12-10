@@ -21,7 +21,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.lemmit.app"
+    namespace = "com.remmy.app"
     compileSdk = 37
 
     compileOptions {
@@ -31,7 +31,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.lemmit.app"
+        applicationId = "com.remmy.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 24

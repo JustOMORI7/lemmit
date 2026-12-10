@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../data/models/enums.dart';
-import '../theme/lemmit_colors.dart';
+import '../theme/remmy_colors.dart';
 
 /// How sensitive (NSFW) content is presented.
 enum NsfwMode {
@@ -55,8 +55,8 @@ enum PostImageHeight {
 @immutable
 class AppSettings {
   const AppSettings({
-    this.themeId = LemmitThemeId.ember,
-    this.accent = LemmitAccent.themeDefault,
+    this.themeId = RemmyThemeId.ember,
+    this.accent = RemmyAccent.themeDefault,
     this.fontScale = 1.0,
     this.compactCards = false,
     this.nsfwMode = NsfwMode.hide,
@@ -79,11 +79,11 @@ class AppSettings {
     this.notifyMessages = true,
     this.unifiedPushEnabled = false,
     this.gatewayUrl = '',
-    this.downloadFolder = 'lemmit',
+    this.downloadFolder = 'remmy',
   });
 
-  final LemmitThemeId themeId;
-  final LemmitAccent accent;
+  final RemmyThemeId themeId;
+  final RemmyAccent accent;
   final double fontScale;
   final bool compactCards;
   final NsfwMode nsfwMode;
@@ -109,8 +109,8 @@ class AppSettings {
   final String downloadFolder;
 
   AppSettings copyWith({
-    LemmitThemeId? themeId,
-    LemmitAccent? accent,
+    RemmyThemeId? themeId,
+    RemmyAccent? accent,
     double? fontScale,
     bool? compactCards,
     NsfwMode? nsfwMode,

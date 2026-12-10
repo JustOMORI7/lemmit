@@ -25,7 +25,7 @@ import '../community/community_screen.dart';
 import '../post/post_detail_screen.dart';
 import '../profile/profile_screen.dart';
 import '../profile/user_profile_screen.dart';
-import '../shell/lemmit_app_bar.dart';
+import '../shell/remmy_app_bar.dart';
 import '../shell/session_controller.dart';
 import 'discover_controller.dart';
 
@@ -235,7 +235,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
               session: session,
               onProfile: _openProfile,
             )
-          : LemmitAppBar(
+          : RemmyAppBar(
               title: Text(
                 'Discover',
                 style: TextStyle(

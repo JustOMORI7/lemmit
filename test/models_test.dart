@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lemmit/data/models/enums.dart';
-import 'package:lemmit/data/models/post.dart';
-import 'package:lemmit/data/models/comment.dart';
-import 'package:lemmit/data/models/responses.dart';
-import 'package:lemmit/data/models/site.dart';
+import 'package:remmy/data/models/enums.dart';
+import 'package:remmy/data/models/post.dart';
+import 'package:remmy/data/models/comment.dart';
+import 'package:remmy/data/models/responses.dart';
+import 'package:remmy/data/models/site.dart';
 
 Map<String, dynamic> _person(int id, String name) => {
       'id': id,

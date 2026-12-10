@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lemmit/core/utils/relative_time.dart';
+import 'package:remmy/core/utils/relative_time.dart';
 
 void main() {
   group('RelativeTime', () {

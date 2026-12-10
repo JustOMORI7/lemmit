@@ -81,7 +81,7 @@ class NotificationService {
   }) async {
     await init();
     const channel = AndroidNotificationDetails(
-      'lemmit_updates',
+      'remmy_updates',
       'Updates',
       channelDescription: 'Replies, mentions and private messages',
       importance: Importance.defaultImportance,
@@ -98,7 +98,7 @@ class NotificationService {
 
   Future<void> test() => show(
         id: 9999,
-        title: 'lemmit notifications',
+        title: 'remmy notifications',
         body: 'Test notification — everything is working.',
         payload: 'inbox',
       );

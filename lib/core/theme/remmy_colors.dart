@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_colors.dart';
 
 /// Identifies one of the built-in base palettes.
-enum LemmitThemeId {
+enum RemmyThemeId {
   ember('Ember', 'Warm dark, tuned to the original design'),
   midnight('Midnight', 'Deep blue dark theme'),
   amoled('AMOLED', 'True black for OLED panels'),
@@ -11,14 +11,14 @@ enum LemmitThemeId {
   rose('Rosé', 'Soft pink dark theme'),
   paper('Paper', 'Warm light theme');
 
-  const LemmitThemeId(this.label, this.description);
+  const RemmyThemeId(this.label, this.description);
 
   final String label;
   final String description;
 }
 
 /// Optional accent overrides that apply on top of any base palette.
-enum LemmitAccent {
+enum RemmyAccent {
   themeDefault('Theme', null),
   orange('Orange', Color(0xFFFF6038)),
   blue('Blue', Color(0xFF4C8DFF)),
@@ -29,7 +29,7 @@ enum LemmitAccent {
   teal('Teal', Color(0xFF2FB8A6)),
   red('Red', Color(0xFFE5544B));
 
-  const LemmitAccent(this.label, this.color);
+  const RemmyAccent(this.label, this.color);
 
   final String label;
   final Color? color;
@@ -37,11 +37,11 @@ enum LemmitAccent {
 
 /// All themed colors used by the UI.
 ///
-/// Widgets read this through [LemmitColors.of] (or `context.colors`) so a
+/// Widgets read this through [RemmyColors.of] (or `context.colors`) so a
 /// theme change rebuilds every dependent widget immediately.
 @immutable
-class LemmitColors extends ThemeExtension<LemmitColors> {
-  const LemmitColors({
+class RemmyColors extends ThemeExtension<RemmyColors> {
+  const RemmyColors({
     required this.id,
     required this.brightness,
     required this.background,
@@ -62,7 +62,7 @@ class LemmitColors extends ThemeExtension<LemmitColors> {
     required this.nsfw,
   });
 
-  final LemmitThemeId id;
+  final RemmyThemeId id;
   final Brightness brightness;
 
   final Color background;
@@ -89,24 +89,24 @@ class LemmitColors extends ThemeExtension<LemmitColors> {
   List<Color> get avatarPalette => AppColors.avatarPalette;
 
   /// The base palette for a theme, before any accent override.
-  static LemmitColors base(LemmitThemeId id) => switch (id) {
-        LemmitThemeId.ember => _ember,
-        LemmitThemeId.midnight => _midnight,
-        LemmitThemeId.amoled => _amoled,
-        LemmitThemeId.forest => _forest,
-        LemmitThemeId.rose => _rose,
-        LemmitThemeId.paper => _paper,
+  static RemmyColors base(RemmyThemeId id) => switch (id) {
+        RemmyThemeId.ember => _ember,
+        RemmyThemeId.midnight => _midnight,
+        RemmyThemeId.amoled => _amoled,
+        RemmyThemeId.forest => _forest,
+        RemmyThemeId.rose => _rose,
+        RemmyThemeId.paper => _paper,
       };
 
   /// Resolves a base theme plus an optional user accent.
-  static LemmitColors resolve(LemmitThemeId id, LemmitAccent accent) {
+  static RemmyColors resolve(RemmyThemeId id, RemmyAccent accent) {
     final palette = base(id);
     final color = accent.color;
     if (color == null) return palette;
     return palette.withAccent(color);
   }
 
-  LemmitColors withAccent(Color color) {
+  RemmyColors withAccent(Color color) {
     final bright = Color.lerp(color, Colors.black, isLight ? 0.16 : 0.12)!;
     return copyWith(
       accent: color,
@@ -115,15 +115,15 @@ class LemmitColors extends ThemeExtension<LemmitColors> {
     );
   }
 
-  static LemmitColors of(BuildContext context) {
-    final colors = Theme.of(context).extension<LemmitColors>();
+  static RemmyColors of(BuildContext context) {
+    final colors = Theme.of(context).extension<RemmyColors>();
     if (colors != null) return colors;
-    return base(LemmitThemeId.ember);
+    return base(RemmyThemeId.ember);
   }
 
   @override
-  LemmitColors copyWith({
-    LemmitThemeId? id,
+  RemmyColors copyWith({
+    RemmyThemeId? id,
     Brightness? brightness,
     Color? background,
     Color? surface,
@@ -142,7 +142,7 @@ class LemmitColors extends ThemeExtension<LemmitColors> {
     Color? overlay,
     Color? nsfw,
   }) {
-    return LemmitColors(
+    return RemmyColors(
       id: id ?? this.id,
       brightness: brightness ?? this.brightness,
       background: background ?? this.background,
@@ -165,10 +165,10 @@ class LemmitColors extends ThemeExtension<LemmitColors> {
   }
 
   @override
-  LemmitColors lerp(ThemeExtension<LemmitColors>? other, double t) {
-    if (other is! LemmitColors) return this;
+  RemmyColors lerp(ThemeExtension<RemmyColors>? other, double t) {
+    if (other is! RemmyColors) return this;
     Color mix(Color a, Color b) => Color.lerp(a, b, t)!;
-    return LemmitColors(
+    return RemmyColors(
       id: t < 0.5 ? id : other.id,
       brightness: t < 0.5 ? brightness : other.brightness,
       background: mix(background, other.background),
@@ -190,8 +190,8 @@ class LemmitColors extends ThemeExtension<LemmitColors> {
     );
   }
 
-  static const _ember = LemmitColors(
-    id: LemmitThemeId.ember,
+  static const _ember = RemmyColors(
+    id: RemmyThemeId.ember,
     brightness: Brightness.dark,
     background: Color(0xFF0E1113),
     surface: Color(0xFF171B1E),
@@ -211,8 +211,8 @@ class LemmitColors extends ThemeExtension<LemmitColors> {
     nsfw: Color(0xFFE05D5D),
   );
 
-  static const _midnight = LemmitColors(
-    id: LemmitThemeId.midnight,
+  static const _midnight = RemmyColors(
+    id: RemmyThemeId.midnight,
     brightness: Brightness.dark,
     background: Color(0xFF0A1220),
     surface: Color(0xFF111C2E),
@@ -232,8 +232,8 @@ class LemmitColors extends ThemeExtension<LemmitColors> {
     nsfw: Color(0xFFE0607A),
   );
 
-  static const _amoled = LemmitColors(
-    id: LemmitThemeId.amoled,
+  static const _amoled = RemmyColors(
+    id: RemmyThemeId.amoled,
     brightness: Brightness.dark,
     background: Color(0xFF000000),
     surface: Color(0xFF0A0A0A),
@@ -253,8 +253,8 @@ class LemmitColors extends ThemeExtension<LemmitColors> {
     nsfw: Color(0xFFE05D5D),
   );
 
-  static const _forest = LemmitColors(
-    id: LemmitThemeId.forest,
+  static const _forest = RemmyColors(
+    id: RemmyThemeId.forest,
     brightness: Brightness.dark,
     background: Color(0xFF0B1410),
     surface: Color(0xFF111D17),
@@ -274,8 +274,8 @@ class LemmitColors extends ThemeExtension<LemmitColors> {
     nsfw: Color(0xFFE0605E),
   );
 
-  static const _rose = LemmitColors(
-    id: LemmitThemeId.rose,
+  static const _rose = RemmyColors(
+    id: RemmyThemeId.rose,
     brightness: Brightness.dark,
     background: Color(0xFF160F13),
     surface: Color(0xFF1F151A),
@@ -295,8 +295,8 @@ class LemmitColors extends ThemeExtension<LemmitColors> {
     nsfw: Color(0xFFE05D5D),
   );
 
-  static const _paper = LemmitColors(
-    id: LemmitThemeId.paper,
+  static const _paper = RemmyColors(
+    id: RemmyThemeId.paper,
     brightness: Brightness.light,
     background: Color(0xFFF6F4EF),
     surface: Color(0xFFFFFFFF),

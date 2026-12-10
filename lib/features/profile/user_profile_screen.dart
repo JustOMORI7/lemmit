@@ -18,7 +18,7 @@ import '../auth/auth_gate.dart';
 import '../chat/conversation_screen.dart';
 import '../post/post_detail_screen.dart';
 import '../profile/profile_screen.dart';
-import '../shell/lemmit_app_bar.dart';
+import '../shell/remmy_app_bar.dart';
 import '../shell/session_controller.dart';
 
 class UserProfileScreen extends StatefulWidget {

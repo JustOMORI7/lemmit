@@ -16,7 +16,7 @@ import '../community/community_screen.dart';
 import '../post/post_detail_screen.dart';
 import '../profile/profile_screen.dart';
 import '../profile/user_profile_screen.dart';
-import '../shell/lemmit_app_bar.dart';
+import '../shell/remmy_app_bar.dart';
 import '../shell/session_controller.dart';
 import 'post_feed_controller.dart';
 

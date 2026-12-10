@@ -15,7 +15,7 @@ import '../auth/auth_gate.dart';
 import '../post/post_detail_screen.dart';
 import '../profile/profile_screen.dart';
 import '../profile/user_profile_screen.dart';
-import '../shell/lemmit_app_bar.dart';
+import '../shell/remmy_app_bar.dart';
 import '../shell/session_controller.dart';
 import 'inbox_controller.dart';
 
@@ -120,7 +120,7 @@ class _InboxScreenState extends State<InboxScreen>
     }
 
     return Scaffold(
-      appBar: LemmitAppBar(
+      appBar: RemmyAppBar(
         title: Text(
           'Inbox',
           style: TextStyle(

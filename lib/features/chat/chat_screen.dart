@@ -11,7 +11,7 @@ import '../../widgets/state_views.dart';
 import '../auth/auth_gate.dart';
 import '../discover/discover_screen.dart';
 import '../profile/profile_screen.dart';
-import '../shell/lemmit_app_bar.dart';
+import '../shell/remmy_app_bar.dart';
 import '../shell/session_controller.dart';
 import 'chat_controller.dart';
 import 'conversation_screen.dart';
@@ -112,7 +112,7 @@ class _ChatScreenState extends State<ChatScreen>
     }
 
     return Scaffold(
-      appBar: LemmitAppBar(
+      appBar: RemmyAppBar(
         title: Text(
           'Chat',
           style: TextStyle(

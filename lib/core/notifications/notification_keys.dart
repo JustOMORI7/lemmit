@@ -11,4 +11,4 @@ const kLastCountsKey = 'notif.lastCounts';
 const kUnifiedPushEndpointKey = 'notif.unifiedPushEndpoint';
 const kGatewayUrlKey = 'settings.gatewayUrl';
 
-const kPollTaskName = 'lemmit-unread-poll';
+const kPollTaskName = 'remmy-unread-poll';

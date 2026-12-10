@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/models/enums.dart';
 import '../theme/app_theme.dart';
-import '../theme/lemmit_colors.dart';
+import '../theme/remmy_colors.dart';
 import 'app_settings.dart';
 
 /// Persisted, app-wide user preferences.
@@ -49,8 +49,8 @@ class SettingsController extends ChangeNotifier {
   AppSettings get settings => _settings;
   bool get loaded => _loaded;
 
-  LemmitThemeId get themeId => _settings.themeId;
-  LemmitAccent get accent => _settings.accent;
+  RemmyThemeId get themeId => _settings.themeId;
+  RemmyAccent get accent => _settings.accent;
   double get fontScale => _settings.fontScale;
   bool get compactCards => _settings.compactCards;
   NsfwMode get nsfwMode => _settings.nsfwMode;
@@ -77,8 +77,8 @@ class SettingsController extends ChangeNotifier {
   String get downloadFolder => _settings.downloadFolder;
   bool get isLight => colors.isLight;
 
-  LemmitColors get colors =>
-      LemmitColors.resolve(_settings.themeId, _settings.accent);
+  RemmyColors get colors =>
+      RemmyColors.resolve(_settings.themeId, _settings.accent);
 
   ThemeData get theme => AppTheme.build(colors);
 
@@ -89,14 +89,14 @@ class SettingsController extends ChangeNotifier {
     final prefs = _prefs!;
     _settings = AppSettings(
       themeId: _enumByName(
-        LemmitThemeId.values,
+        RemmyThemeId.values,
         prefs.getString(_keyTheme),
-        LemmitThemeId.ember,
+        RemmyThemeId.ember,
       ),
       accent: _enumByName(
-        LemmitAccent.values,
+        RemmyAccent.values,
         prefs.getString(_keyAccent),
-        LemmitAccent.themeDefault,
+        RemmyAccent.themeDefault,
       ),
       fontScale: (prefs.getDouble(_keyFontScale) ?? 1.0).clamp(0.85, 1.35),
       compactCards: prefs.getBool(_keyCompact) ?? false,
@@ -152,7 +152,7 @@ class SettingsController extends ChangeNotifier {
       notifyMessages: prefs.getBool(_keyNotifyMessages) ?? true,
       unifiedPushEnabled: prefs.getBool(_keyUnifiedPushEnabled) ?? false,
       gatewayUrl: prefs.getString(_keyGatewayUrl) ?? '',
-      downloadFolder: prefs.getString(_keyDownloadFolder) ?? 'lemmit',
+      downloadFolder: prefs.getString(_keyDownloadFolder) ?? 'remmy',
     );
     _loaded = true;
     notifyListeners();
@@ -169,10 +169,10 @@ class SettingsController extends ChangeNotifier {
     await _prefs?.setInt(_keyLastTab, index);
   }
 
-  Future<void> setTheme(LemmitThemeId value) =>
+  Future<void> setTheme(RemmyThemeId value) =>
       _update(_settings.copyWith(themeId: value), _keyTheme, value.name);
 
-  Future<void> setAccent(LemmitAccent value) =>
+  Future<void> setAccent(RemmyAccent value) =>
       _update(_settings.copyWith(accent: value), _keyAccent, value.name);
 
   Future<void> setFontScale(double value) => _update(
@@ -286,7 +286,7 @@ class SettingsController extends ChangeNotifier {
   static String sanitizeDownloadFolder(String value) {
     final cleaned =
         value.trim().replaceAll(RegExp(r'[^A-Za-z0-9 _-]'), '').trim();
-    if (cleaned.isEmpty) return 'lemmit';
+    if (cleaned.isEmpty) return 'remmy';
     return cleaned.length > 32 ? cleaned.substring(0, 32) : cleaned;
   }
 

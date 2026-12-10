@@ -1,16 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lemmit/core/theme/app_theme.dart';
-import 'package:lemmit/core/theme/lemmit_colors.dart';
-import 'package:lemmit/widgets/sensitive_reveal.dart';
-import 'package:lemmit/widgets/state_views.dart';
-import 'package:lemmit/widgets/swipe_actions.dart';
+import 'package:remmy/core/theme/app_theme.dart';
+import 'package:remmy/core/theme/remmy_colors.dart';
+import 'package:remmy/widgets/sensitive_reveal.dart';
+import 'package:remmy/widgets/state_views.dart';
+import 'package:remmy/widgets/swipe_actions.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('renders an empty state inside a themed app', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(LemmitColors.base(LemmitThemeId.ember)),
+        theme: AppTheme.build(RemmyColors.base(RemmyThemeId.ember)),
         home: const Scaffold(
           body: EmptyView(
             icon: Icons.forum_outlined,
@@ -28,7 +28,7 @@ void main() {
   testWidgets('sensitive reveal blurs then reveals on tap', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(LemmitColors.base(LemmitThemeId.ember)),
+        theme: AppTheme.build(RemmyColors.base(RemmyThemeId.ember)),
         home: const Scaffold(
           body: SensitiveReveal(
             child: SizedBox(height: 220, child: Text('secret post')),
@@ -52,7 +52,7 @@ void main() {
     var triggered = 0;
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(LemmitColors.base(LemmitThemeId.ember)),
+        theme: AppTheme.build(RemmyColors.base(RemmyThemeId.ember)),
         home: Scaffold(
           body: SwipeActions(
             startToEnd: SwipeActionSpec(

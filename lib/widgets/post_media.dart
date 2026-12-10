@@ -13,14 +13,14 @@ import '../core/theme/app_colors.dart';
 import '../features/shell/connectivity_controller.dart';
 import 'sensitive_reveal.dart';
 
-const _downloadChannel = MethodChannel('lemmit/downloads');
+const _downloadChannel = MethodChannel('remmy/downloads');
 
 /// Downloads [url] into the public gallery (Pictures/folder for images,
 /// Movies/folder for videos) via MediaStore, so downloads show up in the
 /// user's gallery apps instead of hiding in Android/data. Returns the media
 /// URI or file path. Falls back to the app-specific external folder when the
 /// platform channel is unavailable (e.g. tests).
-Future<String> downloadImage(String url, {String folder = 'lemmit'}) async {
+Future<String> downloadImage(String url, {String folder = 'remmy'}) async {
   final uri = Uri.parse(url);
   final response = await http.get(uri).timeout(const Duration(seconds: 60));
   if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -220,7 +220,7 @@ class _PostMediaState extends State<PostMedia> {
 class _Unavailable extends StatelessWidget {
   const _Unavailable({required this.colors});
 
-  final LemmitColors colors;
+  final RemmyColors colors;
 
   @override
   Widget build(BuildContext context) {
@@ -253,7 +253,7 @@ class _Unavailable extends StatelessWidget {
 class _ImagePaused extends StatelessWidget {
   const _ImagePaused({required this.colors, required this.onLoad});
 
-  final LemmitColors colors;
+  final RemmyColors colors;
   final VoidCallback onLoad;
 
   @override
@@ -350,7 +350,7 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
     setState(() => _downloading = true);
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final folder = maybeSettings(context)?.downloadFolder ?? 'lemmit';
+      final folder = maybeSettings(context)?.downloadFolder ?? 'remmy';
       final saved = await downloadImage(widget.imageUrl, folder: folder);
       messenger.showSnackBar(
         SnackBar(

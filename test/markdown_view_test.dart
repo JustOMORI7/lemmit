@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lemmit/core/theme/app_theme.dart';
-import 'package:lemmit/widgets/markdown_view.dart';
+import 'package:remmy/core/theme/app_theme.dart';
+import 'package:remmy/widgets/markdown_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {

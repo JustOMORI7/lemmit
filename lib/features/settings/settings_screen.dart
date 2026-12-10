@@ -17,7 +17,7 @@ import '../../core/utils/relative_time.dart';
 import '../../widgets/avatars.dart';
 import '../auth/login_screen.dart';
 import '../profile/profile_screen.dart';
-import '../shell/lemmit_app_bar.dart';
+import '../shell/remmy_app_bar.dart';
 import '../shell/session_controller.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -258,7 +258,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _SettingRow(
                       icon: Icons.color_lens_outlined,
                       title: 'Accent color',
-                      subtitle: settings.accent == LemmitAccent.themeDefault
+                      subtitle: settings.accent == RemmyAccent.themeDefault
                           ? 'Uses the theme accent'
                           : settings.accent.label,
                       trailing: Container(
@@ -472,7 +472,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _SettingRow(
                       icon: Icons.schedule_rounded,
                       title: 'Background check interval',
-                      subtitle: 'How often lemmit checks for new activity',
+                      subtitle: 'How often remmy checks for new activity',
                       trailing: _StaticBadge(
                         label: settings.pollMinutes == 0
                             ? 'Off'
@@ -609,7 +609,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     _SettingRow(
                       icon: Icons.info_outline_rounded,
-                      title: 'lemmit',
+                      title: 'remmy',
                       subtitle: 'A native Lemmy client for Android',
                       trailing: const _StaticBadge(label: '1.0.0'),
                       onTap: () => _showAbout(context),
@@ -634,7 +634,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  'lemmit is an independent client. Content comes from the '
+                  'remmy is an independent client. Content comes from the '
                   'Lemmy instance you choose. Instance rules and moderation '
                   'apply.',
                   textAlign: TextAlign.center,
@@ -674,7 +674,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               autocorrect: false,
               decoration: const InputDecoration(
                 labelText: 'Folder name',
-                hintText: 'lemmit',
+                hintText: 'remmy',
               ),
             ),
           ],
@@ -740,7 +740,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _pickTheme(SettingsController settings) async {
-    final selected = await showModalBottomSheet<LemmitThemeId>(
+    final selected = await showModalBottomSheet<RemmyThemeId>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.colors.surface,
@@ -750,7 +750,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _pickAccent(SettingsController settings) async {
-    final selected = await showModalBottomSheet<LemmitAccent>(
+    final selected = await showModalBottomSheet<RemmyAccent>(
       context: context,
       backgroundColor: context.colors.surface,
       builder: (context) => _AccentSheet(current: settings.accent),
@@ -944,9 +944,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('About lemmit'),
+        title: const Text('About remmy'),
         content: const Text(
-          'lemmit is a native Android client for Lemmy, the federated link '
+          'remmy is a native Android client for Lemmy, the federated link '
           'aggregator and discussion platform.\n\n'
           'Built with Flutter and the Lemmy v3 API. It supports browsing, '
           'searching, voting, commenting, posting, following communities, '
@@ -1362,7 +1362,7 @@ class _SliderRow extends StatelessWidget {
 class _ThemeSwatch extends StatelessWidget {
   const _ThemeSwatch({required this.colors});
 
-  final LemmitColors colors;
+  final RemmyColors colors;
 
   @override
   Widget build(BuildContext context) {
@@ -1390,7 +1390,7 @@ class _ThemeSwatch extends StatelessWidget {
 class _ThemeSheet extends StatelessWidget {
   const _ThemeSheet({required this.current});
 
-  final LemmitThemeId current;
+  final RemmyThemeId current;
 
   @override
   Widget build(BuildContext context) {
@@ -1414,7 +1414,7 @@ class _ThemeSheet extends StatelessWidget {
               shrinkWrap: true,
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               children: [
-                for (final theme in LemmitThemeId.values)
+                for (final theme in RemmyThemeId.values)
                   _ThemeOption(
                     theme: theme,
                     selected: theme == current,
@@ -1436,13 +1436,13 @@ class _ThemeOption extends StatelessWidget {
     required this.onTap,
   });
 
-  final LemmitThemeId theme;
+  final RemmyThemeId theme;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final palette = LemmitColors.base(theme);
+    final palette = RemmyColors.base(theme);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
@@ -1542,7 +1542,7 @@ class _ThemeOption extends StatelessWidget {
 class _AccentSheet extends StatelessWidget {
   const _AccentSheet({required this.current});
 
-  final LemmitAccent current;
+  final RemmyAccent current;
 
   @override
   Widget build(BuildContext context) {
@@ -1564,7 +1564,7 @@ class _AccentSheet extends StatelessWidget {
               spacing: 12,
               runSpacing: 14,
               children: [
-                for (final accent in LemmitAccent.values)
+                for (final accent in RemmyAccent.values)
                   InkWell(
                     onTap: () => Navigator.pop(context, accent),
                     borderRadius: BorderRadius.circular(12),

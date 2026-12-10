@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'lemmit_colors.dart';
+import 'remmy_colors.dart';
 
-export 'lemmit_colors.dart';
+export 'remmy_colors.dart';
 
 /// Deterministic avatar colors. These stay stable across themes so users can
 /// still recognise people and communities at a glance.
@@ -21,6 +21,6 @@ class AppColors {
 }
 
 /// Convenient access to the active palette from any widget.
-extension LemmitColorsContext on BuildContext {
-  LemmitColors get colors => LemmitColors.of(this);
+extension RemmyColorsContext on BuildContext {
+  RemmyColors get colors => RemmyColors.of(this);
 }

@@ -8,7 +8,7 @@ import '../../widgets/avatars.dart';
 import '../auth/login_screen.dart';
 import '../saved/saved_posts_screen.dart';
 import '../settings/settings_screen.dart';
-import '../shell/lemmit_app_bar.dart';
+import '../shell/remmy_app_bar.dart';
 import '../shell/session_controller.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -584,7 +584,7 @@ class _PrivacyNote extends StatelessWidget {
         SizedBox(width: 8),
         Expanded(
           child: Text(
-            'lemmit stores only your session token, in Android secure storage. '
+            'remmy stores only your session token, in Android secure storage. '
             'Passwords are never saved, and sensitive content is hidden by '
             'default (change it in Settings → Content).',
             style: TextStyle(

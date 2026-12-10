@@ -15,7 +15,7 @@ import '../../widgets/state_views.dart';
 import '../auth/auth_gate.dart';
 import '../post/post_detail_screen.dart';
 import '../profile/profile_screen.dart';
-import '../shell/lemmit_app_bar.dart';
+import '../shell/remmy_app_bar.dart';
 import '../shell/session_controller.dart';
 
 class CreatePostScreen extends StatefulWidget {
@@ -153,7 +153,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     final session = context.watch<SessionController>();
 
     return Scaffold(
-      appBar: LemmitAppBar(
+      appBar: RemmyAppBar(
         title: Text(
           'Create post',
           style: TextStyle(

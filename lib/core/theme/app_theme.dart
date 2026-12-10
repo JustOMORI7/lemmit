@@ -1,13 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'lemmit_colors.dart';
+import 'remmy_colors.dart';
 
-/// Builds Material 3 [ThemeData] from a [LemmitColors] palette.
+/// Builds Material 3 [ThemeData] from a [RemmyColors] palette.
 class AppTheme {
   const AppTheme._();
 
-  static ThemeData build(LemmitColors colors) {
+  static ThemeData build(RemmyColors colors) {
     final isLight = colors.isLight;
     final colorScheme = ColorScheme(
       brightness: colors.brightness,
@@ -277,6 +277,6 @@ class AppTheme {
     );
   }
 
-  @Deprecated('Use build(LemmitColors) instead.')
-  static ThemeData dark() => build(LemmitColors.base(LemmitThemeId.ember));
+  @Deprecated('Use build(RemmyColors) instead.')
+  static ThemeData dark() => build(RemmyColors.base(RemmyThemeId.ember));
 }

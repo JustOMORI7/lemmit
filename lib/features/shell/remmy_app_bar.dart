@@ -4,8 +4,8 @@ import '../../core/theme/app_colors.dart';
 import '../../widgets/avatars.dart';
 import 'session_controller.dart';
 
-class LemmitWordmark extends StatelessWidget {
-  const LemmitWordmark({super.key, this.fontSize = 23});
+class RemmyWordmark extends StatelessWidget {
+  const RemmyWordmark({super.key, this.fontSize = 23});
 
   final double fontSize;
 
@@ -17,7 +17,7 @@ class LemmitWordmark extends StatelessWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(fontSize * 0.22),
           child: Image.asset(
-            'assets/lemmit_icon.png',
+            'assets/remmy_icon.png',
             width: fontSize * 1.05,
             height: fontSize * 1.05,
             fit: BoxFit.cover,
@@ -27,7 +27,7 @@ class LemmitWordmark extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Text(
-          'lemmit',
+          'remmy',
           style: TextStyle(
             color: context.colors.textPrimary,
             fontSize: fontSize,
@@ -120,8 +120,8 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LemmitAppBar(
-      title: const LemmitWordmark(),
+    return RemmyAppBar(
+      title: const RemmyWordmark(),
       leading: IconButton(
         tooltip: 'Menu',
         onPressed: onMenu,
@@ -205,8 +205,8 @@ class DetailAppBar extends StatelessWidget implements PreferredSizeWidget {
 }
 
 /// Simple app bar with a custom title widget (used by the shell tabs).
-class LemmitAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const LemmitAppBar({
+class RemmyAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const RemmyAppBar({
     super.key,
     required this.title,
     this.leading,

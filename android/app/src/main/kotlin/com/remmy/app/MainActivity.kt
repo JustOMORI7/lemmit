@@ -1,4 +1,4 @@
-package com.lemmit.app
+package com.remmy.app
 
 import android.content.ContentValues
 import android.os.Build
@@ -15,16 +15,16 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
-            "lemmit/downloads",
+            "remmy/downloads",
         ).setMethodCallHandler { call, result ->
             if (call.method != "saveToGallery") {
                 result.notImplemented()
                 return@setMethodCallHandler
             }
             val bytes = call.argument<ByteArray>("bytes")
-            val displayName = call.argument<String>("displayName") ?: "lemmit-media.jpg"
+            val displayName = call.argument<String>("displayName") ?: "remmy-media.jpg"
             val mimeType = call.argument<String>("mimeType") ?: "image/jpeg"
-            val relativePath = call.argument<String>("relativePath") ?: "Pictures/lemmit"
+            val relativePath = call.argument<String>("relativePath") ?: "Pictures/remmy"
             if (bytes == null) {
                 result.error("BAD_ARGS", "Missing bytes", null)
                 return@setMethodCallHandler
@@ -73,7 +73,7 @@ class MainActivity : FlutterActivity() {
         } else {
             Environment.DIRECTORY_PICTURES
         }
-        val folder = relativePath.substringAfter("/", "lemmit")
+        val folder = relativePath.substringAfter("/", "remmy")
         val dir = File(Environment.getExternalStoragePublicDirectory(typeDir), folder)
         dir.mkdirs()
         val file = File(dir, displayName)

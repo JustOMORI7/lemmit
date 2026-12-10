@@ -29,7 +29,7 @@ app.*.map.json
 .DS_Store
 
 # android local config, build artifacts, and signing keys
-android/lemmit-release.jks
+android/remmy-release.jks
 android/key.properties
 # note: android/gradlew and gradlew.bat stay tracked for builds on other machines
 android/.gradle/

@@ -35,5 +35,5 @@ Future<void> main() async {
           settings.isLight ? Brightness.dark : Brightness.light,
     ),
   );
-  runApp(LemmitApp(settings: settings));
+  runApp(RemmyApp(settings: settings));
 }
