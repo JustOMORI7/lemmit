@@ -4,12 +4,15 @@ import 'package:provider/provider.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/content/content_policy.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/settings/settings_controller.dart';
+import '../../core/utils/haptics.dart';
 import '../../core/utils/relative_time.dart';
 import '../../data/models/notifications.dart';
 import '../../data/repositories/lemmy_repository.dart';
 import '../../widgets/avatars.dart';
 import '../../widgets/markdown_view.dart';
 import '../../widgets/sensitive_reveal.dart';
+import '../../widgets/swipe_actions.dart';
 import '../../widgets/state_views.dart';
 import '../auth/auth_gate.dart';
 import '../post/post_detail_screen.dart';
@@ -31,6 +34,8 @@ class _InboxScreenState extends State<InboxScreen>
   late final InboxController _controller;
   final ScrollController _scroll = ScrollController();
   bool _started = false;
+  bool _selecting = false;
+  final Set<String> _selected = <String>{};
 
   @override
   bool get wantKeepAlive => true;
@@ -105,6 +110,88 @@ class _InboxScreenState extends State<InboxScreen>
     }
   }
 
+  void _enterSelection(NotificationItem item) {
+    hapticTap(context);
+    setState(() {
+      _selecting = true;
+      _selected
+        ..clear()
+        ..add(item.key);
+    });
+  }
+
+  void _toggleSelected(String key) {
+    setState(() {
+      if (!_selected.remove(key)) _selected.add(key);
+      if (_selected.isEmpty) _selecting = false;
+    });
+  }
+
+  void _exitSelection() {
+    if (!_selecting && _selected.isEmpty) return;
+    setState(() {
+      _selecting = false;
+      _selected.clear();
+    });
+  }
+
+  void _showUndo(List<(NotificationItem, int)> entries) {
+    if (!mounted || entries.isEmpty) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          entries.length == 1
+              ? 'Notification deleted'
+              : '${entries.length} notifications deleted',
+        ),
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () => _controller.restoreItems(entries),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _dismissOne(NotificationItem item) async {
+    final entries = await _controller.dismissItems([item]);
+    _showUndo(entries);
+  }
+
+  Future<void> _deleteSelected() async {
+    final items = _controller.items
+        .where((item) => _selected.contains(item.key))
+        .toList();
+    if (items.isEmpty) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          items.length == 1
+              ? 'Delete this notification?'
+              : 'Delete ${items.length} notifications?',
+        ),
+        content: const Text(
+          'They will be removed from this device and marked as read. '
+          'Lemmy does not offer server-side notification deletion.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    _exitSelection();
+    final entries = await _controller.dismissItems(items);
+    _showUndo(entries);
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -120,29 +207,56 @@ class _InboxScreenState extends State<InboxScreen>
     }
 
     return Scaffold(
-      appBar: RemmyAppBar(
-        title: Text(
-          'Inbox',
-          style: TextStyle(
-            color: context.colors.textPrimary,
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.3,
-          ),
-        ),
-        actions: [
-          if (session.isAuthenticated)
-            IconButton(
-              tooltip: 'Mark all read',
-              onPressed: _markAllRead,
-              icon: const Icon(Icons.done_all_rounded, size: 21),
+      appBar: _selecting
+          ? RemmyAppBar(
+              leading: IconButton(
+                tooltip: 'Cancel selection',
+                onPressed: _exitSelection,
+                icon: const Icon(Icons.close_rounded, size: 22),
+              ),
+              title: Text(
+                '${_selected.length} selected',
+                style: TextStyle(
+                  color: context.colors.textPrimary,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              actions: [
+                IconButton(
+                  tooltip: 'Delete selected',
+                  onPressed: _selected.isEmpty ? null : _deleteSelected,
+                  icon: Icon(
+                    Icons.delete_outline_rounded,
+                    size: 22,
+                    color: context.colors.nsfw,
+                  ),
+                ),
+              ],
+            )
+          : RemmyAppBar(
+              title: Text(
+                'Inbox',
+                style: TextStyle(
+                  color: context.colors.textPrimary,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3,
+                ),
+              ),
+              actions: [
+                if (session.isAuthenticated)
+                  IconButton(
+                    tooltip: 'Mark all read',
+                    onPressed: _markAllRead,
+                    icon: const Icon(Icons.done_all_rounded, size: 21),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 14),
+                  child: ProfileButton(session: session, onTap: _openProfile),
+                ),
+              ],
             ),
-          Padding(
-            padding: const EdgeInsets.only(right: 14),
-            child: ProfileButton(session: session, onTap: _openProfile),
-          ),
-        ],
-      ),
       body: SafeArea(
         top: false,
         child: session.isAuthenticated
@@ -167,7 +281,10 @@ class _InboxScreenState extends State<InboxScreen>
                 tab: _controller.tab,
                 replies: session.unread.replies,
                 mentions: session.unread.mentions,
-                onChanged: _controller.setTab,
+                onChanged: (tab) {
+                  _exitSelection();
+                  _controller.setTab(tab);
+                },
               ),
             ),
             Expanded(
@@ -245,11 +362,20 @@ class _InboxScreenState extends State<InboxScreen>
           final item = items[index];
           final sensitive =
               item.commentView.post.isNsfw || item.commentView.community.isNsfw;
-          final tile = _NotificationTile(
+          final selected = _selecting && _selected.contains(item.key);
+          Widget tile = _NotificationTile(
             key: ValueKey(item.key),
             item: item,
             instanceBase: session.instanceUrl ?? '',
-            onTap: () => _openItem(item),
+            selected: selected,
+            onTap: () {
+              if (_selecting) {
+                _toggleSelected(item.key);
+              } else {
+                _openItem(item);
+              }
+            },
+            onLongPress: _selecting ? null : () => _enterSelection(item),
             onUser: () => Navigator.of(context).push<void>(
               MaterialPageRoute(
                 builder: (_) =>
@@ -258,13 +384,25 @@ class _InboxScreenState extends State<InboxScreen>
             ),
           );
           if (policy.shouldBlur(sensitive)) {
-            return SensitiveReveal(
+            tile = SensitiveReveal(
               label: 'Sensitive content',
               borderRadius: 0,
               child: tile,
             );
           }
-          return tile;
+          final swipeEnabled = (maybeSettings(context)?.swipeEnabled ?? true) &&
+              !_selecting &&
+              !policy.shouldBlur(sensitive);
+          return SwipeActions(
+            enabled: swipeEnabled,
+            endToStart: SwipeActionSpec(
+              icon: Icons.delete_outline_rounded,
+              label: 'Delete',
+              color: context.colors.nsfw,
+              onTrigger: () => _dismissOne(item),
+            ),
+            child: tile,
+          );
         },
       ),
     );
@@ -388,12 +526,16 @@ class _NotificationTile extends StatelessWidget {
     required this.instanceBase,
     required this.onTap,
     required this.onUser,
+    this.onLongPress,
+    this.selected = false,
   });
 
   final NotificationItem item;
   final String instanceBase;
   final VoidCallback onTap;
   final VoidCallback onUser;
+  final VoidCallback? onLongPress;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -403,10 +545,13 @@ class _NotificationTile extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
+      onLongPress: onLongPress,
       child: Container(
-        color: item.isRead
-            ? Colors.transparent
-            : context.colors.accent.withValues(alpha: 0.05),
+        color: selected
+            ? context.colors.accent.withValues(alpha: 0.14)
+            : item.isRead
+                ? Colors.transparent
+                : context.colors.accent.withValues(alpha: 0.05),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -465,7 +610,13 @@ class _NotificationTile extends StatelessWidget {
                           ],
                         ),
                       ),
-                      if (!item.isRead)
+                      if (selected)
+                        Icon(
+                          Icons.check_circle_rounded,
+                          size: 20,
+                          color: context.colors.accent,
+                        )
+                      else if (!item.isRead)
                         Container(
                           width: 7,
                           height: 7,
