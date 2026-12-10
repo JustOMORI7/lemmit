@@ -1526,4 +1526,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commentOptions => 'Comment options';
+
+  @override
+  String get sortPosts => 'Sort posts';
 }

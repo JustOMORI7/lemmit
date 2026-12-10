@@ -2938,6 +2938,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Comment options'**
   String get commentOptions;
+
+  /// No description provided for @sortPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort posts'**
+  String get sortPosts;
 }
 
 class _AppLocalizationsDelegate

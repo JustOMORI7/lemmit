@@ -1,14 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../l10n/enum_labels.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/haptics.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/content/content_policy.dart';
+import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/relative_time.dart';
 import '../../data/models/comment.dart';
+import '../../data/models/enums.dart';
 import '../../data/models/person.dart';
 import '../../data/models/post.dart';
 import '../../data/repositories/lemmy_repository.dart';
@@ -44,12 +47,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   bool _hasMorePosts = true;
   bool _hasMoreComments = true;
   int _page = 1;
+  PostSortType _postSort = PostSortType.hot;
+  CommentSortType _commentSort = CommentSortType.hot;
   Object? _loadMoreError;
 
   @override
   @override
   void initState() {
     super.initState();
+    _postSort = context.read<SettingsController>().defaultPostSort;
     _scroll.addListener(_onScroll);
     _load();
   }
@@ -82,6 +88,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       final response = await context.read<LemmyRepository>().getUser(
             id: widget.person.id,
             page: nextPage,
+            sort: _postSort,
           );
       if (!mounted) return;
       setState(() {
@@ -115,6 +122,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     try {
       final response = await context.read<LemmyRepository>().getUser(
             id: widget.person.id,
+            sort: _postSort,
           );
       if (!mounted) return;
       setState(() {
@@ -297,13 +305,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-                  child: _TabSwitcher(
-                    selected: _tab,
-                    postCount: _personView?.counts.postCount ??
-                        ContentPolicy.of(context).visiblePosts(_posts).length,
-                    commentCount:
-                        _personView?.counts.commentCount ?? _comments.length,
-                    onChanged: (value) => setState(() => _tab = value),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _TabSwitcher(
+                          selected: _tab,
+                          postCount: _personView?.counts.postCount ??
+                              ContentPolicy.of(context)
+                                  .visiblePosts(_posts)
+                                  .length,
+                          commentCount: _personView?.counts.commentCount ??
+                              _comments.length,
+                          onChanged: (value) => setState(() => _tab = value),
+                        ),
+                      ),
+                      _profileSortButton(context),
+                    ],
                   ),
                 ),
               ),
@@ -342,6 +359,83 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     final index = _posts.indexWhere((p) => p.post.id == postId);
     if (index == -1) return;
     setState(() => _posts.removeAt(index));
+  }
+
+  Widget _profileSortButton(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    if (_tab == 0) {
+      return PopupMenuButton<PostSortType>(
+        tooltip: l.sortPosts,
+        initialValue: _postSort,
+        color: context.colors.surfaceRaised,
+        constraints: const BoxConstraints(minWidth: 180),
+        onSelected: (value) {
+          if (value == _postSort) return;
+          setState(() => _postSort = value);
+          _load();
+        },
+        itemBuilder: (context) => [
+          for (final value in PostSortType.values)
+            PopupMenuItem<PostSortType>(
+              value: value,
+              child: Text(postSortLabel(l, value)),
+            ),
+        ],
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Icon(
+            Icons.sort_rounded,
+            size: 20,
+            color: context.colors.textMuted,
+          ),
+        ),
+      );
+    }
+    return PopupMenuButton<CommentSortType>(
+      tooltip: l.sortComments,
+      initialValue: _commentSort,
+      color: context.colors.surfaceRaised,
+      constraints: const BoxConstraints(minWidth: 180),
+      onSelected: (value) => setState(() => _commentSort = value),
+      itemBuilder: (context) => [
+        for (final value in CommentSortType.values)
+          PopupMenuItem<CommentSortType>(
+            value: value,
+            child: Text(commentSortLabel(l, value)),
+          ),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Icon(
+          Icons.sort_rounded,
+          size: 20,
+          color: context.colors.textMuted,
+        ),
+      ),
+    );
+  }
+
+  List<CommentView> _sortedComments(List<CommentView> items) {
+    final sorted = List<CommentView>.of(items);
+    int byTime(CommentView a, CommentView b) =>
+        (b.comment.published ?? DateTime(0))
+            .compareTo(a.comment.published ?? DateTime(0));
+    switch (_commentSort) {
+      case CommentSortType.newest:
+        sorted.sort(byTime);
+      case CommentSortType.old:
+        sorted.sort((a, b) => -byTime(a, b));
+      case CommentSortType.top:
+        sorted.sort((a, b) => b.counts.score.compareTo(a.counts.score));
+      case CommentSortType.controversial:
+        sorted.sort((a, b) => a.counts.score.compareTo(b.counts.score));
+      case CommentSortType.hot:
+        sorted.sort((a, b) {
+          final byScore = b.counts.score.compareTo(a.counts.score);
+          return byScore != 0 ? byScore : byTime(a, b);
+        });
+    }
+    return sorted;
   }
 
   List<Widget> _buildPosts(SessionController session) {
@@ -394,11 +488,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   List<Widget> _buildComments(SessionController session) {
     final l = AppLocalizations.of(context);
     final policy = ContentPolicy.of(context);
-    final comments = _comments
-        .where((view) => policy.allows(
-              view.post.isNsfw || view.community.isNsfw,
-            ))
-        .toList(growable: false);
+    final comments = _sortedComments(
+      _comments
+          .where((view) => policy.allows(
+                view.post.isNsfw || view.community.isNsfw,
+              ))
+          .toList(growable: false),
+    );
     if (comments.length < 6 &&
         _hasMoreComments &&
         !_loadingMore &&

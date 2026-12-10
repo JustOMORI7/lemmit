@@ -619,5 +619,6 @@
   "signInSendMessages": "Connectez-vous pour envoyer des messages privés.",
   "signInCreatePosts": "Connectez-vous pour créer des posts et lancer des discussions.",
   "showMore": "Afficher plus",
-  "commentOptions": "Options du commentaire"
+  "commentOptions": "Options du commentaire",
+  "sortPosts": "Trier les posts"
 }

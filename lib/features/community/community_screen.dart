@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../l10n/enum_labels.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/haptics.dart';
@@ -315,6 +316,82 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   onToggle: _toggleSubscription,
                 ),
               ),
+              if (feed != null)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 8, 2),
+                    child: Row(
+                      children: [
+                        const Spacer(),
+                        PopupMenuButton<PostSortType>(
+                          tooltip: l.sortPosts,
+                          initialValue: feed.sort,
+                          onSelected: feed.setSort,
+                          color: context.colors.surfaceRaised,
+                          constraints: const BoxConstraints(minWidth: 180),
+                          itemBuilder: (context) => [
+                            for (final value in PostSortType.values)
+                              PopupMenuItem<PostSortType>(
+                                value: value,
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        postSortLabel(l, value),
+                                        style: TextStyle(
+                                          color: value == feed.sort
+                                              ? context.colors.accent
+                                              : context.colors.textPrimary,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                    ),
+                                    if (value == feed.sort)
+                                      Icon(
+                                        Icons.check_rounded,
+                                        size: 17,
+                                        color: context.colors.accent,
+                                      ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 8,
+                              horizontal: 6,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.sort_rounded,
+                                  size: 18,
+                                  color: context.colors.textMuted,
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  postSortLabel(l, feed.sort),
+                                  style: TextStyle(
+                                    color: context.colors.textSecondary,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(width: 3),
+                                Icon(
+                                  Icons.expand_more_rounded,
+                                  size: 16,
+                                  color: context.colors.textMuted,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               if (feed == null)
                 SliverToBoxAdapter(
                   child: LoadingView(message: l.loadingPosts),

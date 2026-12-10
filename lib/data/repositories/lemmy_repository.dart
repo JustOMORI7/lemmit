@@ -215,6 +215,7 @@ class LemmyRepository {
     String? username,
     int page = 1,
     int limit = 20,
+    PostSortType sort = PostSortType.hot,
   }) async {
     final json = await _api.get(
       '/api/v3/user',
@@ -223,6 +224,7 @@ class LemmyRepository {
         if (username != null) 'username': username,
         'page': page,
         'limit': limit,
+        'sort': sort.apiValue,
       },
     );
     return UserResponse.fromJson(json);

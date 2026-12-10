@@ -1550,4 +1550,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get commentOptions => 'Kommentaroptionen';
+
+  @override
+  String get sortPosts => 'Beiträge sortieren';
 }

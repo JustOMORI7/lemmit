@@ -1550,4 +1550,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get commentOptions => 'Options du commentaire';
+
+  @override
+  String get sortPosts => 'Trier les posts';
 }

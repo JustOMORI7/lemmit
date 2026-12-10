@@ -200,6 +200,8 @@ class HomeScreenState extends State<HomeScreen>
                 _ListingHeader(
                   listing: _controller.listingType,
                   onSelected: _selectListing,
+                  sort: _controller.sort,
+                  onSortSelected: (value) => _controller.setSort(value),
                 ),
                 Expanded(child: _buildFeed(context)),
               ],
@@ -301,10 +303,17 @@ class HomeScreenState extends State<HomeScreen>
 }
 
 class _ListingHeader extends StatelessWidget {
-  const _ListingHeader({required this.listing, required this.onSelected});
+  const _ListingHeader({
+    required this.listing,
+    required this.onSelected,
+    required this.sort,
+    required this.onSortSelected,
+  });
 
   final PostListingType listing;
   final ValueChanged<PostListingType> onSelected;
+  final PostSortType sort;
+  final ValueChanged<PostSortType> onSortSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -369,7 +378,69 @@ class _ListingHeader extends StatelessWidget {
               ),
             ),
           ),
-          Spacer(),
+          const Spacer(),
+          PopupMenuButton<PostSortType>(
+            tooltip: l.sortPosts,
+            initialValue: sort,
+            onSelected: onSortSelected,
+            color: context.colors.surfaceRaised,
+            constraints: const BoxConstraints(minWidth: 180),
+            itemBuilder: (context) => [
+              for (final value in PostSortType.values)
+                PopupMenuItem<PostSortType>(
+                  value: value,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          postSortLabel(l, value),
+                          style: TextStyle(
+                            color: value == sort
+                                ? context.colors.accent
+                                : context.colors.textPrimary,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                      if (value == sort)
+                        Icon(
+                          Icons.check_rounded,
+                          size: 17,
+                          color: context.colors.accent,
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.sort_rounded,
+                    size: 18,
+                    color: context.colors.textMuted,
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    postSortLabel(l, sort),
+                    style: TextStyle(
+                      color: context.colors.textSecondary,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(width: 3),
+                  Icon(
+                    Icons.expand_more_rounded,
+                    size: 16,
+                    color: context.colors.textMuted,
+                  ),
+                ],
+              ),
+            ),
+          ),
           if (listing == PostListingType.subscribed)
             Padding(
               padding: EdgeInsets.only(right: 2),

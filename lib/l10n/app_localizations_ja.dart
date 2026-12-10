@@ -1483,4 +1483,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get commentOptions => 'コメントオプション';
+
+  @override
+  String get sortPosts => '投稿を並び替え';
 }

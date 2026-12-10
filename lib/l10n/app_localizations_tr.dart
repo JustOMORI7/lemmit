@@ -1531,4 +1531,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get commentOptions => 'Yorum seçenekleri';
+
+  @override
+  String get sortPosts => 'Gönderileri sırala';
 }
