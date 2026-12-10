@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'dart:async';
@@ -80,6 +82,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   }
 
   void _onSessionChanged() {
+    final l = AppLocalizations.of(context);
     if (!mounted || !_session.consumeSessionExpired()) return;
     if (_showingExpiredDialog) return;
     _showingExpiredDialog = true;
@@ -88,19 +91,18 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       final shouldSignIn = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Session expired'),
-          content: const Text(
-            'The instance no longer accepts your saved session. '
-            'Sign in again to keep voting, commenting and messaging.',
+          title: Text(l.sessionExpired),
+          content: Text(
+            l.sessionExpiredBody,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Not now'),
+              child: Text(l.notNowDlg),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Sign in'),
+              child: Text(l.signIn),
             ),
           ],
         ),
@@ -133,6 +135,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final session = context.watch<SessionController>();
     final connectivity = context.watch<ConnectivityController>();
 
@@ -179,7 +182,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                     begin: connectivity.offline ? 0 : 1,
                     end: connectivity.offline ? 1 : 0,
                   ),
-                  duration: const Duration(milliseconds: 220),
+                  duration: Duration(milliseconds: 220),
                   curve: Curves.easeOut,
                   builder: (context, t, child) => Opacity(
                     opacity: t,
@@ -188,7 +191,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                       child: child,
                     ),
                   ),
-                  child: const _OfflineBanner(),
+                  child: _OfflineBanner(),
                 ),
               ),
             ),
@@ -198,29 +201,29 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           selectedIndex: _index,
           onSelected: _selectTab,
           destinations: [
-            const ShellDestination(
-              label: 'Home',
+            ShellDestination(
+              label: l.home,
               icon: Icons.home_outlined,
               selectedIcon: Icons.home_rounded,
             ),
-            const ShellDestination(
-              label: 'Discover',
+            ShellDestination(
+              label: l.discover,
               icon: Icons.travel_explore_outlined,
               selectedIcon: Icons.travel_explore_rounded,
             ),
-            const ShellDestination(
-              label: 'Create',
+            ShellDestination(
+              label: l.create,
               icon: Icons.add_box_outlined,
               selectedIcon: Icons.add_box_rounded,
             ),
             ShellDestination(
-              label: 'Chat',
+              label: l.chat,
               icon: Icons.chat_bubble_outline_rounded,
               selectedIcon: Icons.chat_bubble_rounded,
               badgeCount: session.unread.privateMessages,
             ),
             ShellDestination(
-              label: 'Inbox',
+              label: l.inbox,
               icon: Icons.inbox_outlined,
               selectedIcon: Icons.inbox_rounded,
               badgeCount: session.unread.inboxTotal,
@@ -237,6 +240,7 @@ class _OfflineBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Center(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
@@ -262,7 +266,7 @@ class _OfflineBanner extends StatelessWidget {
             ),
             SizedBox(width: 7),
             Text(
-              'No internet connection',
+              l.noInternet,
               style: TextStyle(
                 color: context.colors.textSecondary,
                 fontSize: 11,

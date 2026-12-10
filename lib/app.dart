@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'core/api/api_client.dart';
 import 'core/notifications/notification_controller.dart';
+import 'l10n/app_localizations.dart';
 import 'core/settings/settings_controller.dart';
 import 'core/storage/preferences_store.dart';
 import 'core/storage/secure_token_store.dart';
@@ -82,6 +83,9 @@ class RemmyApp extends StatelessWidget {
               final theme = settings.themeFor(platformBrightness);
               return MaterialApp(
                 title: 'remmy',
+                locale: settings.locale,
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
                 debugShowCheckedModeBanner: false,
                 theme: theme,
                 darkTheme: theme,

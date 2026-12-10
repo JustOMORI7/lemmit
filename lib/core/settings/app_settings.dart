@@ -84,6 +84,7 @@ class AppSettings {
     this.unifiedPushEnabled = false,
     this.gatewayUrl = '',
     this.downloadFolder = 'remmy',
+    this.localeCode = '',
   });
 
   final RemmyThemeId themeId;
@@ -115,6 +116,7 @@ class AppSettings {
   final bool unifiedPushEnabled;
   final String gatewayUrl;
   final String downloadFolder;
+  final String localeCode;
 
   AppSettings copyWith({
     RemmyThemeId? themeId,
@@ -146,6 +148,7 @@ class AppSettings {
     bool? unifiedPushEnabled,
     String? gatewayUrl,
     String? downloadFolder,
+    String? localeCode,
   }) {
     return AppSettings(
       themeId: themeId ?? this.themeId,
@@ -177,6 +180,7 @@ class AppSettings {
       unifiedPushEnabled: unifiedPushEnabled ?? this.unifiedPushEnabled,
       gatewayUrl: gatewayUrl ?? this.gatewayUrl,
       downloadFolder: downloadFolder ?? this.downloadFolder,
+      localeCode: localeCode ?? this.localeCode,
     );
   }
 }

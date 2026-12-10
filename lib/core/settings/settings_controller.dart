@@ -45,6 +45,7 @@ class SettingsController extends ChangeNotifier {
   static const _keyUnifiedPushEnabled = 'settings.unifiedPushEnabled';
   static const _keyGatewayUrl = 'settings.gatewayUrl';
   static const _keyDownloadFolder = 'settings.downloadFolder';
+  static const _keyLocale = 'settings.localeCode';
 
   SharedPreferences? _prefs;
   AppSettings _settings = const AppSettings();
@@ -175,6 +176,11 @@ class SettingsController extends ChangeNotifier {
   bool get unifiedPushEnabled => _settings.unifiedPushEnabled;
   String get gatewayUrl => _settings.gatewayUrl;
   String get downloadFolder => _settings.downloadFolder;
+  String get localeCode => _settings.localeCode;
+
+  /// Null means "follow the system language".
+  Locale? get locale =>
+      _settings.localeCode.isEmpty ? null : Locale(_settings.localeCode);
   bool get isLight => colors.isLight;
 
   RemmyColors get colors =>
@@ -265,6 +271,7 @@ class SettingsController extends ChangeNotifier {
       unifiedPushEnabled: prefs.getBool(_keyUnifiedPushEnabled) ?? false,
       gatewayUrl: prefs.getString(_keyGatewayUrl) ?? '',
       downloadFolder: prefs.getString(_keyDownloadFolder) ?? 'remmy',
+      localeCode: prefs.getString(_keyLocale) ?? '',
     );
     _loaded = true;
     notifyListeners();
@@ -438,6 +445,12 @@ class SettingsController extends ChangeNotifier {
     return cleaned.length > 32 ? cleaned.substring(0, 32) : cleaned;
   }
 
+  Future<void> setLocaleCode(String value) => _update(
+        _settings.copyWith(localeCode: value),
+        _keyLocale,
+        value,
+      );
+
   Future<void> setDownloadFolder(String value) {
     final folder = sanitizeDownloadFolder(value);
     return _update(
@@ -483,6 +496,7 @@ class SettingsController extends ChangeNotifier {
       _keyUnifiedPushEnabled,
       _keyGatewayUrl,
       _keyDownloadFolder,
+      _keyLocale,
       _keyPostSwipeRightHeavy,
       _keyPostSwipeLeftHeavy,
       _keySwipeLight,

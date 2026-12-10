@@ -181,6 +181,18 @@ void main() {
           const Color(0xFF0E1113));
     });
 
+    test('persists the chosen language (empty = system)', () async {
+      final controller = SettingsController();
+      await controller.load();
+      expect(controller.locale, isNull);
+
+      await controller.setLocaleCode('tr');
+      final reloaded = SettingsController();
+      await reloaded.load();
+      expect(reloaded.localeCode, 'tr');
+      expect(reloaded.locale?.languageCode, 'tr');
+    });
+
     test('font scale is clamped to a safe range', () async {
       final controller = SettingsController();
       await controller.load();

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
+
 import '../../core/theme/app_colors.dart';
 import '../../widgets/avatars.dart';
 import 'session_controller.dart';
@@ -55,11 +57,12 @@ class ProfileButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final user = session.myUser;
     if (user != null) {
       return Semantics(
         button: true,
-        label: 'Open your profile',
+        label: l.openProfile,
         child: InkResponse(
           onTap: onTap,
           radius: size * 0.65,
@@ -73,7 +76,7 @@ class ProfileButton extends StatelessWidget {
     }
     return Semantics(
       button: true,
-      label: 'Open profile and settings',
+      label: l.openProfileSettings,
       child: InkResponse(
         onTap: onTap,
         radius: size * 0.65,
@@ -82,7 +85,7 @@ class ProfileButton extends StatelessWidget {
           height: size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [Color(0xFF4E3A76), Color(0xFF2F2547)],
@@ -92,7 +95,7 @@ class ProfileButton extends StatelessWidget {
           child: Icon(
             Icons.person_outline_rounded,
             size: size * 0.58,
-            color: const Color(0xFFDCCDFF),
+            color: Color(0xFFDCCDFF),
           ),
         ),
       ),
@@ -120,16 +123,17 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return RemmyAppBar(
-      title: const RemmyWordmark(),
+      title: RemmyWordmark(),
       leading: IconButton(
-        tooltip: 'Menu',
+        tooltip: l.menu,
         onPressed: onMenu,
-        icon: const Icon(Icons.menu_rounded, size: 23),
+        icon: Icon(Icons.menu_rounded, size: 23),
       ),
       actions: [
         IconButton(
-          tooltip: 'Search',
+          tooltip: l.search,
           onPressed: onSearch,
           icon: const Icon(Icons.search_rounded, size: 23),
         ),
@@ -165,11 +169,12 @@ class DetailAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return AppBar(
       automaticallyImplyLeading: false,
       leadingWidth: 56,
       leading: IconButton(
-        tooltip: 'Back',
+        tooltip: l.back,
         onPressed: () => Navigator.maybePop(context),
         icon: const Icon(Icons.arrow_back_rounded, size: 23),
       ),

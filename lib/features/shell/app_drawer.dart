@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -46,25 +48,25 @@ class AppDrawer extends StatelessWidget {
     final navigator = Navigator.of(context);
     navigator.pop();
     await navigator.push<bool>(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      MaterialPageRoute(builder: (_) => LoginScreen()),
     );
   }
 
   Future<void> _signOut(BuildContext context) async {
+    final l = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Sign out?'),
-        content:
-            const Text('The session token will be removed from this device.'),
+        title: Text(l.signOutQuestion),
+        content: Text(l.signOutBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Sign out'),
+            child: Text(l.signOut),
           ),
         ],
       ),
@@ -76,6 +78,7 @@ class AppDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final user = session.myUser;
     final unread = session.unread;
     final communities = context.watch<CommunitiesController>();
@@ -140,19 +143,19 @@ class AppDrawer extends StatelessWidget {
                                   context,
                                   () => Navigator.of(context).push<void>(
                                     MaterialPageRoute(
-                                      builder: (_) => const ProfileScreen(),
+                                      builder: (_) => ProfileScreen(),
                                     ),
                                   ),
                                 ),
                               ),
-                        const SizedBox(width: 11),
+                        SizedBox(width: 11),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 user?.person.displayNameOrName ??
-                                    'Browsing anonymously',
+                                    l.browsingAnonymously,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -161,7 +164,7 @@ class AppDrawer extends StatelessWidget {
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              const SizedBox(height: 2),
+                              SizedBox(height: 2),
                               Text(
                                 user == null
                                     ? session.instanceHost
@@ -179,11 +182,11 @@ class AppDrawer extends StatelessWidget {
                         if (user == null)
                           TextButton(
                             onPressed: () => _signIn(context),
-                            child: const Text('Sign in'),
+                            child: Text(l.signIn),
                           )
                         else
                           IconButton(
-                            tooltip: 'Sign out',
+                            tooltip: l.signOut,
                             onPressed: () => _signOut(context),
                             icon: Icon(
                               Icons.logout_rounded,
@@ -197,39 +200,39 @@ class AppDrawer extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: 14),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 children: [
                   _DrawerItem(
                     icon: Icons.home_outlined,
-                    label: 'Home',
+                    label: l.home,
                     onTap: () => _closeThen(context, () => onSelectTab(0)),
                   ),
                   _DrawerItem(
                     icon: Icons.travel_explore_rounded,
-                    label: 'Discover',
+                    label: l.discover,
                     onTap: () => _closeThen(context, () => onSelectTab(1)),
                   ),
                   _DrawerItem(
                     icon: Icons.add_box_outlined,
-                    label: 'Create post',
+                    label: l.createPost,
                     onTap: () => _closeThen(context, () => onSelectTab(2)),
                   ),
                   _DrawerItem(
                     icon: Icons.forum_outlined,
-                    label: 'Chat',
+                    label: l.chat,
                     badge: unread.privateMessages,
                     onTap: () => _closeThen(context, () => onSelectTab(3)),
                   ),
                   _DrawerItem(
                     icon: Icons.inbox_outlined,
-                    label: 'Inbox',
+                    label: l.inbox,
                     badge: unread.inboxTotal,
                     onTap: () => _closeThen(context, () => onSelectTab(4)),
                   ),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     child: Divider(height: 1),
                   ),
@@ -246,50 +249,50 @@ class AppDrawer extends StatelessWidget {
                         context,
                         () => onSelectTab(1),
                       ),
-                      icon: const Icon(Icons.travel_explore_rounded, size: 17),
-                      label: const Text('Browse communities'),
+                      icon: Icon(Icons.travel_explore_rounded, size: 17),
+                      label: Text(l.browseCommunities),
                       style: TextButton.styleFrom(
                         alignment: Alignment.centerLeft,
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                       ),
                     ),
                   ),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     child: Divider(height: 1),
                   ),
                   _DrawerItem(
                     icon: Icons.bookmark_border_rounded,
-                    label: 'Saved posts',
+                    label: l.savedPosts,
                     onTap: () => _closeThen(
                       context,
                       () => Navigator.of(context).push<void>(
                         MaterialPageRoute(
-                          builder: (_) => const SavedPostsScreen(),
+                          builder: (_) => SavedPostsScreen(),
                         ),
                       ),
                     ),
                   ),
                   _DrawerItem(
                     icon: Icons.person_outline_rounded,
-                    label: 'Profile',
+                    label: l.profile,
                     onTap: () => _closeThen(
                       context,
                       () => Navigator.of(context).push<void>(
                         MaterialPageRoute(
-                          builder: (_) => const ProfileScreen(),
+                          builder: (_) => ProfileScreen(),
                         ),
                       ),
                     ),
                   ),
                   _DrawerItem(
                     icon: Icons.settings_outlined,
-                    label: 'Settings',
+                    label: l.settings,
                     onTap: () => _closeThen(
                       context,
                       () => Navigator.of(context).push<void>(
                         MaterialPageRoute(
-                          builder: (_) => const SettingsScreen(),
+                          builder: (_) => SettingsScreen(),
                         ),
                       ),
                     ),
@@ -306,11 +309,11 @@ class AppDrawer extends StatelessWidget {
                     size: 13,
                     color: context.colors.textFaint,
                   ),
-                  const SizedBox(width: 6),
+                  SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       session.instanceHost.isEmpty
-                          ? 'No instance connected'
+                          ? l.noInstanceConnected
                           : session.instanceHost,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -389,7 +392,7 @@ class _DrawerItem extends StatelessWidget {
                     alignment: Alignment.center,
                     child: Text(
                       badge > 99 ? '99+' : '$badge',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Colors.white,
                         fontSize: 8.5,
                         fontWeight: FontWeight.w800,
@@ -442,6 +445,7 @@ class _DrawerCommunity extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -484,8 +488,7 @@ class _DrawerCommunity extends StatelessWidget {
               ),
               if (onStarTap != null)
                 IconButton(
-                  tooltip:
-                      favorite ? 'Remove from favorites' : 'Add to favorites',
+                  tooltip: favorite ? l.removeFavorite : l.addFavorite,
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
                   constraints:
@@ -548,6 +551,7 @@ class _DrawerCommunitiesState extends State<_DrawerCommunities> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final communities = widget.communities;
     final favoriteIds = communities.favorites.map((i) => i.id).toSet();
     final allFavorites =
@@ -584,18 +588,18 @@ class _DrawerCommunitiesState extends State<_DrawerCommunities> {
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 isDense: true,
-                prefixIcon: const Icon(Icons.search_rounded, size: 18),
+                prefixIcon: Icon(Icons.search_rounded, size: 18),
                 suffixIcon: _query.isEmpty
                     ? null
                     : IconButton(
-                        tooltip: 'Clear search',
-                        icon: const Icon(Icons.close_rounded, size: 17),
+                        tooltip: l.clearSearch,
+                        icon: Icon(Icons.close_rounded, size: 17),
                         onPressed: () {
                           _search.clear();
                           setState(() => _query = '');
                         },
                       ),
-                hintText: 'Search your communities',
+                hintText: l.searchYourCommunities,
                 contentPadding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               ),
@@ -603,7 +607,7 @@ class _DrawerCommunitiesState extends State<_DrawerCommunities> {
             ),
           ),
         if (allFavorites.isNotEmpty) ...[
-          const _DrawerSectionLabel('Favorites'),
+          _DrawerSectionLabel(l.favorites),
           for (final c in favoritesVisible) starRow(c, true),
           if (!searching && allFavorites.length > _cap)
             _SeeMoreButton(
@@ -614,7 +618,7 @@ class _DrawerCommunitiesState extends State<_DrawerCommunities> {
             ),
         ],
         _DrawerSectionLabel(
-          widget.signedIn ? 'Joined communities' : 'Your communities',
+          widget.signedIn ? l.joinedCommunities : l.yourCommunities,
         ),
         if (searching && allFavorites.isEmpty && allJoined.isEmpty)
           Padding(
@@ -632,9 +636,7 @@ class _DrawerCommunitiesState extends State<_DrawerCommunities> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 2, 20, 8),
             child: Text(
-              widget.signedIn
-                  ? 'Join communities to see them here.'
-                  : 'Sign in to see the communities you follow.',
+              widget.signedIn ? l.joinToSeeHere : l.signInToSeeCommunities,
               style: TextStyle(
                 color: context.colors.textFaint,
                 fontSize: 10.5,
@@ -669,6 +671,7 @@ class _SeeMoreButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(10, 0, 10, 2),
       child: TextButton.icon(
@@ -682,7 +685,7 @@ class _SeeMoreButton extends StatelessWidget {
           size: 17,
         ),
         label: Text(
-          expanded ? 'Show less' : 'See all $total communities',
+          expanded ? l.showLess : l.seeAllCommunities(total),
         ),
       ),
     );

@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -30,27 +32,27 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _signIn() async {
     await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      MaterialPageRoute(builder: (_) => LoginScreen()),
     );
   }
 
   Future<void> _signOut() async {
+    final l = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Sign out?'),
-        content: const Text(
-          'The session token will be removed from this device. '
-          'Browsing anonymously will still work.',
+        title: Text(l.signOutQuestion),
+        content: Text(
+          l.signOutBody,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Sign out'),
+            child: Text(l.signOut),
           ),
         ],
       ),
@@ -59,7 +61,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await context.read<SessionController>().logout();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Signed out')),
+      SnackBar(content: Text(l.signedOut)),
     );
   }
 
@@ -88,7 +90,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _openProfile() {
     Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => const ProfileScreen()),
+      MaterialPageRoute(builder: (_) => ProfileScreen()),
     );
   }
 
@@ -96,12 +98,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final session = context.watch<SessionController>();
     final settings = context.watch<SettingsController>();
+    final l = AppLocalizations.of(context);
     final user = session.myUser;
     final site = session.site;
 
     return Scaffold(
       appBar: DetailAppBar(
-        title: 'Settings',
+        title: l.settings,
         session: session,
         onProfile: _openProfile,
       ),
@@ -109,11 +112,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
         top: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
+            constraints: BoxConstraints(maxWidth: 720),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
               children: [
-                const _SectionTitle('Account'),
+                _SectionTitle(l.account),
                 _Card(
                   children: [
                     Material(
@@ -147,14 +150,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   imageUrl: user.person.avatar,
                                   size: 44,
                                 ),
-                              const SizedBox(width: 13),
+                              SizedBox(width: 13),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
                                       user?.person.displayNameOrName ??
-                                          'Browsing anonymously',
+                                          l.browsingAnonymously,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
@@ -163,10 +166,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
-                                    const SizedBox(height: 2),
+                                    SizedBox(height: 2),
                                     Text(
                                       user == null
-                                          ? 'Tap to sign in'
+                                          ? l.tapToSignIn
                                           : 'u/${user.person.name}@${session.instanceHost}',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -190,28 +193,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     if (user != null) ...[
-                      const Divider(height: 1),
+                      Divider(height: 1),
                       _SettingRow(
                         icon: Icons.logout_rounded,
-                        title: 'Sign out',
-                        subtitle: 'Remove the session token from this device',
+                        title: l.signOut,
+                        subtitle: l.removeTokenSubtitle,
                         destructive: true,
                         onTap: _signOut,
                       ),
                     ],
                   ],
                 ),
-                const SizedBox(height: 22),
-                const _SectionTitle('Instance'),
+                SizedBox(height: 22),
+                _SectionTitle(l.instance),
                 _Card(
                   children: [
                     _SettingRow(
                       icon: Icons.dns_outlined,
                       title: session.instanceHost.isEmpty
-                          ? 'No instance'
+                          ? l.noInstance
                           : session.instanceHost,
                       subtitle: site == null
-                          ? 'Not connected'
+                          ? l.notConnected
                           : '${site.name} · Lemmy ${site.version.isEmpty ? 'v3' : site.version}',
                       trailing: site == null
                           ? null
@@ -224,21 +227,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                       onTap: () => _openInstanceSite(context, session),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.swap_horiz_rounded,
-                      title: 'Switch instance',
-                      subtitle: 'Changing instance clears your current session',
+                      title: l.switchInstance,
+                      subtitle: l.switchInstanceClearsBody,
                       onTap: _switchInstance,
                     ),
                   ],
                 ),
-                const _SectionTitle('Preferences'),
+                _SectionTitle(l.preferences),
                 _Card(
                   children: [
                     _SettingRow(
                       icon: Icons.palette_outlined,
-                      title: 'Appearance',
+                      title: l.appearance,
                       subtitle:
                           '${settings.themeId.label} \u00b7 ${settings.accent.label} \u00b7 ${(settings.fontScale * 100).round()}% text',
                       onTap: () => _openPage(
@@ -248,10 +251,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.dynamic_feed_outlined,
-                      title: 'Feed & content',
+                      title: l.feedAndContent,
                       subtitle:
                           '${settings.defaultListing.label} \u00b7 ${settings.defaultPostSort.label} \u00b7 Sensitive: ${settings.nsfwMode.label}',
                       onTap: () => _openPage(
@@ -261,13 +264,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.swipe_rounded,
-                      title: 'Gestures',
+                      title: l.gestures,
                       subtitle: settings.swipeEnabled
                           ? 'Right ${settings.postSwipeRight.label} \u00b7 Left ${settings.postSwipeLeft.label}'
-                          : 'Off',
+                          : l.off,
                       onTap: () => _openPage(
                         _GesturesSettingsPage(
                           session: session,
@@ -275,13 +278,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.notifications_active_outlined,
-                      title: 'Notifications',
+                      title: l.notifications,
                       subtitle: settings.notificationsEnabled
                           ? 'Every ${settings.pollMinutes} min${settings.unifiedPushEnabled ? ' \u00b7 UnifiedPush on' : ''}'
-                          : 'Off',
+                          : l.off,
                       onTap: () => _openPage(
                         _NotificationsSettingsPage(
                           session: session,
@@ -289,10 +292,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.folder_outlined,
-                      title: 'Data & privacy',
+                      title: l.dataAndPrivacy,
                       subtitle:
                           'Gallery/Pictures/${settings.downloadFolder} \u00b7 cache \u00b7 reset',
                       onTap: () => _openPage(
@@ -302,10 +305,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.info_outline_rounded,
-                      title: 'About',
+                      title: l.about,
                       subtitle: 'remmy 1.1.0',
                       onTap: () => _openPage(
                         _AboutSettingsPage(
@@ -316,11 +319,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24),
                 Text(
-                  'remmy is an independent client. Content comes from the '
-                  'Lemmy instance you choose. Instance rules and moderation '
-                  'apply.',
+                  l.footerNote,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: context.colors.textFaint,
@@ -339,27 +340,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
 Future<void> _editDownloadFolder(
     BuildContext context, SettingsController settings) async {
+  final l = AppLocalizations.of(context);
   final controller = TextEditingController(text: settings.downloadFolder);
   final result = await showDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Download folder'),
+      title: Text(l.downloadFolder),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Media downloads save to the public gallery in this folder: '
-            'Pictures/<folder> for images and Movies/<folder> for videos, '
-            'where your gallery apps can find them.',
+          Text(
+            l.downloadFolderBody,
             style: TextStyle(fontSize: 12, height: 1.45),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           TextField(
             controller: controller,
             autocorrect: false,
-            decoration: const InputDecoration(
-              labelText: 'Folder name',
+            decoration: InputDecoration(
+              labelText: l.folderName,
               hintText: 'remmy',
             ),
           ),
@@ -368,11 +368,11 @@ Future<void> _editDownloadFolder(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, controller.text),
-          child: const Text('Save'),
+          child: Text(l.save),
         ),
       ],
     ),
@@ -383,28 +383,27 @@ Future<void> _editDownloadFolder(
 
 Future<void> _editGatewayUrl(
     BuildContext context, SettingsController settings) async {
+  final l = AppLocalizations.of(context);
   final controller = TextEditingController(text: settings.gatewayUrl);
   final result = await showDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Push gateway'),
+      title: Text(l.pushGateway),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Optional server that polls your Lemmy account and pushes to '
-            'your UnifiedPush endpoint. Leave empty to rely on local '
-            'background polling only.',
+          Text(
+            l.gatewayBody,
             style: TextStyle(fontSize: 12, height: 1.45),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           TextField(
             controller: controller,
             keyboardType: TextInputType.url,
             autocorrect: false,
-            decoration: const InputDecoration(
-              labelText: 'Gateway URL',
+            decoration: InputDecoration(
+              labelText: l.gatewayUrlLabel,
               hintText: 'https://push.example.com',
             ),
           ),
@@ -413,11 +412,11 @@ Future<void> _editGatewayUrl(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, controller.text),
-          child: const Text('Save'),
+          child: Text(l.save),
         ),
       ],
     ),
@@ -425,6 +424,15 @@ Future<void> _editGatewayUrl(
   controller.dispose();
   if (result != null) await settings.setGatewayUrl(result);
 }
+
+String _languageNameFor(String code) => switch (code) {
+      'en' => 'English',
+      'fr' => 'Français',
+      'de' => 'Deutsch',
+      'ja' => '日本語',
+      'tr' => 'Türkçe',
+      _ => 'System',
+    };
 
 Future<void> _pickTheme(
     BuildContext context, SettingsController settings) async {
@@ -449,9 +457,10 @@ Future<void> _pickAccent(
 }
 
 Future<void> _pickNsfw(BuildContext context, SettingsController settings) {
+  final l = AppLocalizations.of(context);
   return _pickOption<NsfwMode>(
     context,
-    title: 'Sensitive content',
+    title: l.sensitiveContent,
     values: NsfwMode.values,
     selected: settings.nsfwMode,
     label: (value) => value.label,
@@ -462,9 +471,10 @@ Future<void> _pickNsfw(BuildContext context, SettingsController settings) {
 
 Future<void> _pickFeedImages(
     BuildContext context, SettingsController settings) {
+  final l = AppLocalizations.of(context);
   return _pickOption<FeedImageMode>(
     context,
-    title: 'Load feed images',
+    title: l.loadFeedImages,
     values: FeedImageMode.values,
     selected: settings.feedImageMode,
     label: (value) => value.label,
@@ -474,9 +484,10 @@ Future<void> _pickFeedImages(
 }
 
 Future<void> _pickListing(BuildContext context, SettingsController settings) {
+  final l = AppLocalizations.of(context);
   return _pickOption<PostListingType>(
     context,
-    title: 'Default listing',
+    title: l.feedDefaultsListing,
     values: PostListingType.values,
     selected: settings.defaultListing,
     label: (value) => value.label,
@@ -572,6 +583,7 @@ Future<void> _pickOption<T>(
 }
 
 Future<void> _clearCaches(BuildContext context) async {
+  final l = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   context.read<LemmyRepository>().clearCache();
   try {
@@ -583,28 +595,28 @@ Future<void> _clearCaches(BuildContext context) async {
     ..clear()
     ..clearLiveImages();
   messenger.showSnackBar(
-    const SnackBar(content: Text('Cached data cleared')),
+    SnackBar(content: Text(l.cachedDataCleared)),
   );
 }
 
 Future<void> _resetSettings(
     BuildContext context, SettingsController settings) async {
+  final l = AppLocalizations.of(context);
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Reset settings?'),
-      content: const Text(
-        'Theme, text size, feed defaults and content preferences will be '
-        'restored to their defaults. Your account and instance are kept.',
+      title: Text(l.resetQuestion),
+      content: Text(
+        l.resetBody,
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
+          child: Text(l.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, true),
-          child: const Text('Reset'),
+          child: Text(l.resetText),
         ),
       ],
     ),
@@ -613,16 +625,17 @@ Future<void> _resetSettings(
   await settings.reset();
   if (!context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(content: Text('Settings reset')),
+    SnackBar(content: Text(l.settingsReset)),
   );
 }
 
 void _showPrivacy(BuildContext context) {
+  final l = AppLocalizations.of(context);
   showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Privacy'),
-      content: const Text(
+      title: Text('Privacy'),
+      content: Text(
         'Your session token is stored with flutter_secure_storage, backed by '
         'the Android Keystore. Your password is used once to sign in and is '
         'never written to disk. The app has no analytics, telemetry or ad '
@@ -632,7 +645,7 @@ void _showPrivacy(BuildContext context) {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Close'),
+          child: Text(l.close),
         ),
       ],
     ),
@@ -640,11 +653,12 @@ void _showPrivacy(BuildContext context) {
 }
 
 void _showAbout(BuildContext context) {
+  final l = AppLocalizations.of(context);
   showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('About remmy'),
-      content: const Text(
+      title: Text('About remmy'),
+      content: Text(
         'remmy is a native Android client for Lemmy, the federated link '
         'aggregator and discussion platform.\n\n'
         'Built with Flutter and the Lemmy v3 API. It supports browsing, '
@@ -657,7 +671,7 @@ void _showAbout(BuildContext context) {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Close'),
+          child: Text(l.close),
         ),
       ],
     ),
@@ -666,6 +680,7 @@ void _showAbout(BuildContext context) {
 
 Future<void> _openInstanceSite(
     BuildContext context, SessionController session) async {
+  final l = AppLocalizations.of(context);
   final url = session.instanceUrl;
   if (url == null) return;
   final uri = Uri.tryParse(url);
@@ -674,7 +689,7 @@ Future<void> _openInstanceSite(
   final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
   if (!launched) {
     messenger.showSnackBar(
-      const SnackBar(content: Text('Could not open the instance website.')),
+      SnackBar(content: Text(l.couldNotOpenSite)),
     );
   }
 }
@@ -884,30 +899,30 @@ class _SwitchInstanceDialogState extends State<_SwitchInstanceDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return AlertDialog(
-      title: const Text('Switch instance'),
+      title: Text(l.switchInstance),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Changing instance signs you out. Your account and saved token '
-            'stay tied to the current instance.',
+            l.switchInstanceBody,
             style: TextStyle(
               color: context.colors.textSecondary,
               fontSize: 12,
               height: 1.45,
             ),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           TextField(
             controller: _controller,
             enabled: !_loading,
             keyboardType: TextInputType.url,
             autocorrect: false,
             onSubmitted: (_) => _switch(),
-            decoration: const InputDecoration(
-              labelText: 'Instance address',
+            decoration: InputDecoration(
+              labelText: l.instanceAddress,
               hintText: 'https://lemmy.world',
               prefixIcon: Icon(Icons.public_rounded, size: 19),
             ),
@@ -921,7 +936,7 @@ class _SwitchInstanceDialogState extends State<_SwitchInstanceDialog> {
                 ActionChip(
                   label: Text(
                     instance.name,
-                    style: const TextStyle(fontSize: 10),
+                    style: TextStyle(fontSize: 10),
                   ),
                   onPressed: _loading
                       ? null
@@ -932,10 +947,10 @@ class _SwitchInstanceDialogState extends State<_SwitchInstanceDialog> {
             ],
           ),
           if (_error != null) ...[
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             Text(
               _error!,
-              style: const TextStyle(
+              style: TextStyle(
                 color: Color(0xFFFF9B9B),
                 fontSize: 11.5,
                 height: 1.4,
@@ -947,12 +962,12 @@ class _SwitchInstanceDialogState extends State<_SwitchInstanceDialog> {
       actions: [
         TextButton(
           onPressed: _loading ? null : () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
+          child: Text(l.cancel),
         ),
         FilledButton(
           onPressed: _loading ? null : _switch,
           child: _loading
-              ? const SizedBox(
+              ? SizedBox(
                   width: 17,
                   height: 17,
                   child: CircularProgressIndicator(
@@ -960,7 +975,7 @@ class _SwitchInstanceDialogState extends State<_SwitchInstanceDialog> {
                     color: Colors.white,
                   ),
                 )
-              : const Text('Switch'),
+              : Text(l.switchText),
         ),
       ],
     );
@@ -1108,6 +1123,7 @@ class _ThemeSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return SafeArea(
       top: false,
       child: Column(
@@ -1118,7 +1134,7 @@ class _ThemeSheet extends StatelessWidget {
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                'Choose a theme',
+                l.chooseTheme,
                 style: Theme.of(context).textTheme.titleSmall,
               ),
             ),
@@ -1128,7 +1144,7 @@ class _ThemeSheet extends StatelessWidget {
               shrinkWrap: true,
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               children: [
-                const _SheetGroupLabel('Remmy themes'),
+                _SheetGroupLabel(l.remmyThemes),
                 for (final theme in RemmyThemeId.values.where(
                   (t) =>
                       t != RemmyThemeId.materialLight &&
@@ -1141,7 +1157,7 @@ class _ThemeSheet extends StatelessWidget {
                     selected: theme == current,
                     onTap: () => Navigator.pop(context, theme),
                   ),
-                const _SheetGroupLabel('Material 3'),
+                _SheetGroupLabel(l.material3),
                 for (final theme in [
                   RemmyThemeId.materialLight,
                   RemmyThemeId.materialDark,
@@ -1303,6 +1319,7 @@ class _AccentSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final palette = context.colors;
     return SafeArea(
       top: false,
@@ -1313,7 +1330,7 @@ class _AccentSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Accent color',
+              l.accentColor,
               style: Theme.of(context).textTheme.titleSmall,
             ),
             const SizedBox(height: 14),
@@ -1387,9 +1404,10 @@ class _AppearanceSettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsController>();
+    final l = AppLocalizations.of(context);
     return Scaffold(
       appBar: DetailAppBar(
-        title: 'Appearance',
+        title: l.appearance,
         session: session,
         onProfile: onOpenProfile,
       ),
@@ -1397,7 +1415,7 @@ class _AppearanceSettingsPage extends StatelessWidget {
         top: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
+            constraints: BoxConstraints(maxWidth: 720),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
               children: [
@@ -1405,18 +1423,18 @@ class _AppearanceSettingsPage extends StatelessWidget {
                   children: [
                     _SettingRow(
                       icon: Icons.palette_outlined,
-                      title: 'Theme',
+                      title: l.theme,
                       subtitle:
                           '${settings.themeId.label} · ${settings.themeId.description}',
                       trailing: _ThemeSwatch(colors: settings.colors),
                       onTap: () => _pickTheme(context, settings),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.color_lens_outlined,
-                      title: 'Accent color',
+                      title: l.accentColor,
                       subtitle: settings.accent == RemmyAccent.themeDefault
-                          ? 'Uses the theme accent'
+                          ? l.usesThemeAccent
                           : settings.accent.label,
                       trailing: Container(
                         width: 22,
@@ -1431,10 +1449,10 @@ class _AppearanceSettingsPage extends StatelessWidget {
                       ),
                       onTap: () => _pickAccent(context, settings),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SliderRow(
                       icon: Icons.format_size_rounded,
-                      title: 'Text size',
+                      title: l.textSize,
                       value: '${(settings.fontScale * 100).round()}%',
                       slider: Slider(
                         value: settings.fontScale,
@@ -1444,29 +1462,50 @@ class _AppearanceSettingsPage extends StatelessWidget {
                         onChanged: settings.setFontScale,
                       ),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SwitchRow(
                       icon: Icons.view_agenda_outlined,
-                      title: 'Compact cards',
-                      subtitle: 'Show shorter previews in feeds',
+                      title: l.compactCards,
+                      subtitle: l.compactCardsSubtitle,
                       value: settings.compactCards,
                       onChanged: settings.setCompactCards,
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SwitchRow(
                       icon: Icons.history_rounded,
-                      title: 'Remember last tab',
-                      subtitle: 'Reopen the tab you used last',
+                      title: l.rememberTab,
+                      subtitle: l.rememberTabSubtitle,
                       value: settings.rememberTab,
                       onChanged: settings.setRememberTab,
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SwitchRow(
                       icon: Icons.vibration_rounded,
-                      title: 'Haptic feedback',
-                      subtitle: 'Vibrate briefly on vote and save',
+                      title: l.haptics,
+                      subtitle: l.hapticsSubtitle,
                       value: settings.haptics,
                       onChanged: settings.setHaptics,
+                    ),
+                    const Divider(height: 1),
+                    _SettingRow(
+                      icon: Icons.language_rounded,
+                      title: l.language,
+                      subtitle: settings.localeCode.isEmpty
+                          ? l.systemLanguage
+                          : _languageNameFor(settings.localeCode),
+                      trailing: _StaticBadge(
+                        label: settings.localeCode.isEmpty
+                            ? 'AUTO'
+                            : settings.localeCode.toUpperCase(),
+                      ),
+                      onTap: () => _pickOption<String>(
+                        context,
+                        title: l.language,
+                        values: const ['', 'en', 'fr', 'de', 'ja', 'tr'],
+                        selected: settings.localeCode,
+                        label: _languageNameFor,
+                        onSelected: settings.setLocaleCode,
+                      ),
                     ),
                   ],
                 ),
@@ -1488,9 +1527,10 @@ class _FeedSettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsController>();
+    final l = AppLocalizations.of(context);
     return Scaffold(
       appBar: DetailAppBar(
-        title: 'Feed & content',
+        title: l.feedAndContent,
         session: session,
         onProfile: onOpenProfile,
       ),
@@ -1498,7 +1538,7 @@ class _FeedSettingsPage extends StatelessWidget {
         top: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
+            constraints: BoxConstraints(maxWidth: 720),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
               children: [
@@ -1506,26 +1546,26 @@ class _FeedSettingsPage extends StatelessWidget {
                   children: [
                     _SettingRow(
                       icon: Icons.dynamic_feed_outlined,
-                      title: 'Default listing',
-                      subtitle: 'Feed shown when Home opens',
+                      title: l.feedDefaultsListing,
+                      subtitle: l.defaultListingSubtitle,
                       trailing:
                           _StaticBadge(label: settings.defaultListing.label),
                       onTap: () => _pickListing(context, settings),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.sort_rounded,
-                      title: 'Post sorting',
-                      subtitle: 'Default sort for feeds',
+                      title: l.postSorting,
+                      subtitle: l.defaultSortFeeds,
                       trailing:
                           _StaticBadge(label: settings.defaultPostSort.label),
                       onTap: () => _pickPostSort(context, settings),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.forum_outlined,
-                      title: 'Comment sorting',
-                      subtitle: 'Default sort for discussions',
+                      title: l.commentSorting,
+                      subtitle: l.defaultSortDiscussions,
                       trailing: _StaticBadge(
                           label: settings.defaultCommentSort.label),
                       onTap: () => _pickCommentSort(context, settings),
@@ -1536,38 +1576,38 @@ class _FeedSettingsPage extends StatelessWidget {
                   children: [
                     _SettingRow(
                       icon: Icons.visibility_outlined,
-                      title: 'Sensitive content',
+                      title: l.sensitiveContent,
                       subtitle: settings.nsfwMode.description,
                       trailing: _StaticBadge(label: settings.nsfwMode.label),
                       onTap: () => _pickNsfw(context, settings),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SwitchRow(
                       icon: Icons.blur_on_rounded,
-                      title: 'Blur images',
-                      subtitle: 'Blur post media until you tap it',
+                      title: l.blurImages,
+                      subtitle: l.blurImagesSubtitle,
                       value: settings.blurMedia,
                       onChanged: settings.setBlurMedia,
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.image_outlined,
-                      title: 'Load feed images',
+                      title: l.loadFeedImages,
                       subtitle: settings.feedImageMode.description,
                       trailing:
                           _StaticBadge(label: settings.feedImageMode.label),
                       onTap: () => _pickFeedImages(context, settings),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.aspect_ratio_rounded,
-                      title: 'Post image height',
+                      title: l.postImageHeight,
                       subtitle: settings.imageHeightMode.description,
                       trailing:
                           _StaticBadge(label: settings.imageHeightMode.label),
                       onTap: () => _pickOption<PostImageHeight>(
                         context,
-                        title: 'Post image height',
+                        title: l.postImageHeight,
                         values: PostImageHeight.values,
                         selected: settings.imageHeightMode,
                         label: (v) => v.label,
@@ -1575,11 +1615,11 @@ class _FeedSettingsPage extends StatelessWidget {
                         onSelected: settings.setImageHeightMode,
                       ),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SwitchRow(
                       icon: Icons.code_rounded,
-                      title: 'Inline markdown images',
-                      subtitle: 'Load images written in post and comment text',
+                      title: l.inlineMarkdownImages,
+                      subtitle: l.inlineMarkdownImagesSubtitle,
                       value: settings.inlineMarkdownImages,
                       onChanged: settings.setInlineMarkdownImages,
                     ),
@@ -1604,9 +1644,10 @@ class _GesturesSettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsController>();
+    final l = AppLocalizations.of(context);
     return Scaffold(
       appBar: DetailAppBar(
-        title: 'Gestures',
+        title: l.gestures,
         session: session,
         onProfile: onOpenProfile,
       ),
@@ -1614,7 +1655,7 @@ class _GesturesSettingsPage extends StatelessWidget {
         top: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
+            constraints: BoxConstraints(maxWidth: 720),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
               children: [
@@ -1622,82 +1663,81 @@ class _GesturesSettingsPage extends StatelessWidget {
                   children: [
                     _SwitchRow(
                       icon: Icons.swipe_rounded,
-                      title: 'Swipe actions',
-                      subtitle: 'Swipe posts and comments for quick actions',
+                      title: l.swipeActions,
+                      subtitle: l.swipeActionsSubtitle,
                       value: settings.swipeEnabled,
                       onChanged: settings.setSwipeEnabled,
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.arrow_forward_rounded,
-                      title: 'Swipe right on posts',
-                      subtitle: 'Action when swiping a post right',
+                      title: l.swipeRightPosts,
+                      subtitle: l.swipeRightSubtitle,
                       trailing:
                           _StaticBadge(label: settings.postSwipeRight.label),
                       onTap: () => _pickOption<SwipeAction>(
                         context,
-                        title: 'Swipe right on posts',
+                        title: l.swipeRightPosts,
                         values: SwipeAction.values,
                         selected: settings.postSwipeRight,
                         label: (v) => v.label,
                         onSelected: settings.setPostSwipeRight,
                       ),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.arrow_back_rounded,
-                      title: 'Swipe left on posts',
-                      subtitle: 'Action when swiping a post left',
+                      title: l.swipeLeftPosts,
+                      subtitle: l.swipeLeftSubtitle,
                       trailing:
                           _StaticBadge(label: settings.postSwipeLeft.label),
                       onTap: () => _pickOption<SwipeAction>(
                         context,
-                        title: 'Swipe left on posts',
+                        title: l.swipeLeftPosts,
                         values: SwipeAction.values,
                         selected: settings.postSwipeLeft,
                         label: (v) => v.label,
                         onSelected: settings.setPostSwipeLeft,
                       ),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.arrow_forward_rounded,
-                      title: 'Long swipe right',
-                      subtitle:
-                          'Action past the heavy threshold, swiping right',
+                      title: l.longSwipeRight,
+                      subtitle: l.longSwipeRightSubtitle,
                       trailing: _StaticBadge(
                         label: settings.postSwipeRightHeavy.label,
                       ),
                       onTap: () => _pickOption<SwipeAction>(
                         context,
-                        title: 'Long swipe right on posts',
+                        title: l.longSwipeRightPosts,
                         values: SwipeAction.values,
                         selected: settings.postSwipeRightHeavy,
                         label: (v) => v.label,
                         onSelected: settings.setPostSwipeRightHeavy,
                       ),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.arrow_back_rounded,
-                      title: 'Long swipe left',
-                      subtitle: 'Action past the heavy threshold, swiping left',
+                      title: l.longSwipeLeft,
+                      subtitle: l.longSwipeLeftSubtitle,
                       trailing: _StaticBadge(
                         label: settings.postSwipeLeftHeavy.label,
                       ),
                       onTap: () => _pickOption<SwipeAction>(
                         context,
-                        title: 'Long swipe left on posts',
+                        title: l.longSwipeLeftPosts,
                         values: SwipeAction.values,
                         selected: settings.postSwipeLeftHeavy,
                         label: (v) => v.label,
                         onSelected: settings.setPostSwipeLeftHeavy,
                       ),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SliderRow(
                       icon: Icons.touch_app_rounded,
-                      title: 'Light swipe distance',
+                      title: l.lightSwipeDistance,
                       value: '${settings.swipeLightPercent}%',
                       slider: Slider(
                         value: settings.swipeLightPercent.toDouble(),
@@ -1710,7 +1750,7 @@ class _GesturesSettingsPage extends StatelessWidget {
                     ),
                     _SliderRow(
                       icon: Icons.gesture_rounded,
-                      title: 'Heavy swipe distance',
+                      title: l.heavySwipeDistance,
                       value: '${settings.swipeHeavyPercent}%',
                       slider: Slider(
                         value: settings.swipeHeavyPercent.toDouble(),
@@ -1742,10 +1782,11 @@ class _NotificationsSettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsController>();
+    final l = AppLocalizations.of(context);
     final notifications = context.watch<NotificationController>();
     return Scaffold(
       appBar: DetailAppBar(
-        title: 'Notifications',
+        title: l.notifications,
         session: session,
         onProfile: onOpenProfile,
       ),
@@ -1753,7 +1794,7 @@ class _NotificationsSettingsPage extends StatelessWidget {
         top: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
+            constraints: BoxConstraints(maxWidth: 720),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
               children: [
@@ -1761,62 +1802,61 @@ class _NotificationsSettingsPage extends StatelessWidget {
                   children: [
                     _SwitchRow(
                       icon: Icons.notifications_active_outlined,
-                      title: 'Notifications',
-                      subtitle: 'Notify about replies, mentions and messages',
+                      title: l.notifications,
+                      subtitle: l.notificationsMasterSubtitle,
                       value: settings.notificationsEnabled,
                       onChanged: (value) =>
                           notifications.setNotificationsEnabled(value),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.schedule_rounded,
-                      title: 'Background check interval',
-                      subtitle: 'How often remmy checks for new activity',
+                      title: l.backgroundCheckInterval,
+                      subtitle: l.backgroundCheckSubtitle,
                       trailing: _StaticBadge(
                         label: settings.pollMinutes == 0
-                            ? 'Off'
+                            ? l.off
                             : 'Every ${settings.pollMinutes} min',
                       ),
                       onTap: () => _pickOption<int>(
                         context,
-                        title: 'Background check interval',
+                        title: l.backgroundCheckInterval,
                         values: const [0, 15, 30, 60],
                         selected: settings.pollMinutes,
-                        label: (v) => v == 0 ? 'Off' : 'Every $v minutes',
-                        subtitle: (v) => v == 0
-                            ? 'Only check while the app is open'
-                            : 'Android minimum is 15 minutes',
+                        label: (v) => v == 0 ? l.off : 'Every $v minutes',
+                        subtitle: (v) =>
+                            v == 0 ? l.onlyWhileOpen : l.androidMin15,
                         onSelected: settings.setPollMinutes,
                       ),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SwitchRow(
                       icon: Icons.reply_rounded,
-                      title: 'Replies',
-                      subtitle: 'Someone replied to your comment',
+                      title: l.notifReplies,
+                      subtitle: l.notifRepliesSubtitle,
                       value: settings.notifyReplies,
                       onChanged: settings.setNotifyReplies,
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SwitchRow(
                       icon: Icons.alternate_email_rounded,
-                      title: 'Mentions',
-                      subtitle: 'Someone mentioned you',
+                      title: l.notifMentions,
+                      subtitle: l.notifMentionsSubtitle,
                       value: settings.notifyMentions,
                       onChanged: settings.setNotifyMentions,
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SwitchRow(
                       icon: Icons.forum_outlined,
-                      title: 'Private messages',
-                      subtitle: 'New chat messages',
+                      title: l.notifMessages,
+                      subtitle: l.notifMessagesSubtitle,
                       value: settings.notifyMessages,
                       onChanged: settings.setNotifyMessages,
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SwitchRow(
                       icon: Icons.push_pin_outlined,
-                      title: 'UnifiedPush',
+                      title: l.unifiedPush,
                       subtitle: notifications.hasEndpoint
                           ? 'Registered${notifications.distributor == null ? '' : ' via ${notifications.distributor}'}'
                           : notifications.status,
@@ -1825,51 +1865,51 @@ class _NotificationsSettingsPage extends StatelessWidget {
                           notifications.setUnifiedPushEnabled(value),
                     ),
                     if (notifications.hasEndpoint) ...[
-                      const Divider(height: 1),
+                      Divider(height: 1),
                       _SettingRow(
                         icon: Icons.link_rounded,
-                        title: 'Push endpoint',
+                        title: l.pushEndpoint,
                         subtitle: notifications.endpoint!,
                         onTap: () {
                           Clipboard.setData(
                             ClipboardData(text: notifications.endpoint!),
                           );
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Endpoint copied')),
+                            SnackBar(content: Text(l.endpointCopied)),
                           );
                         },
                       ),
                     ],
                     if (settings.unifiedPushEnabled &&
                         !notifications.hasEndpoint) ...[
-                      const Divider(height: 1),
+                      Divider(height: 1),
                       _SettingRow(
                         icon: Icons.how_to_reg_rounded,
                         title: notifications.busy
                             ? 'Registering…'
-                            : 'Register with distributor',
+                            : l.registerDistributor,
                         subtitle: notifications.distributor == null
-                            ? 'No distributor selected yet'
+                            ? l.noDistributor
                             : 'Via ${notifications.distributor}',
                         onTap: notifications.busy
                             ? null
                             : () => notifications.registerUnifiedPush(),
                       ),
                     ],
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.public_rounded,
-                      title: 'Push gateway',
+                      title: l.pushGateway,
                       subtitle: settings.gatewayUrl.isEmpty
-                          ? 'Optional self-hosted gateway URL'
+                          ? l.optionalGateway
                           : settings.gatewayUrl,
                       onTap: () => _editGatewayUrl(context, settings),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.notifications_outlined,
-                      title: 'Send test notification',
-                      subtitle: 'Verify notifications are working',
+                      title: l.testNotification,
+                      subtitle: l.testNotificationSubtitle,
                       onTap: () => notifications.testNotification(),
                     ),
                   ],
@@ -1892,9 +1932,10 @@ class _DataSettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsController>();
+    final l = AppLocalizations.of(context);
     return Scaffold(
       appBar: DetailAppBar(
-        title: 'Data & privacy',
+        title: l.dataAndPrivacy,
         session: session,
         onProfile: onOpenProfile,
       ),
@@ -1902,7 +1943,7 @@ class _DataSettingsPage extends StatelessWidget {
         top: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
+            constraints: BoxConstraints(maxWidth: 720),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
               children: [
@@ -1910,25 +1951,25 @@ class _DataSettingsPage extends StatelessWidget {
                   children: [
                     _SettingRow(
                       icon: Icons.folder_outlined,
-                      title: 'Download folder',
+                      title: l.downloadFolder,
                       subtitle:
                           'Gallery/Pictures/${settings.downloadFolder} (images), '
                           'Movies/${settings.downloadFolder} (videos)',
                       trailing: _StaticBadge(label: settings.downloadFolder),
                       onTap: () => _editDownloadFolder(context, settings),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.cleaning_services_outlined,
-                      title: 'Clear cached data',
-                      subtitle: 'Community lists plus downloaded images',
+                      title: l.clearCachedData,
+                      subtitle: l.clearCachedDataSubtitle,
                       onTap: () => _clearCaches(context),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.restart_alt_rounded,
-                      title: 'Reset settings',
-                      subtitle: 'Restore every appearance and content default',
+                      title: l.resetSettings,
+                      subtitle: l.resetSettingsSubtitle,
                       onTap: () => _resetSettings(context, settings),
                     ),
                   ],
@@ -1937,16 +1978,15 @@ class _DataSettingsPage extends StatelessWidget {
                   children: [
                     _SettingRow(
                       icon: Icons.shield_outlined,
-                      title: 'Session storage',
-                      subtitle:
-                          'Android Keystore-backed secure storage; passwords are never saved',
+                      title: l.sessionStorage,
+                      subtitle: l.sessionStorageSubtitle,
                       onTap: () => _showPrivacy(context),
                     ),
-                    const Divider(height: 1),
-                    const _SettingRow(
+                    Divider(height: 1),
+                    _SettingRow(
                       icon: Icons.block_outlined,
-                      title: 'Tracking',
-                      subtitle: 'No analytics, telemetry or ad SDKs',
+                      title: l.tracking,
+                      subtitle: l.trackingSubtitle,
                     ),
                   ],
                 ),
@@ -1968,9 +2008,10 @@ class _AboutSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
       appBar: DetailAppBar(
-        title: 'About',
+        title: l.about,
         session: session,
         onProfile: onOpenProfile,
       ),
@@ -1978,7 +2019,7 @@ class _AboutSettingsPage extends StatelessWidget {
         top: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
+            constraints: BoxConstraints(maxWidth: 720),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
               children: [
@@ -1987,22 +2028,22 @@ class _AboutSettingsPage extends StatelessWidget {
                     _SettingRow(
                       icon: Icons.info_outline_rounded,
                       title: 'remmy',
-                      subtitle: 'A native Lemmy client for Android',
-                      trailing: const _StaticBadge(label: '1.1.0'),
+                      subtitle: l.nativeClientAndroid,
+                      trailing: _StaticBadge(label: '1.1.0'),
                       onTap: () => _showAbout(context),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.code_rounded,
-                      title: 'API',
-                      subtitle: 'Lemmy v3 REST API',
+                      title: l.apiText,
+                      subtitle: l.lemmyApiSubtitle,
                       onTap: () => _showAbout(context),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.open_in_new_rounded,
-                      title: 'Open instance website',
-                      subtitle: session.instanceUrl ?? 'No instance connected',
+                      title: l.openInstanceWebsite,
+                      subtitle: session.instanceUrl ?? l.noInstanceConnected,
                       onTap: session.instanceUrl == null
                           ? null
                           : () => _openInstanceSite(context, session),
