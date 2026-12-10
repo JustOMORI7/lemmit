@@ -2108,7 +2108,7 @@ class _AboutSettingsPage extends StatelessWidget {
                       icon: Icons.info_outline_rounded,
                       title: 'remmy',
                       subtitle: l.nativeClientAndroid,
-                      trailing: _StaticBadge(label: '1.1.0'),
+                      trailing: _StaticBadge(label: '1.2.0'),
                       onTap: () => _showAbout(context),
                     ),
                     Divider(height: 1),

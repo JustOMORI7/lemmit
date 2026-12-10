@@ -2950,6 +2950,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rules'**
   String get rules;
+
+  /// No description provided for @bold.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get bold;
+
+  /// No description provided for @italic.
+  ///
+  /// In en, this message translates to:
+  /// **'Italic'**
+  String get italic;
+
+  /// No description provided for @code.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get code;
+
+  /// No description provided for @strikethrough.
+  ///
+  /// In en, this message translates to:
+  /// **'Strikethrough'**
+  String get strikethrough;
+
+  /// No description provided for @linkAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get linkAction;
+
+  /// No description provided for @imageAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get imageAction;
+
+  /// No description provided for @addImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add image'**
+  String get addImage;
+
+  /// No description provided for @removeImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove image'**
+  String get removeImage;
+
+  /// No description provided for @gallerySource.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get gallerySource;
+
+  /// No description provided for @cameraSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get cameraSource;
+
+  /// No description provided for @linkTextLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Link text'**
+  String get linkTextLabel;
+
+  /// No description provided for @linkUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'URL'**
+  String get linkUrlLabel;
+
+  /// No description provided for @insertLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert link'**
+  String get insertLink;
+
+  /// No description provided for @imageAltHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Alt text (optional)'**
+  String get imageAltHint;
+
+  /// No description provided for @linkOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Link (optional)'**
+  String get linkOptional;
+
+  /// No description provided for @bodyOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Body (optional)'**
+  String get bodyOptional;
+
+  /// No description provided for @uploadingImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading image…'**
+  String get uploadingImage;
 }
 
 class _AppLocalizationsDelegate

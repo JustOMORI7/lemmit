@@ -621,5 +621,22 @@
   "showMore": "Show more",
   "commentOptions": "Comment options",
   "sortPosts": "Sort posts",
-  "rules": "Rules"
+  "rules": "Rules",
+  "bold": "Bold",
+  "italic": "Italic",
+  "code": "Code",
+  "strikethrough": "Strikethrough",
+  "linkAction": "Link",
+  "imageAction": "Image",
+  "addImage": "Add image",
+  "removeImage": "Remove image",
+  "gallerySource": "Gallery",
+  "cameraSource": "Camera",
+  "linkTextLabel": "Link text",
+  "linkUrlLabel": "URL",
+  "insertLink": "Insert link",
+  "imageAltHint": "Alt text (optional)",
+  "linkOptional": "Link (optional)",
+  "bodyOptional": "Body (optional)",
+  "uploadingImage": "Uploading image…"
 }

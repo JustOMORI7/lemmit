@@ -1532,4 +1532,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rules => 'Rules';
+
+  @override
+  String get bold => 'Bold';
+
+  @override
+  String get italic => 'Italic';
+
+  @override
+  String get code => 'Code';
+
+  @override
+  String get strikethrough => 'Strikethrough';
+
+  @override
+  String get linkAction => 'Link';
+
+  @override
+  String get imageAction => 'Image';
+
+  @override
+  String get addImage => 'Add image';
+
+  @override
+  String get removeImage => 'Remove image';
+
+  @override
+  String get gallerySource => 'Gallery';
+
+  @override
+  String get cameraSource => 'Camera';
+
+  @override
+  String get linkTextLabel => 'Link text';
+
+  @override
+  String get linkUrlLabel => 'URL';
+
+  @override
+  String get insertLink => 'Insert link';
+
+  @override
+  String get imageAltHint => 'Alt text (optional)';
+
+  @override
+  String get linkOptional => 'Link (optional)';
+
+  @override
+  String get bodyOptional => 'Body (optional)';
+
+  @override
+  String get uploadingImage => 'Uploading image…';
 }

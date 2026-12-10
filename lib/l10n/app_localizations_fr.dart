@@ -1556,4 +1556,55 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get rules => 'Règles';
+
+  @override
+  String get bold => 'Gras';
+
+  @override
+  String get italic => 'Italique';
+
+  @override
+  String get code => 'Code';
+
+  @override
+  String get strikethrough => 'Barré';
+
+  @override
+  String get linkAction => 'Lien';
+
+  @override
+  String get imageAction => 'Image';
+
+  @override
+  String get addImage => 'Ajouter une image';
+
+  @override
+  String get removeImage => 'Retirer l\'image';
+
+  @override
+  String get gallerySource => 'Galerie';
+
+  @override
+  String get cameraSource => 'Caméra';
+
+  @override
+  String get linkTextLabel => 'Texte du lien';
+
+  @override
+  String get linkUrlLabel => 'URL';
+
+  @override
+  String get insertLink => 'Insérer le lien';
+
+  @override
+  String get imageAltHint => 'Texte alternatif (optionnel)';
+
+  @override
+  String get linkOptional => 'Lien (optionnel)';
+
+  @override
+  String get bodyOptional => 'Contenu (optionnel)';
+
+  @override
+  String get uploadingImage => 'Téléversement de l\'image…';
 }

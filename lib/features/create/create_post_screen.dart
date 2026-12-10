@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -13,6 +14,7 @@ import '../../data/models/enums.dart';
 import '../../data/models/post.dart';
 import '../../data/repositories/lemmy_repository.dart';
 import '../../widgets/avatars.dart';
+import '../../widgets/markdown_toolbar.dart';
 import '../../widgets/state_views.dart';
 import '../auth/auth_gate.dart';
 import '../post/post_detail_screen.dart';
@@ -57,6 +59,38 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     );
     if (selected != null && mounted) {
       setState(() => _community = selected);
+    }
+  }
+
+  bool _attachingImage = false;
+
+  static bool _isImageUrl(String value) {
+    final path = (Uri.tryParse(value.trim())?.path ?? '').toLowerCase();
+    return path.endsWith('.jpg') ||
+        path.endsWith('.jpeg') ||
+        path.endsWith('.png') ||
+        path.endsWith('.gif') ||
+        path.endsWith('.webp') ||
+        path.endsWith('.avif') ||
+        path.contains('/pictrs/image/');
+  }
+
+  Future<void> _attachImage() async {
+    if (_attachingImage) return;
+    setState(() => _attachingImage = true);
+    try {
+      final url = await pickAndUploadImage(context);
+      if (!mounted) return;
+      _url.text = url;
+    } on Object catch (error) {
+      if (!mounted || isUploadCancelled(error)) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(friendlyLocalized(AppLocalizations.of(context), error)),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _attachingImage = false);
     }
   }
 
@@ -242,9 +276,20 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                   autocorrect: false,
                   enableSuggestions: false,
                   decoration: InputDecoration(
-                    labelText: 'Link (optional)',
+                    labelText: l.linkOptional,
                     hintText: 'https://example.com/article',
                     prefixIcon: Icon(Icons.link_rounded, size: 20),
+                    suffixIcon: IconButton(
+                      tooltip: l.addImage,
+                      onPressed: _attachingImage ? null : _attachImage,
+                      icon: _attachingImage
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.image_outlined, size: 20),
+                    ),
                   ),
                   validator: (value) {
                     final text = value?.trim() ?? '';
@@ -262,6 +307,51 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                     return null;
                   },
                 ),
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _url,
+                  builder: (context, value, _) {
+                    final text = value.text.trim();
+                    if (text.isEmpty || !_isImageUrl(text)) {
+                      return const SizedBox.shrink();
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Stack(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: CachedNetworkImage(
+                              imageUrl: text,
+                              height: 150,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                              filterQuality: FilterQuality.high,
+                              placeholder: (context, url) => Container(
+                                height: 150,
+                                color: context.colors.surfaceRaised,
+                              ),
+                              errorWidget: (context, url, error) =>
+                                  const SizedBox.shrink(),
+                            ),
+                          ),
+                          Positioned(
+                            top: 6,
+                            right: 6,
+                            child: IconButton(
+                              tooltip: l.removeImage,
+                              onPressed: () => _url.clear(),
+                              style: IconButton.styleFrom(
+                                backgroundColor: context.colors.background
+                                    .withValues(alpha: 0.7),
+                              ),
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
                 SizedBox(height: 14),
                 TextFormField(
                   controller: _body,
@@ -276,11 +366,13 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                     height: 1.5,
                   ),
                   decoration: InputDecoration(
-                    labelText: 'Body (optional)',
+                    labelText: l.bodyOptional,
                     hintText: l.markdownSupported,
                     alignLabelWithHint: true,
                   ),
                 ),
+                const SizedBox(height: 6),
+                MarkdownToolbar(controller: _body, enabled: !_submitting),
                 const SizedBox(height: 14),
                 Container(
                   padding: const EdgeInsets.all(12),

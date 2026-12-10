@@ -621,5 +621,22 @@
   "showMore": "もっと表示",
   "commentOptions": "コメントオプション",
   "sortPosts": "投稿を並び替え",
-  "rules": "ルール"
+  "rules": "ルール",
+  "bold": "太字",
+  "italic": "斜体",
+  "code": "コード",
+  "strikethrough": "打ち消し",
+  "linkAction": "リンク",
+  "imageAction": "画像",
+  "addImage": "画像を追加",
+  "removeImage": "画像を削除",
+  "gallerySource": "ギャラリー",
+  "cameraSource": "カメラ",
+  "linkTextLabel": "リンクテキスト",
+  "linkUrlLabel": "URL",
+  "insertLink": "リンクを挿入",
+  "imageAltHint": "代替テキスト（任意）",
+  "linkOptional": "リンク（任意）",
+  "bodyOptional": "本文（任意）",
+  "uploadingImage": "画像をアップロード中…"
 }

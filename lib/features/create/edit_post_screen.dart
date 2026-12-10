@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -8,6 +9,7 @@ import '../../core/theme/app_colors.dart';
 import '../../data/models/post.dart';
 import '../../data/repositories/lemmy_repository.dart';
 import '../../widgets/avatars.dart';
+import '../../widgets/markdown_toolbar.dart';
 import '../../widgets/state_views.dart';
 import '../profile/profile_screen.dart';
 import '../shell/remmy_app_bar.dart';
@@ -46,6 +48,38 @@ class _EditPostScreenState extends State<EditPostScreen> {
     _body.dispose();
     _url.dispose();
     super.dispose();
+  }
+
+  bool _attachingImage = false;
+
+  static bool _isImageUrl(String value) {
+    final path = (Uri.tryParse(value.trim())?.path ?? '').toLowerCase();
+    return path.endsWith('.jpg') ||
+        path.endsWith('.jpeg') ||
+        path.endsWith('.png') ||
+        path.endsWith('.gif') ||
+        path.endsWith('.webp') ||
+        path.endsWith('.avif') ||
+        path.contains('/pictrs/image/');
+  }
+
+  Future<void> _attachImage() async {
+    if (_attachingImage) return;
+    setState(() => _attachingImage = true);
+    try {
+      final url = await pickAndUploadImage(context);
+      if (!mounted) return;
+      _url.text = url;
+    } on Object catch (error) {
+      if (!mounted || isUploadCancelled(error)) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(friendlyLocalized(AppLocalizations.of(context), error)),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _attachingImage = false);
+    }
   }
 
   Future<void> _save() async {
@@ -166,7 +200,63 @@ class _EditPostScreenState extends State<EditPostScreen> {
                   decoration: InputDecoration(
                     labelText: l.urlOptionalLabel,
                     hintText: 'https://…',
+                    suffixIcon: IconButton(
+                      tooltip: l.addImage,
+                      onPressed: _attachingImage ? null : _attachImage,
+                      icon: _attachingImage
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.image_outlined, size: 20),
+                    ),
                   ),
+                ),
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _url,
+                  builder: (context, value, _) {
+                    final text = value.text.trim();
+                    if (text.isEmpty || !_isImageUrl(text)) {
+                      return const SizedBox.shrink();
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Stack(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: CachedNetworkImage(
+                              imageUrl: text,
+                              height: 150,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                              filterQuality: FilterQuality.high,
+                              placeholder: (context, url) => Container(
+                                height: 150,
+                                color: context.colors.surfaceRaised,
+                              ),
+                              errorWidget: (context, url, error) =>
+                                  const SizedBox.shrink(),
+                            ),
+                          ),
+                          Positioned(
+                            top: 6,
+                            right: 6,
+                            child: IconButton(
+                              tooltip: l.removeImage,
+                              onPressed: () => _url.clear(),
+                              style: IconButton.styleFrom(
+                                backgroundColor: context.colors.background
+                                    .withValues(alpha: 0.7),
+                              ),
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
                 SizedBox(height: 6),
                 TextField(
@@ -180,7 +270,9 @@ class _EditPostScreenState extends State<EditPostScreen> {
                     alignLabelWithHint: true,
                   ),
                 ),
-                SizedBox(height: 6),
+                const SizedBox(height: 6),
+                MarkdownToolbar(controller: _body, enabled: !_saving),
+                const SizedBox(height: 6),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(l.markAsNsfw),

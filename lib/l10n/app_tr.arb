@@ -621,5 +621,22 @@
   "showMore": "Daha fazla göster",
   "commentOptions": "Yorum seçenekleri",
   "sortPosts": "Gönderileri sırala",
-  "rules": "Kurallar"
+  "rules": "Kurallar",
+  "bold": "Kalın",
+  "italic": "İtalik",
+  "code": "Kod",
+  "strikethrough": "Üstü çizili",
+  "linkAction": "Bağlantı",
+  "imageAction": "Görsel",
+  "addImage": "Görsel ekle",
+  "removeImage": "Görseli kaldır",
+  "gallerySource": "Galeri",
+  "cameraSource": "Kamera",
+  "linkTextLabel": "Bağlantı metni",
+  "linkUrlLabel": "URL",
+  "insertLink": "Bağlantıyı ekle",
+  "imageAltHint": "Alt metin (isteğe bağlı)",
+  "linkOptional": "Bağlantı (isteğe bağlı)",
+  "bodyOptional": "İçerik (isteğe bağlı)",
+  "uploadingImage": "Görsel yükleniyor…"
 }

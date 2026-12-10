@@ -1489,4 +1489,55 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get rules => 'ルール';
+
+  @override
+  String get bold => '太字';
+
+  @override
+  String get italic => '斜体';
+
+  @override
+  String get code => 'コード';
+
+  @override
+  String get strikethrough => '打ち消し';
+
+  @override
+  String get linkAction => 'リンク';
+
+  @override
+  String get imageAction => '画像';
+
+  @override
+  String get addImage => '画像を追加';
+
+  @override
+  String get removeImage => '画像を削除';
+
+  @override
+  String get gallerySource => 'ギャラリー';
+
+  @override
+  String get cameraSource => 'カメラ';
+
+  @override
+  String get linkTextLabel => 'リンクテキスト';
+
+  @override
+  String get linkUrlLabel => 'URL';
+
+  @override
+  String get insertLink => 'リンクを挿入';
+
+  @override
+  String get imageAltHint => '代替テキスト（任意）';
+
+  @override
+  String get linkOptional => 'リンク（任意）';
+
+  @override
+  String get bodyOptional => '本文（任意）';
+
+  @override
+  String get uploadingImage => '画像をアップロード中…';
 }

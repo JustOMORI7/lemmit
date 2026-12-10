@@ -1537,4 +1537,55 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get rules => 'Kurallar';
+
+  @override
+  String get bold => 'Kalın';
+
+  @override
+  String get italic => 'İtalik';
+
+  @override
+  String get code => 'Kod';
+
+  @override
+  String get strikethrough => 'Üstü çizili';
+
+  @override
+  String get linkAction => 'Bağlantı';
+
+  @override
+  String get imageAction => 'Görsel';
+
+  @override
+  String get addImage => 'Görsel ekle';
+
+  @override
+  String get removeImage => 'Görseli kaldır';
+
+  @override
+  String get gallerySource => 'Galeri';
+
+  @override
+  String get cameraSource => 'Kamera';
+
+  @override
+  String get linkTextLabel => 'Bağlantı metni';
+
+  @override
+  String get linkUrlLabel => 'URL';
+
+  @override
+  String get insertLink => 'Bağlantıyı ekle';
+
+  @override
+  String get imageAltHint => 'Alt metin (isteğe bağlı)';
+
+  @override
+  String get linkOptional => 'Bağlantı (isteğe bağlı)';
+
+  @override
+  String get bodyOptional => 'İçerik (isteğe bağlı)';
+
+  @override
+  String get uploadingImage => 'Görsel yükleniyor…';
 }

@@ -21,6 +21,7 @@ import '../../data/repositories/lemmy_repository.dart';
 import '../../widgets/action_pills.dart';
 import '../../widgets/avatars.dart';
 import '../../widgets/deletion_label.dart';
+import '../../widgets/markdown_toolbar.dart';
 import '../../widgets/markdown_view.dart';
 import '../../widgets/nsfw_badge.dart';
 import '../../widgets/post_media.dart';
@@ -784,6 +785,13 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                           ),
                         ),
                       ],
+                    ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: MarkdownToolbar(
+                        controller: _composer,
+                        enabled: !_sending,
+                      ),
                     ),
                   ],
                 ),

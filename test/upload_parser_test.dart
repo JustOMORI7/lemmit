@@ -21,9 +21,10 @@ void main() {
     });
 
     test('returns null for malformed or empty responses', () {
-      expect(ApiClient.parsePictrsUploadResponse('', 'https://x.example'),
-          isNull);
-      expect(ApiClient.parsePictrsUploadResponse('not json', 'https://x.example'),
+      expect(
+          ApiClient.parsePictrsUploadResponse('', 'https://x.example'), isNull);
+      expect(
+          ApiClient.parsePictrsUploadResponse('not json', 'https://x.example'),
           isNull);
       expect(ApiClient.parsePictrsUploadResponse('{}', 'https://x.example'),
           isNull);
