@@ -119,6 +119,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
           postId: post.post.id,
           initialPost: post,
           onPostChanged: _controller.replacePost,
+          onPostDeleted: _controller.removePost,
         ),
       ),
     );
@@ -465,6 +466,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                     post: post,
                     session: session,
                     sensitiveBlur: policy.shouldBlurPost(post),
+                    onPostChanged: _controller.replacePost,
+                    onPostDeleted: _controller.removePost,
                     onOpen: () => _openPost(post),
                     onComments: () => _openPost(post),
                     onCommunityTap: () => _openCommunity(

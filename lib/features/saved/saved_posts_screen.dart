@@ -88,6 +88,7 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
           postId: post.post.id,
           initialPost: post,
           onPostChanged: feed?.replacePost,
+          onPostDeleted: feed?.removePost,
         ),
       ),
     );
@@ -253,6 +254,8 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
                       post: post,
                       session: context.read<SessionController>(),
                       sensitiveBlur: policy.shouldBlurPost(post),
+                      onPostChanged: feed.replacePost,
+                      onPostDeleted: feed.removePost,
                       onOpen: () => _openPost(post),
                       onComments: () => _openPost(post),
                       onCommunityTap: () => _openCommunity(post),

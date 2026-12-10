@@ -197,6 +197,46 @@ class CommentsController extends BaseController {
     }
   }
 
+  CommentView? findById(int id) => _find(id);
+
+  Future<void> edit(CommentView comment, String content) async {
+    if (!_session.isAuthenticated) {
+      throw const ApiException('Sign in to edit comments.');
+    }
+    final current = _find(comment.comment.id) ?? comment;
+    final editedComment = current.comment.copyWith(
+      content: content.trim(),
+    );
+    _replace(current.copyWith(comment: editedComment));
+    try {
+      final updated =
+          await _repository.editComment(comment.comment.id, content);
+      _replace(updated);
+    } on Object {
+      _replace(current);
+      rethrow;
+    }
+  }
+
+  Future<void> delete(CommentView comment) async {
+    if (!_session.isAuthenticated) {
+      throw const ApiException('Sign in to delete comments.');
+    }
+    final savedRaw = List<CommentView>.of(_raw);
+    final savedRoots = _roots;
+    _raw = _raw.where((v) => v.comment.id != comment.comment.id).toList();
+    _roots = _buildTree(_raw);
+    notifySafely();
+    try {
+      await _repository.deleteComment(comment.comment.id);
+    } on Object {
+      _raw = savedRaw;
+      _roots = savedRoots;
+      notifySafely();
+      rethrow;
+    }
+  }
+
   Future<CommentView> reply({
     required String content,
     required int postId,

@@ -88,6 +88,7 @@ class HomeScreenState extends State<HomeScreen>
           postId: post.post.id,
           initialPost: post,
           onPostChanged: _controller.replacePost,
+          onPostDeleted: _controller.removePost,
         ),
       ),
     );
@@ -274,6 +275,8 @@ class HomeScreenState extends State<HomeScreen>
                   post: post,
                   session: context.read<SessionController>(),
                   sensitiveBlur: policy.shouldBlurPost(post),
+                  onPostChanged: _controller.replacePost,
+                  onPostDeleted: _controller.removePost,
                   onOpen: () => _openPost(post),
                   onComments: () => _openPost(post),
                   onCommunityTap: () => _openCommunity(post),

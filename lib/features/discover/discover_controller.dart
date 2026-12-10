@@ -276,6 +276,32 @@ class DiscoverController extends BaseController {
 
   bool _isCurrent(String text) => _query.trim() == text;
 
+  bool removePost(int postId) {
+    final index = _posts.indexWhere((post) => post.post.id == postId);
+    if (index == -1) return false;
+    _posts.removeAt(index);
+    notifySafely();
+    return true;
+  }
+
+  Future<void> deletePost(PostView post) async {
+    final index = _posts.indexWhere((p) => p.post.id == post.post.id);
+    PostView? removed;
+    if (index >= 0) {
+      removed = _posts.removeAt(index);
+      notifySafely();
+    }
+    try {
+      await _repository.deletePost(post.post.id);
+    } on Object {
+      if (removed != null) {
+        _posts.insert(index.clamp(0, _posts.length), removed);
+        notifySafely();
+      }
+      rethrow;
+    }
+  }
+
   void replacePost(PostView updated) {
     final index = _posts.indexWhere((post) => post.post.id == updated.post.id);
     if (index == -1) return;

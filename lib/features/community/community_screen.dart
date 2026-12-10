@@ -191,6 +191,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           postId: post.post.id,
           initialPost: post,
           onPostChanged: _feed?.replacePost,
+          onPostDeleted: _feed?.removePost,
         ),
       ),
     );
@@ -385,6 +386,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
               post: post,
               session: session,
               sensitiveBlur: policy.shouldBlurPost(post),
+              onPostChanged: feed.replacePost,
+              onPostDeleted: feed.removePost,
               onOpen: () => _openPost(post),
               onComments: () => _openPost(post),
               onCommunityTap: () {},

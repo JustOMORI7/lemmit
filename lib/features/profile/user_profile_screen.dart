@@ -168,6 +168,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             if (index == -1) return;
             setState(() => _posts[index] = updated);
           },
+          onPostDeleted: _removeLocalPost,
         ),
       ),
     );
@@ -322,6 +323,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     );
   }
 
+  void _replaceLocalPost(PostView updated) {
+    final index = _posts.indexWhere((p) => p.post.id == updated.post.id);
+    if (index == -1) return;
+    setState(() => _posts[index] = updated);
+  }
+
+  void _removeLocalPost(int postId) {
+    final index = _posts.indexWhere((p) => p.post.id == postId);
+    if (index == -1) return;
+    setState(() => _posts.removeAt(index));
+  }
+
   List<Widget> _buildPosts(SessionController session) {
     final policy = ContentPolicy.of(context);
     final posts = policy.visiblePosts(_posts);
@@ -355,6 +368,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             post: post,
             session: session,
             sensitiveBlur: policy.shouldBlurPost(post),
+            onPostChanged: _replaceLocalPost,
+            onPostDeleted: _removeLocalPost,
             onOpen: () => _openPost(post.post.id, post),
             onComments: () => _openPost(post.post.id, post),
             onCommunityTap: () {},

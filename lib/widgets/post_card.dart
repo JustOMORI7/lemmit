@@ -1,11 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import '../core/settings/app_settings.dart';
 import '../core/settings/settings_controller.dart';
 import '../core/theme/app_colors.dart';
 import '../core/utils/relative_time.dart';
+import '../core/api/api_exception.dart';
 import '../data/models/post.dart';
+import '../data/repositories/lemmy_repository.dart';
+import '../features/create/edit_post_screen.dart';
 import '../features/shell/session_controller.dart';
 import 'action_pills.dart';
 import 'avatars.dart';
@@ -28,6 +32,8 @@ class PostCard extends StatelessWidget {
     this.onSave,
     this.session,
     this.sensitiveBlur = false,
+    this.onPostChanged,
+    this.onPostDeleted,
   });
 
   final PostView post;
@@ -39,6 +45,8 @@ class PostCard extends StatelessWidget {
   final VoidCallback? onSave;
   final SessionController? session;
   final bool sensitiveBlur;
+  final ValueChanged<PostView>? onPostChanged;
+  final ValueChanged<int>? onPostDeleted;
 
   SwipeActionSpec? _specFor(SwipeAction action) {
     switch (action) {
@@ -175,6 +183,9 @@ class PostCard extends StatelessWidget {
                 post: post,
                 instanceBase: instanceBase,
                 onSave: onSave,
+                isOwn: session?.myUser?.person.id == post.creator.id,
+                onPostChanged: onPostChanged,
+                onPostDeleted: onPostDeleted,
               ),
             ],
           ),
@@ -382,11 +393,57 @@ class _PostMenu extends StatelessWidget {
     required this.post,
     required this.instanceBase,
     this.onSave,
+    this.isOwn = false,
+    this.onPostChanged,
+    this.onPostDeleted,
   });
 
   final PostView post;
   final String instanceBase;
   final VoidCallback? onSave;
+  final bool isOwn;
+  final ValueChanged<PostView>? onPostChanged;
+  final ValueChanged<int>? onPostDeleted;
+
+  Future<void> _edit(BuildContext context) async {
+    final updated = await Navigator.of(context).push<PostView>(
+      MaterialPageRoute(builder: (_) => EditPostScreen(post: post)),
+    );
+    if (updated != null) onPostChanged?.call(updated);
+  }
+
+  Future<void> _delete(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete this post?'),
+        content: const Text(
+          'Your post will be permanently deleted. This cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    try {
+      await context.read<LemmyRepository>().deletePost(post.post.id);
+      if (!context.mounted) return;
+      onPostDeleted?.call(post.post.id);
+    } on Object catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ApiException.friendly(error))),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -398,6 +455,10 @@ class _PostMenu extends StatelessWidget {
       constraints: const BoxConstraints(minWidth: 190),
       onSelected: (value) {
         switch (value) {
+          case 'edit':
+            _edit(context);
+          case 'delete':
+            _delete(context);
           case 'save':
             onSave?.call();
           case 'copy':
@@ -415,6 +476,22 @@ class _PostMenu extends StatelessWidget {
         }
       },
       itemBuilder: (context) => [
+        if (isOwn) ...[
+          const PopupMenuItem(
+            value: 'edit',
+            child: _MenuRow(
+              icon: Icons.edit_outlined,
+              label: 'Edit post',
+            ),
+          ),
+          const PopupMenuItem(
+            value: 'delete',
+            child: _MenuRow(
+              icon: Icons.delete_outline_rounded,
+              label: 'Delete post',
+            ),
+          ),
+        ],
         PopupMenuItem(
           value: 'save',
           enabled: onSave != null,

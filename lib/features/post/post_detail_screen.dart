@@ -25,6 +25,7 @@ import '../../widgets/sensitive_reveal.dart';
 import '../../widgets/swipe_actions.dart';
 import '../../widgets/state_views.dart';
 import '../auth/auth_gate.dart';
+import '../create/edit_post_screen.dart';
 import '../community/community_screen.dart';
 import '../profile/profile_screen.dart';
 import '../profile/user_profile_screen.dart';
@@ -38,11 +39,13 @@ class PostDetailScreen extends StatefulWidget {
     required this.postId,
     this.initialPost,
     this.onPostChanged,
+    this.onPostDeleted,
   });
 
   final int postId;
   final PostView? initialPost;
   final ValueChanged<PostView>? onPostChanged;
+  final ValueChanged<int>? onPostDeleted;
 
   @override
   State<PostDetailScreen> createState() => _PostDetailScreenState();
@@ -66,6 +69,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   bool _loadingPost = false;
   Object? _postError;
   int? _replyToId;
+  CommentView? _editingComment;
   String? _replyToName;
   bool _sending = false;
 
@@ -226,12 +230,118 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     _composerFocus.unfocus();
   }
 
+  void _startEdit(CommentView comment) {
+    setState(() {
+      _editingComment = comment;
+      _replyToId = null;
+      _replyToName = null;
+      _composer.text = comment.comment.content;
+    });
+    _composerFocus.requestFocus();
+  }
+
+  void _cancelEdit() {
+    setState(() {
+      _editingComment = null;
+      _composer.clear();
+    });
+    _composerFocus.unfocus();
+  }
+
+  Future<void> _deleteComment(CommentView comment) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete this comment?'),
+        content: const Text(
+          'Your comment will be permanently deleted. This cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    if (_editingComment?.comment.id == comment.comment.id) _cancelEdit();
+    try {
+      await _comments.delete(comment);
+      if (!mounted) return;
+      final post = _post;
+      if (post != null) {
+        _applyPost(
+          post.copyWith(
+            counts: post.counts.copyWith(
+              comments: (post.counts.comments - 1).clamp(0, 1 << 30),
+            ),
+          ),
+        );
+      }
+    } on Object catch (error) {
+      _showError(error);
+    }
+  }
+
+  Future<void> _editOwnPost() async {
+    final post = _post;
+    if (post == null) return;
+    final updated = await Navigator.of(context).push<PostView>(
+      MaterialPageRoute(builder: (_) => EditPostScreen(post: post)),
+    );
+    if (updated != null && mounted) _applyPost(updated);
+  }
+
+  Future<void> _deleteOwnPost() async {
+    final post = _post;
+    if (post == null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete this post?'),
+        content: const Text(
+          'Your post will be permanently deleted. This cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await context.read<LemmyRepository>().deletePost(post.post.id);
+      if (!mounted) return;
+      widget.onPostDeleted?.call(post.post.id);
+      Navigator.of(context).pop();
+    } on Object catch (error) {
+      _showError(error);
+    }
+  }
+
   Future<void> _send() async {
     final text = _composer.text.trim();
     if (text.isEmpty || _sending) return;
     if (!await _ensureSignedIn('comment') || !mounted) return;
     setState(() => _sending = true);
     try {
+      if (_editingComment != null) {
+        await _comments.edit(_editingComment!, text);
+        if (!mounted) return;
+        _cancelEdit();
+        return;
+      }
       await _comments.reply(
         content: text,
         postId: widget.postId,
@@ -326,6 +436,28 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
         session: session,
         onProfile: _openProfile,
         actions: [
+          if (_post != null && session.myUser?.person.id == _post!.creator.id)
+            PopupMenuButton<String>(
+              tooltip: 'Post options',
+              icon: const Icon(Icons.more_horiz_rounded, size: 21),
+              onSelected: (value) {
+                if (value == 'edit') {
+                  _editOwnPost();
+                } else if (value == 'delete') {
+                  _deleteOwnPost();
+                }
+              },
+              itemBuilder: (context) => const [
+                PopupMenuItem(
+                  value: 'edit',
+                  child: Text('Edit post'),
+                ),
+                PopupMenuItem(
+                  value: 'delete',
+                  child: Text('Delete post'),
+                ),
+              ],
+            ),
           IconButton(
             tooltip: 'Refresh',
             onPressed: () {
@@ -463,6 +595,10 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                       onVote: (direction) =>
                           _voteComment(row.node.view, direction),
                       onReply: () => _startReply(row.node.view),
+                      isOwn:
+                          session.myUser?.person.id == row.node.view.creator.id,
+                      onEdit: () => _startEdit(row.node.view),
+                      onDelete: () => _deleteComment(row.node.view),
                       onSave: () => _saveComment(row.node.view),
                       onUser: () => Navigator.of(context).push<void>(
                         MaterialPageRoute(
@@ -510,7 +646,41 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (_replyToName != null)
+                    if (_editingComment != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.edit_outlined,
+                              size: 15,
+                              color: context.colors.accent,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                'Editing your comment',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: context.colors.textMuted,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                            ),
+                            InkResponse(
+                              onTap: _cancelEdit,
+                              radius: 16,
+                              child: Icon(
+                                Icons.close_rounded,
+                                size: 16,
+                                color: context.colors.textMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    else if (_replyToName != null)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 6),
                         child: Row(
@@ -1052,6 +1222,9 @@ class _CommentTile extends StatelessWidget {
     required this.onUser,
     required this.instanceBase,
     required this.isPostAuthor,
+    this.isOwn = false,
+    this.onEdit,
+    this.onDelete,
   });
 
   final CommentNode node;
@@ -1064,6 +1237,9 @@ class _CommentTile extends StatelessWidget {
   final VoidCallback onUser;
   final String instanceBase;
   final bool isPostAuthor;
+  final bool isOwn;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {

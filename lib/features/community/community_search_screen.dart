@@ -169,6 +169,10 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
     }
   }
 
+  void _removePost(int postId) {
+    setState(() => _posts.removeWhere((p) => p.post.id == postId));
+  }
+
   void _replacePost(PostView updated) {
     final index = _posts.indexWhere((p) => p.post.id == updated.post.id);
     if (index == -1) return;
@@ -236,6 +240,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
           postId: post.post.id,
           initialPost: post,
           onPostChanged: _replacePost,
+          onPostDeleted: _removePost,
         ),
       ),
     );
@@ -401,6 +406,8 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
               post: post,
               session: session,
               sensitiveBlur: policy.shouldBlurPost(post),
+              onPostChanged: _replacePost,
+              onPostDeleted: _removePost,
               onOpen: () => _openPost(post),
               onComments: () => _openPost(post),
               onCommunityTap: () {},

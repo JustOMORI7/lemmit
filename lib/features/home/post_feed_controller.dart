@@ -142,6 +142,35 @@ class PostFeedController extends BaseController {
     _loadMoreError = null;
   }
 
+  bool removePost(int postId) {
+    final index = _posts.indexWhere((post) => post.post.id == postId);
+    if (index == -1) return false;
+    _posts.removeAt(index);
+    _seenIds.remove(postId);
+    notifySafely();
+    return true;
+  }
+
+  Future<void> deletePost(PostView post) async {
+    final index = _posts.indexWhere((p) => p.post.id == post.post.id);
+    PostView? removed;
+    if (index >= 0) {
+      removed = _posts.removeAt(index);
+      _seenIds.remove(post.post.id);
+      notifySafely();
+    }
+    try {
+      await _repository.deletePost(post.post.id);
+    } on Object {
+      if (removed != null) {
+        _posts.insert(index.clamp(0, _posts.length), removed);
+        _seenIds.add(post.post.id);
+        notifySafely();
+      }
+      rethrow;
+    }
+  }
+
   void replacePost(PostView updated) {
     final index = _posts.indexWhere((post) => post.post.id == updated.post.id);
     if (index == -1) return;

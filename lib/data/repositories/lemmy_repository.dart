@@ -297,6 +297,50 @@ class LemmyRepository {
     return PostView.fromJson(jsonMap(json['post_view']));
   }
 
+  Future<PostView> editPost({
+    required int postId,
+    required String name,
+    String? body,
+    String? url,
+    bool? nsfw,
+  }) async {
+    final json = await _api.put(
+      '/api/v3/post',
+      body: <String, Object?>{
+        'post_id': postId,
+        'name': name.trim(),
+        if (body != null) 'body': body,
+        if (url != null) 'url': url,
+        if (nsfw != null) 'nsfw': nsfw,
+      },
+    );
+    return PostView.fromJson(jsonMap(json['post_view']));
+  }
+
+  Future<PostView> deletePost(int postId) async {
+    final json = await _api.post(
+      '/api/v3/post/delete',
+      body: {'post_id': postId, 'deleted': true},
+    );
+    return PostView.fromJson(jsonMap(json['post_view']));
+  }
+
+  Future<CommentView> editComment(int commentId, String content) async {
+    final json = await _api.put(
+      '/api/v3/comment',
+      body: {'comment_id': commentId, 'content': content.trim()},
+    );
+    return CommentView.fromJson(jsonMap(json['comment_view']));
+  }
+
+  Future<CommentView> deleteComment(int commentId) async {
+    final json = await _api.post(
+      '/api/v3/comment/delete',
+      body: {'comment_id': commentId, 'deleted': true},
+    );
+    return CommentView.fromJson(jsonMap(json['comment_view']));
+  }
+
   Future<CommentView> createComment({
     required int postId,
     required String content,

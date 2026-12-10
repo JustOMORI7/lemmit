@@ -26,12 +26,27 @@ class Comment {
   final String apId;
   final bool isRemoved;
 
-  /// True when a moderator removed this comment.
+  /// True when the author deleted this comment.
   final bool isDeleted;
 
-  /// True when the author deleted this comment.
+  /// True when distinguished by a moderator.
   final bool isDistinguished;
   final DateTime? published;
+
+  Comment copyWith({String? content}) {
+    return Comment(
+      id: id,
+      creatorId: creatorId,
+      postId: postId,
+      content: content ?? this.content,
+      path: path,
+      apId: apId,
+      isRemoved: isRemoved,
+      isDeleted: isDeleted,
+      isDistinguished: isDistinguished,
+      published: published,
+    );
+  }
 
   List<int> get pathIds {
     return path
