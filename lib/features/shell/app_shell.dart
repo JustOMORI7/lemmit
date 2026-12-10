@@ -148,7 +148,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       },
       child: Scaffold(
         key: _scaffoldKey,
-        drawer: AppDrawer(session: session, onSelectTab: _selectTab),
+        drawer: AppDrawer(
+            session: session,
+            onSelectTab: _selectTab,
+            selectedTabIndex: _index),
         body: Stack(
           children: [
             TweenAnimationBuilder<double>(

@@ -20,10 +20,12 @@ class AppDrawer extends StatelessWidget {
     super.key,
     required this.session,
     required this.onSelectTab,
+    this.selectedTabIndex = 0,
   });
 
   final SessionController session;
   final ValueChanged<int> onSelectTab;
+  final int selectedTabIndex;
 
   void _closeThen(BuildContext context, VoidCallback action) {
     final navigator = Navigator.of(context);
@@ -328,11 +330,119 @@ class AppDrawer extends StatelessWidget {
 
     if (context.colors.isMaterialScheme) {
       return NavigationDrawer(
+        header: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ...header,
+            const SizedBox(height: 14),
+          ],
+        ),
+        footer: footer.isEmpty ? null : footer.first,
+        selectedIndex: selectedTabIndex,
+        onDestinationSelected: (index) =>
+            _closeThen(context, () => onSelectTab(index)),
         children: [
-          ...header,
-          const SizedBox(height: 14),
-          ...items,
-          ...footer,
+          NavigationDrawerDestination(
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home_rounded),
+            label: Text(l.home),
+          ),
+          NavigationDrawerDestination(
+            icon: const Icon(Icons.travel_explore_outlined),
+            selectedIcon: const Icon(Icons.travel_explore_rounded),
+            label: Text(l.discover),
+          ),
+          NavigationDrawerDestination(
+            icon: const Icon(Icons.add_box_outlined),
+            selectedIcon: const Icon(Icons.add_box_rounded),
+            label: Text(l.createPost),
+          ),
+          NavigationDrawerDestination(
+            icon: Badge(
+              isLabelVisible: unread.privateMessages > 0,
+              label: Text(unread.privateMessages > 99
+                  ? '99+'
+                  : '${unread.privateMessages}'),
+              child: const Icon(Icons.forum_outlined),
+            ),
+            selectedIcon: Badge(
+              isLabelVisible: unread.privateMessages > 0,
+              label: Text(unread.privateMessages > 99
+                  ? '99+'
+                  : '${unread.privateMessages}'),
+              child: const Icon(Icons.forum_rounded),
+            ),
+            label: Text(l.chat),
+          ),
+          NavigationDrawerDestination(
+            icon: Badge(
+              isLabelVisible: unread.inboxTotal > 0,
+              label:
+                  Text(unread.inboxTotal > 99 ? '99+' : '${unread.inboxTotal}'),
+              child: const Icon(Icons.inbox_outlined),
+            ),
+            selectedIcon: Badge(
+              isLabelVisible: unread.inboxTotal > 0,
+              label:
+                  Text(unread.inboxTotal > 99 ? '99+' : '${unread.inboxTotal}'),
+              child: const Icon(Icons.inbox_rounded),
+            ),
+            label: Text(l.inbox),
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Divider(height: 1),
+          ),
+          _DrawerCommunities(
+            communities: communities,
+            signedIn: user != null,
+            onOpenCommunity: (community) => _openCommunity(context, community),
+          ),
+          ListTile(
+            leading: const Icon(Icons.travel_explore_rounded),
+            title: Text(l.browseCommunities),
+            onTap: () => _closeThen(context, () => onSelectTab(1)),
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Divider(height: 1),
+          ),
+          ListTile(
+            leading: const Icon(Icons.bookmark_border_rounded),
+            title: Text(l.savedPosts),
+            onTap: () => _closeThen(
+              context,
+              () => Navigator.of(context).push<void>(
+                MaterialPageRoute(
+                  builder: (_) => const SavedPostsScreen(),
+                ),
+              ),
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.person_outline_rounded),
+            title: Text(l.profile),
+            onTap: () => _closeThen(
+              context,
+              () => Navigator.of(context).push<void>(
+                MaterialPageRoute(
+                  builder: (_) => const ProfileScreen(),
+                ),
+              ),
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.settings_outlined),
+            title: Text(l.settings),
+            onTap: () => _closeThen(
+              context,
+              () => Navigator.of(context).push<void>(
+                MaterialPageRoute(
+                  builder: (_) => const SettingsScreen(),
+                ),
+              ),
+            ),
+          ),
         ],
       );
     }
@@ -373,27 +483,6 @@ class _DrawerItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (context.colors.isMaterialScheme) {
-      return InkWell(
-        onTap: onTap,
-        child: NavigationDrawerDestination(
-          icon: Icon(icon),
-          label: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(label),
-              if (badge > 0) ...[
-                const SizedBox(width: 8),
-                Badge(
-                  label: Text(badge > 99 ? '99+' : '$badge'),
-                  child: const SizedBox.shrink(),
-                ),
-              ],
-            ],
-          ),
-        ),
-      );
-    }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 1),
       child: Material(
