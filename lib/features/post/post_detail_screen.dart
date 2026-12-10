@@ -1332,7 +1332,7 @@ class _CommentTile extends StatelessWidget {
               child: Container(width: 1.4, color: context.colors.border),
             ),
           Padding(
-            padding: EdgeInsets.fromLTRB(16 + indent, 6, 12, 2),
+            padding: EdgeInsets.fromLTRB(16 + indent, 10, 12, 4),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: onToggle,
@@ -1442,8 +1442,8 @@ class _CommentTile extends StatelessWidget {
                             key: ValueKey('collapsed'),
                             padding: const EdgeInsets.only(
                               left: 31,
-                              top: 3,
-                              bottom: 2,
+                              top: 6,
+                              bottom: 4,
                             ),
                             child: Text(
                               node.children.isEmpty
@@ -1463,7 +1463,7 @@ class _CommentTile extends StatelessWidget {
                             children: [
                               Padding(
                                 padding:
-                                    const EdgeInsets.only(left: 31, top: 3),
+                                    const EdgeInsets.only(left: 31, top: 1),
                                 child: removed
                                     ? Text(
                                         deletionText ?? '[removed]',
@@ -1481,7 +1481,7 @@ class _CommentTile extends StatelessWidget {
                               ),
                               Padding(
                                 padding:
-                                    const EdgeInsets.only(left: 26, top: 0),
+                                    const EdgeInsets.only(left: 26, top: 2),
                                 child: Row(
                                   children: [
                                     _VoteIcon(
