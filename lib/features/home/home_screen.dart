@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../../l10n/enum_labels.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
@@ -168,7 +171,9 @@ class HomeScreenState extends State<HomeScreen>
 
   void _showError(Object error) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(ApiException.friendly(error))),
+      SnackBar(
+          content:
+              Text(friendlyLocalized(AppLocalizations.of(context), error))),
     );
   }
 
@@ -206,6 +211,7 @@ class HomeScreenState extends State<HomeScreen>
   }
 
   Widget _buildFeed(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final policy = ContentPolicy.of(context);
     final posts = policy.visiblePosts(_controller.posts);
     if (posts.length < 6 &&
@@ -217,11 +223,12 @@ class HomeScreenState extends State<HomeScreen>
       });
     }
     if (_controller.initialLoading && posts.isEmpty) {
-      return const LoadingView(message: 'Loading your feed…');
+      return LoadingView(message: l.loadingFeed);
     }
     if (_controller.error != null && posts.isEmpty) {
       return ErrorView(
-        message: ApiException.friendly(_controller.error!),
+        message:
+            friendlyLocalized(AppLocalizations.of(context), _controller.error!),
         onRetry: _controller.loadInitial,
       );
     }
@@ -231,18 +238,18 @@ class HomeScreenState extends State<HomeScreen>
         color: context.colors.accent,
         backgroundColor: context.colors.surface,
         child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
+          physics: AlwaysScrollableScrollPhysics(),
           children: [
             SizedBox(
               height: MediaQuery.sizeOf(context).height * 0.45,
               child: EmptyView(
                 icon: Icons.forum_outlined,
-                title: 'Nothing here yet',
+                title: l.nothingHereYet,
                 message: _controller.listingType == PostListingType.subscribed
-                    ? 'Subscribe to communities from Discover to build your feed.'
+                    ? l.subscribePrompt
                     : _controller.posts.isEmpty
-                        ? 'No posts were returned. Try another listing or refresh.'
-                        : 'Only sensitive posts were returned, and they are currently hidden. Change this in Settings → Content.',
+                        ? l.noPostsReturned
+                        : l.onlySensitiveReturned,
               ),
             ),
           ],
@@ -301,12 +308,13 @@ class _ListingHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
       child: Row(
         children: [
           PopupMenuButton<PostListingType>(
-            tooltip: 'Choose feed',
+            tooltip: l.feedChooseFeed,
             initialValue: listing,
             onSelected: onSelected,
             color: context.colors.surfaceRaised,
@@ -319,7 +327,7 @@ class _ListingHeader extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          value.label,
+                          listingTypeLabel(l, value),
                           style: TextStyle(
                             color: value == listing
                                 ? context.colors.accent
@@ -344,14 +352,14 @@ class _ListingHeader extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    listing.label,
+                    listingTypeLabel(l, listing),
                     style: TextStyle(
                       color: context.colors.textPrimary,
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(width: 5),
+                  SizedBox(width: 5),
                   Icon(
                     Icons.expand_more_rounded,
                     size: 18,
@@ -361,12 +369,12 @@ class _ListingHeader extends StatelessWidget {
               ),
             ),
           ),
-          const Spacer(),
+          Spacer(),
           if (listing == PostListingType.subscribed)
             Padding(
               padding: EdgeInsets.only(right: 2),
               child: Text(
-                'Subscribed',
+                l.listingSubscribed,
                 style: TextStyle(
                   color: context.colors.textFaint,
                   fontSize: 10.5,
@@ -391,7 +399,8 @@ class _FeedFooter extends StatelessWidget {
     }
     if (controller.loadMoreError != null) {
       return LoadMoreError(
-        message: ApiException.friendly(controller.loadMoreError!),
+        message: friendlyLocalized(
+            AppLocalizations.of(context), controller.loadMoreError!),
         onRetry: controller.loadMore,
       );
     }

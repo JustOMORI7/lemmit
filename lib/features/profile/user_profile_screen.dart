@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/haptics.dart';
@@ -198,7 +200,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       _replacePost(post);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(ApiException.friendly(error))),
+        SnackBar(
+            content:
+                Text(friendlyLocalized(AppLocalizations.of(context), error))),
       );
     }
   }
@@ -222,7 +226,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       _replacePost(post);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(ApiException.friendly(error))),
+        SnackBar(
+            content:
+                Text(friendlyLocalized(AppLocalizations.of(context), error))),
       );
     }
   }
@@ -235,6 +241,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final session = context.watch<SessionController>();
     final person = _personView?.person ?? widget.person;
     final isSelf = session.myUser?.person.id == person.id;
@@ -247,17 +254,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         actions: [
           if (!isSelf)
             IconButton(
-              tooltip: 'Send message',
+              tooltip: l.userSendMessage,
               onPressed: _message,
               icon: const Icon(Icons.mail_outline_rounded, size: 21),
             ),
         ],
       ),
       body: _loading
-          ? const LoadingView(message: 'Loading profile…')
+          ? LoadingView(message: l.loadingProfile)
           : _error != null
               ? ErrorView(
-                  message: ApiException.friendly(_error!),
+                  message:
+                      friendlyLocalized(AppLocalizations.of(context), _error!),
                   onRetry: _load,
                 )
               : _buildContent(person, session),
@@ -308,7 +316,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               if (_loadMoreError != null)
                 SliverToBoxAdapter(
                   child: LoadMoreError(
-                    message: ApiException.friendly(_loadMoreError!),
+                    message: friendlyLocalized(
+                        AppLocalizations.of(context), _loadMoreError!),
                     onRetry: () {
                       setState(() => _loadMoreError = null);
                       _loadMore();
@@ -336,6 +345,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
 
   List<Widget> _buildPosts(SessionController session) {
+    final l = AppLocalizations.of(context);
     final policy = ContentPolicy.of(context);
     final posts = policy.visiblePosts(_posts);
     if (posts.length < 6 &&
@@ -348,12 +358,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       });
     }
     if (posts.isEmpty) {
-      return const [
+      return [
         SliverToBoxAdapter(
           child: EmptyView(
             icon: Icons.article_outlined,
-            title: 'No posts',
-            message: 'This account has no visible posts.',
+            title: l.userNoPosts,
+            message: l.userNoPostsBody,
           ),
         ),
       ];
@@ -382,6 +392,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
 
   List<Widget> _buildComments(SessionController session) {
+    final l = AppLocalizations.of(context);
     final policy = ContentPolicy.of(context);
     final comments = _comments
         .where((view) => policy.allows(
@@ -398,12 +409,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       });
     }
     if (comments.isEmpty) {
-      return const [
+      return [
         SliverToBoxAdapter(
           child: EmptyView(
             icon: Icons.mode_comment_outlined,
-            title: 'No comments',
-            message: 'This account has no visible comments.',
+            title: l.userNoComments,
+            message: l.userNoCommentsBody,
           ),
         ),
       ];
@@ -441,6 +452,7 @@ class _UserHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final bio = person.bio?.trim() ?? '';
     final instance = person.instanceLabel.isEmpty ? host : person.instanceLabel;
 
@@ -500,7 +512,7 @@ class _UserHeader extends StatelessWidget {
                     if (person.published != null) ...[
                       const SizedBox(height: 4),
                       Text(
-                        'Joined ${RelativeTime.long(person.published)}',
+                        'Joined ${RelativeTime.longLocalized(l, person.published)}',
                         style: TextStyle(
                           color: context.colors.textFaint,
                           fontSize: 10.5,
@@ -513,7 +525,7 @@ class _UserHeader extends StatelessWidget {
             ],
           ),
           if (bio.isNotEmpty) ...[
-            const SizedBox(height: 14),
+            SizedBox(height: 14),
             Text(
               bio,
               style: TextStyle(
@@ -523,30 +535,30 @@ class _UserHeader extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           Row(
             children: [
               _UserStat(
                 value: RelativeTime.compactCount(counts?.postCount ?? 0),
-                label: 'posts',
+                label: l.postsCountLabel,
               ),
-              const SizedBox(width: 24),
+              SizedBox(width: 24),
               _UserStat(
                 value: RelativeTime.compactCount(counts?.commentCount ?? 0),
-                label: 'comments',
+                label: l.commentCountLabel,
               ),
-              const Spacer(),
+              Spacer(),
               if (onMessage != null)
                 SizedBox(
                   height: 36,
                   child: OutlinedButton.icon(
                     onPressed: onMessage,
                     style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(48, 36),
+                      minimumSize: Size(48, 36),
                       padding: const EdgeInsets.symmetric(horizontal: 13),
                     ),
-                    icon: const Icon(Icons.mail_outline_rounded, size: 16),
-                    label: const Text('Message'),
+                    icon: Icon(Icons.mail_outline_rounded, size: 16),
+                    label: Text(l.userMessageAction),
                   ),
                 ),
             ],

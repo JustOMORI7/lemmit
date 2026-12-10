@@ -165,5 +165,457 @@
       }
     }
   },
-  "systemLanguage": "Sistem varsayılanı"
+  "systemLanguage": "Sistem varsayılanı",
+  "errNetwork": "Ağ hatası. Bağlantınızı kontrol edin.",
+  "errTimeout": "Sunucu çok uzun sürdü. Bağlantınızı kontrol edin.",
+  "errConnection": "Sunucuya bağlantı başarısız. Tekrar deneyin.",
+  "errSessionExpired": "Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.",
+  "errForbidden": "Bu sunucu bu işleme izin vermedi.",
+  "errEndpointNotSupported": "Bu sunucu bu Lemmy API uç noktasını sunmuyor. Desteklenmeyen bir sürüm kullanıyor olabilir.",
+  "errRateLimited": "Sunucu istekleri sınırlıyor. Biraz bekleyin.",
+  "errServer": "Lemmy sunucusunda hata oluştu. Daha sonra tekrar deneyin.",
+  "errGeneric": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
+  "errNoInstance": "Henüz bir Lemmy sunucusu yapılandırılmadı.",
+  "errSecureConnection": "Sunucuya güvenli bağlantı kurulamadı.",
+  "errRejected": "Sunucu isteği reddetti.",
+  "timeJustNow": "az önce",
+  "timeMinutesAgo": "{count} dk önce",
+  "timeHoursAgo": "{count} sa önce",
+  "timeDaysAgo": "{count} gün önce",
+  "timeMonthsAgo": "{count} ay önce",
+  "timeYearsAgo": "{count} yıl önce",
+  "postedBy": "gönderen",
+  "joinedAgo": "{when} katıldı",
+  "themeEmber": "Ember",
+  "themeEmberDesc": "Orijinal tasarıma göre ayarlanmış sıcak koyu tema",
+  "themeMidnight": "Gece Yarısı",
+  "themeMidnightDesc": "Derin mavi koyu tema",
+  "themeAmoled": "AMOLED",
+  "themeAmoledDesc": "OLED paneller için gerçek siyah",
+  "themeForest": "Orman",
+  "themeForestDesc": "Soluk yeşil koyu tema",
+  "themeRose": "Rosé",
+  "themeRoseDesc": "Yumuşak pembe koyu tema",
+  "themePaper": "Kağıt",
+  "themePaperDesc": "Sıcak açık tema",
+  "themeMaterialLight": "Material Açık",
+  "themeMaterialLightDesc": "Vurgu renginizden Material 3 açık şeması",
+  "themeMaterialDark": "Material Koyu",
+  "themeMaterialDarkDesc": "Vurgu renginizden Material 3 koyu şeması",
+  "themeDynamicSystem": "Material You",
+  "themeDynamicSystemDesc": "Duvar kağıdınızdan renkler (Android 12+)",
+  "accentThemeDefault": "Tema",
+  "accentOrange": "Turuncu",
+  "accentBlue": "Mavi",
+  "accentGreen": "Yeşil",
+  "accentViolet": "Mor",
+  "accentPink": "Pembe",
+  "accentAmber": "Kehribar",
+  "accentTeal": "Deniz Yeşili",
+  "accentRed": "Kırmızı",
+  "listingAll": "Tümü",
+  "listingLocal": "Yerel",
+  "listingSubscribed": "Takip edilenler",
+  "sortActive": "Aktif",
+  "sortHot": "Popüler",
+  "sortNew": "Yeni",
+  "sortTopDay": "Bugünün en iyileri",
+  "sortTopWeek": "Haftanın en iyileri",
+  "sortTopMonth": "Ayın en iyileri",
+  "sortTopYear": "Yılın en iyileri",
+  "sortTopAll": "Tüm zamanların en iyileri",
+  "sortMostComments": "En çok yorumlanan",
+  "sortNewComments": "Yeni yorumlar",
+  "commentSortBest": "En iyi",
+  "sortTop": "En üstte",
+  "sortOld": "Eski",
+  "sortControversial": "Tartışmalı",
+  "searchAll": "Tüm",
+  "searchPosts": "Gönderiler",
+  "searchComments": "Yorumlar",
+  "searchCommunities": "Topluluklar",
+  "searchUsers": "Kullanıcılar",
+  "nsfwHideLabel": "Gizle",
+  "nsfwHideDesc": "Hassas gönderi veya toplulukları asla gösterme",
+  "nsfwBlurLabel": "Bulanıklaştır",
+  "nsfwBlurDesc": "Hassas gönderileri dokunarak açılan bulanıklıkla göster",
+  "nsfwShowLabel": "Göster",
+  "nsfwShowDesc": "Hassas gönderileri normal göster",
+  "feedAlwaysLabel": "Her zaman",
+  "feedAlwaysDesc": "Her bağlantıda görselleri yükle",
+  "feedWifiLabel": "Yalnızca Wi-Fi",
+  "feedWifiDesc": "Görselleri yalnızca Wi-Fi'dayken yükle",
+  "feedDataSaverLabel": "Veri tasarrufu",
+  "feedDataSaverDesc": "Veriden tasarruf için yalnızca küçük küçük resimleri yükle",
+  "feedNeverLabel": "Asla",
+  "feedNeverDesc": "Akış görsellerini asla otomatik yükleme",
+  "imgCroppedLabel": "Kırpılmış",
+  "imgCroppedDesc": "Tekdüze yükseklik — görseller ortalanarak kırpılır",
+  "imgNaturalLabel": "Doğal",
+  "imgNaturalDesc": "Tam görsel yüksekliği — hiçbir şey kırpılmaz",
+  "swipeNone": "Yok",
+  "swipeUpvote": "Upvote",
+  "swipeDownvote": "Downvote",
+  "swipeSave": "Kaydet",
+  "swipeReply": "Yorumlar",
+  "feedChooseFeed": "Akışı seç",
+  "nothingHereYet": "Henüz burada bir şey yok",
+  "noPostsReturned": "Gönderi döndürülmedi. Başka bir akış deneyin veya yenileyin.",
+  "onlySensitiveReturned": "Yalnızca hassas gönderiler döndürüldü ve şu an gizli. Bunu Ayarlar → İçerik'ten değiştirin.",
+  "subscribePrompt": "Akışınızı oluşturmak için Keşfet'ten toplulukları takip edin.",
+  "loadingFeed": "Akışınız yükleniyor…",
+  "commentsHeader": "Yorumlar",
+  "commentAction": "Yorum yap",
+  "sortComments": "Yorumları sırala",
+  "jumpToComments": "Yorumlara git",
+  "loadMoreComments": "Daha fazla yorum yükle",
+  "noCommentsYet": "Henüz yorum yok",
+  "startConversation": "Aşağıdan konuşmaya başlayın.",
+  "addCommentHint": "Yorum ekle…",
+  "writeReplyHint": "Yanıt yaz…",
+  "replyingTo": "@{name} kullanıcısına yanıt",
+  "editingComment": "Yorumunuz düzenleniyor",
+  "signInToJoin": "Sohbete katılmak için giriş yapın.",
+  "postSavedMsg": "Gönderi kaydedildi",
+  "postUnsavedMsg": "Gönderi kaydedilenlerden kaldırıldı",
+  "linkCopied": "Bağlantı kopyalandı",
+  "copyLink": "Bağlantıyı kopyala",
+  "openLink": "Bağlantıyı aç",
+  "savePostMenu": "Gönderiyi kaydet",
+  "unsavePostMenu": "Kaydetmeyi bırak",
+  "editPost": "Gönderiyi düzenle",
+  "deletePost": "Gönderiyi sil",
+  "deletePostQuestion": "Bu gönderi silinsin mi?",
+  "deletePostBody": "Gönderiniz kalıcı olarak silinecek. Bu geri alınamaz.",
+  "deleteCommentQuestion": "Bu yorum silinsin mi?",
+  "deleteCommentBody": "Yorumunuz kalıcı olarak silinecek. Bu geri alınamaz.",
+  "removedByModerator": "Bir moderatör tarafından kaldırıldı",
+  "postRemovedBanner": "Bu gönderi bir moderatör tarafından kaldırıldı.",
+  "postDeletedBanner": "Bu gönderi yazarı tarafından silindi.",
+  "deletedLabel": "[silindi]",
+  "removedLabel": "[bir moderatör tarafından kaldırıldı]",
+  "editAction": "Düzenle",
+  "deleteAction": "Sil",
+  "replyAction": "Yanıtla",
+  "savedAction": "Kaydedildi",
+  "saveAction": "Kaydet",
+  "collapseComment": "Yorumu daralt",
+  "expandComment": "Yorumu genişlet",
+  "commentHiddenTap": "Yorum gizlendi · genişletmek için dokun",
+  "repliesHiddenTap": "{count} yanıt gizlendi · genişletmek için dokun",
+  "postTitle": "Gönderi",
+  "postOptions": "Gönderi seçenekleri",
+  "refreshAction": "Yenile",
+  "imageUnavailable": "Görsel kullanılamıyor",
+  "imageNotLoaded": "Görsel yüklenmedi",
+  "tapToLoad": "Yüklemek için dokunun",
+  "postImageSemantic": "Gönderi görseli",
+  "tapToReveal": "Göstermek için dokunun",
+  "sensitivePost": "Hassas gönderi",
+  "sensitiveMedia": "Hassas medya",
+  "sensitiveContentLabel": "Hassas içerik",
+  "playAction": "Oynat",
+  "pauseAction": "Duraklat",
+  "muteAction": "Sustur",
+  "unmuteAction": "Sesi aç",
+  "fullscreenAction": "Tam ekran",
+  "videoUnavailable": "Video kullanılamıyor",
+  "autoplayVideos": "Videoları otomatik oynat",
+  "autoplayVideosSubtitle": "Bir gönderi açıldığında videoları otomatik başlat",
+  "downloadImageAction": "Görseli indir",
+  "copyImageLink": "Görsel bağlantısını kopyala",
+  "imageLinkCopied": "Görsel bağlantısı kopyalandı",
+  "downloadFailed": "İndirme başarısız. Bağlantınızı kontrol edin.",
+  "savedToGallery": "Galerinize kaydedildi",
+  "savedToPath": "{path} konumuna kaydedildi",
+  "imageTitle": "Görsel",
+  "couldNotOpenLink": "Bağlantı açılamadı.",
+  "linkTypeUnsupported": "Bu bağlantı türü desteklenmiyor.",
+  "imageOnHost": "{host} üzerindeki görsel",
+  "imageAlt": "Görsel: {alt}",
+  "retryAction": "Tekrar dene",
+  "loadingComments": "Yorumlar yükleniyor…",
+  "loadingPost": "Gönderi yükleniyor…",
+  "postNotAvailable": "Bu gönderi kullanılamıyor.",
+  "postHiddenTitle": "Gönderi gizlendi",
+  "postHiddenSensitive": "Bu hassas bir içerik. Ayarlar → İçerik'ten gösterim şeklini değiştirebilirsiniz.",
+  "postLocked": "Bu gönderi kilitlendi.",
+  "signInToCommentShare": "Sohbete katılmak için giriş yapın.",
+  "communityHiddenTitle": "Topluluk gizlendi",
+  "communityHiddenSensitive": "Bu hassas bir topluluk. Ayarlar → İçerik'ten gösterim şeklini değiştirin.",
+  "communityUnavailable": "Topluluk kullanılamıyor",
+  "loadingCommunity": "Topluluk yükleniyor…",
+  "loadingPosts": "Gönderiler yükleniyor…",
+  "noPostsYet": "Henüz gönderi yok",
+  "noVisiblePostsCommunity": "Bu toplulukta şu an görünür gönderi yok.",
+  "searchInCommunity": "Bu toplulukta ara",
+  "searchCommunityHint": "c/{name} içinde ara…",
+  "searchThisCommunity": "Bu topluluğu ara",
+  "resultsCommunityOnly": "Sonuçlar yalnızca bu toplulukla sınırlıdır.",
+  "noMatches": "Eşleşme yok",
+  "tryDifferentPhrase": "Farklı bir ifade deneyin.",
+  "searchingLabel": "Aranıyor…",
+  "popularCommunities": "Popüler topluluklar",
+  "popularCommunitiesSubtitle": "Bu sunucuda neler konuşulduğuna göz atın",
+  "noCommunitiesFound": "Topluluk yok",
+  "noVisibleCommunities": "Bu sunucu görünür topluluk döndürmedi.",
+  "endOfResults": "Sonuçların sonu",
+  "tryDifferentSearch": "Farklı bir ifade veya arama türü deneyin.",
+  "searchPostsCommunitiesPeople": "Gönderi, topluluk ve kullanıcı ara",
+  "loadingCommunities": "Topluluklar yükleniyor…",
+  "createPostTitle": "Gönderi oluştur",
+  "publishPost": "Gönderiyi yayınla",
+  "postPublishedTitle": "Gönderi yayınlandı",
+  "postPublishedBody": "Gönderiniz c/{name} içinde yayında.",
+  "viewPostAction": "Gönderiyi gör",
+  "doneAction": "Bitti",
+  "chooseCommunityFirst": "Önce bir topluluk seçin.",
+  "chooseCommunity": "Topluluk seç",
+  "searchCommunitiesHint": "Topluluk ara",
+  "giveTitle": "Gönderinize bir başlık verin.",
+  "titleTooShort": "Başlık çok kısa.",
+  "validHttpLink": "Tam bir http veya https bağlantısı girin.",
+  "httpsLinkSecure": "Güvenli bağlantı için HTTPS bağlantısı kullanın.",
+  "wherePostGo": "Bu gönderi nereye gidecek?",
+  "whatSharing": "Ne paylaşıyorsunuz?",
+  "markdownSupported": "Markdown desteklenir.",
+  "urlOptionalLabel": "URL (isteğe bağlı)",
+  "titleLabel": "Başlık",
+  "bodyMarkdownOptional": "İçerik (Markdown, isteğe bağlı)",
+  "whatPostAbout": "Bu gönderi ne hakkında?",
+  "communityCannotChange": "Topluluk değiştirilemez",
+  "markAsNsfw": "NSFW olarak işaretle",
+  "sensitiveContentSubtitle": "Hassas içerik",
+  "aTitleRequired": "Başlık zorunludur.",
+  "editPostTitle": "Gönderiyi düzenle",
+  "loginWelcomeBack": "Tekrar hoş geldiniz",
+  "loginUsernameLabel": "Kullanıcı adı veya e-posta",
+  "loginPasswordLabel": "Parola",
+  "loginEnterUsername": "Kullanıcı adınızı veya e-postanızı girin.",
+  "loginEnterPassword": "Parolanızı girin.",
+  "showPassword": "Parolayı göster",
+  "hidePassword": "Parolayı gizle",
+  "twoFactorCode": "İki faktörlü kod",
+  "useTwoFactor": "İki faktörlü kodu kullan",
+  "hideTwoFactor": "İki faktörlü kodu gizle",
+  "loginTokenNote": "Oturum belirteciniz Android güvenli deposunda saklanır. Parolalar asla kaydedilmez.",
+  "authSheetTitle": "{action} için giriş yapın",
+  "authSheetBody": "{host} üzerinde anonim gezinmeye devam edebilirsiniz ancak bu işlem için bir hesap gerekir.",
+  "onboardingChooseInstance": "Sunucunuzu seçin",
+  "onboardingTagline": "Android için yerel Lemmy istemcisi",
+  "onboardingFederated": "Lemmy federasyondur. Her sunucu ağdaki toplulukları takip edebilir.",
+  "onboardingPopular": "Popüler sunucular",
+  "onboardingAddress": "Sunucu adresi",
+  "onboardingConnect": "Bağlan",
+  "onboardingCurrent": "Mevcut sunucu",
+  "onboardingUseDifferent": "Farklı bir sunucu kullan",
+  "onboardingHttpsOnly": "Yalnızca HTTPS. Analitik veya telemetri yok.",
+  "browseAnonymously": "Anonim gezin",
+  "recommendationLargeFederated": "Genel amaçlı, büyük ve iyi federasyonlu",
+  "recommendationGeneralCommunity": "Genel amaçlı topluluk",
+  "recommendationGeneralInstance": "Genel amaçlı sunucu",
+  "recommendationSoftware": "Yazılım geliştirme ve teknoloji",
+  "urlErrEmpty": "Bir sunucu adresi girin.",
+  "urlErrSpaces": "Sunucu adresleri boşluk içeremez.",
+  "urlErrInvalid": "Geçerli bir sunucu adresi girin.",
+  "urlErrHttpsOnly": "Güvenli bağlantı için yalnızca HTTPS sunucuları desteklenir.",
+  "urlErrCredentials": "Sunucu adresleri kimlik bilgisi içeremez.",
+  "urlErrPathQuery": "Yalnızca sunucu adresini girin; yol veya sorgu olmadan.",
+  "urlErrPath": "Yalnızca sunucu adresini girin; yol olmadan.",
+  "urlErrDomain": "Geçerli bir sunucu alan adı girin.",
+  "chatFindSomeone": "Birini bul",
+  "chatFindToMessage": "Mesajlaşacak birini bul",
+  "chatEmptyTitle": "Henüz mesaj yok",
+  "chatEmptyBody": "Diğer Lemmy hesaplarıyla özel mesajlar burada görünür.",
+  "chatSignInBody": "Özel mesajları okumak ve göndermek için giriş yapın.",
+  "conversationRefresh": "Yenile",
+  "noMessagesYet": "Henüz mesaj yok",
+  "inboxNoReplies": "Henüz yanıt yok",
+  "inboxNoMentions": "Henüz bahsetme yok",
+  "inboxEmptyBody": "Birisi size yanıt verdiğinde burada görünür.",
+  "inboxDeletedMsg": "Bildirim silindi",
+  "inboxDeletedMany": "{count} bildirim silindi",
+  "inboxDeleteQuestionOne": "Bu bildirim silinsin mi?",
+  "inboxDeleteQuestionMany": "{count} bildirim silinsin mi?",
+  "inboxDeleteBody": "Bu cihazdan kaldırılacak ve okundu işaretlenecek. Lemmy sunucu tarafında bildirim silme sunmaz.",
+  "inboxCancelSelection": "Seçimi iptal et",
+  "inboxDeleteSelected": "Seçilenleri sil",
+  "inboxSelectedCount": "{count} seçildi",
+  "inboxMarkAllRead": "Tümünü okundu işaretle",
+  "inboxSignInBody": "Yanıtları ve bahsetmeleri görmek için giriş yapın.",
+  "profileViewPublic": "Herkese açık profilimi gör",
+  "profileViewPublicSubtitle": "Diğerlerinin gördüğü gönderi ve yorumlarınız",
+  "profileSavedSubtitle": "Daha sonra için sakladığınız gönderi ve tartışmalar",
+  "profileInstancePrivacy": "Sunucu, hesap ve gizlilik",
+  "profileRefresh": "Profili yenile",
+  "profilePrivacyNote": "remmy yalnızca oturum belirtecinizi Android güvenli deposunda saklar. Parolalar asla kaydedilmez ve hassas içerik varsayılan olarak gizlidir (Ayarlar → İçerik'ten değiştirin).",
+  "profileKeepBrowsing": "Anonim gezinmeye devam edebilirsiniz.",
+  "savedEmptyTitle": "Kaydedilen gönderi yok",
+  "savedEmptyBody": "Bir gönderiyi burada tutmak için yer işaretine dokunun.",
+  "savedSignInTitle": "Kaydedilen gönderileri görmek için giriş yapın.",
+  "userNoPosts": "Gönderi yok",
+  "userNoPostsBody": "Bu hesabın görünür gönderisi yok.",
+  "userNoComments": "Yorum yok",
+  "userNoCommentsBody": "Bu hesabın görünür yorumu yok.",
+  "userSendMessage": "Mesaj gönder",
+  "userMessageAction": "Mesaj",
+  "communitySearchPostsHint": "Gönderi, topluluk ve kullanıcı ara",
+  "joinAction": "Katıl",
+  "joinedAction": "Katıldınız",
+  "leaveAction": "Ayrıl",
+  "pendingAction": "Bekliyor",
+  "favoriteAction": "Favori",
+  "unfavoriteAction": "Favorilerden çıkar",
+  "searchInCommunityTooltip": "Bu toplulukta ara",
+  "addFavoriteTooltip": "Favorilere ekle",
+  "removeFavoriteTooltip": "Favorilerden çıkar",
+  "signInToCommunityAction": "Bu toplulukta aramak için giriş yapın.",
+  "watchExternally": "Harici izle",
+  "postMetaMembers": "üye",
+  "commentCountLabel": "yorum",
+  "postsCountLabel": "gönderi",
+  "sortButtonLabel": "Sırala: {sort}",
+  "@replyingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@joinedAgo": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "@postPublishedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@imageOnHost": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@imageAlt": {
+    "placeholders": {
+      "alt": {
+        "type": "String"
+      }
+    }
+  },
+  "@savedToPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "@inboxDeletedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@inboxDeleteQuestionMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@inboxSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@repliesHiddenTap": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@sortButtonLabel": {
+    "placeholders": {
+      "sort": {
+        "type": "String"
+      }
+    }
+  },
+  "@searchCommunityHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@authSheetTitle": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "@authSheetBody": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@timeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@timeMonthsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@timeYearsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errSignInRequired": "Giriş gerekli",
+  "errNoToken": "Sunucu bir oturum belirteci döndürmedi.",
+  "loadingProfile": "Profil yükleniyor…",
+  "loadingInbox": "Gelen kutunuz yükleniyor…",
+  "loadingSaved": "Kaydedilen gönderiler yükleniyor…",
+  "loadingConversation": "Konuşma yükleniyor…",
+  "loadingMessages": "Mesajlar yükleniyor…",
+  "signInPromptProfile": "Oy vermek, yorum yapmak, gönderi oluşturmak, topluluk takip etmek ve gelen kutusunu kullanmak için giriş yapın.",
+  "signInSendMessages": "Özel mesaj göndermek için giriş yapın.",
+  "signInCreatePosts": "Gönderi oluşturmak ve yeni tartışmalar başlatmak için giriş yapın."
 }

@@ -1,5 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/haptics.dart';
@@ -179,7 +181,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
         _changingSubscription = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(ApiException.friendly(error))),
+        SnackBar(
+            content:
+                Text(friendlyLocalized(AppLocalizations.of(context), error))),
       );
     }
   }
@@ -207,12 +211,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
 
   void _openProfile() {
     Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => const ProfileScreen()),
+      MaterialPageRoute(builder: (_) => ProfileScreen()),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final session = context.watch<SessionController>();
     final communities = context.watch<CommunitiesController>();
     final title =
@@ -229,7 +234,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
         actions: [
           if (community != null)
             IconButton(
-              tooltip: 'Search in this community',
+              tooltip: l.searchInCommunityTooltip,
               onPressed: () {
                 Navigator.of(context).push<void>(
                   MaterialPageRoute(
@@ -237,12 +242,12 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   ),
                 );
               },
-              icon: const Icon(Icons.search_rounded, size: 21),
+              icon: Icon(Icons.search_rounded, size: 21),
             ),
           if (community != null)
             IconButton(
               tooltip:
-                  isFavorite ? 'Remove from favorites' : 'Add to favorites',
+                  isFavorite ? l.removeFavoriteTooltip : l.addFavoriteTooltip,
               onPressed:
                   _favoriteBusy ? null : () => _toggleFavorite(community),
               icon: Icon(
@@ -260,12 +265,14 @@ class _CommunityScreenState extends State<CommunityScreen> {
   }
 
   Widget _buildBody(SessionController session) {
+    final l = AppLocalizations.of(context);
     if (_loading) {
-      return const LoadingView(message: 'Loading community…');
+      return LoadingView(message: l.loadingCommunity);
     }
     if (_error != null || _community == null) {
       return ErrorView(
-        message: ApiException.friendly(_error ?? 'Community unavailable'),
+        message: friendlyLocalized(
+            AppLocalizations.of(context), _error ?? l.communityUnavailable),
         onRetry: _load,
       );
     }
@@ -275,9 +282,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
     final banner = community.community.banner;
     final sensitive = community.community.isNsfw;
     if (sensitive && policy.hidesSensitive) {
-      return const EmptyView(
+      return EmptyView(
         icon: Icons.visibility_off_outlined,
-        title: 'Community hidden',
+        title: l.communityHiddenTitle,
         message:
             'This is a sensitive community. Change how sensitive content is '
             'shown in Settings → Content.',
@@ -295,10 +302,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
       },
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
+          constraints: BoxConstraints(maxWidth: 760),
           child: CustomScrollView(
             controller: _scroll,
-            physics: const AlwaysScrollableScrollPhysics(),
+            physics: AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverToBoxAdapter(
                 child: _CommunityHeader(
@@ -309,8 +316,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 ),
               ),
               if (feed == null)
-                const SliverToBoxAdapter(
-                  child: LoadingView(message: 'Loading posts…'),
+                SliverToBoxAdapter(
+                  child: LoadingView(message: l.loadingPosts),
                 )
               else
                 ListenableBuilder(
@@ -341,6 +348,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
     SessionController session,
     ContentPolicy policy,
   ) {
+    final l = AppLocalizations.of(context);
     final posts = policy.visiblePosts(feed.posts);
     if (posts.length < 6 && feed.hasMore && !feed.loadingMore) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -348,27 +356,28 @@ class _CommunityScreenState extends State<CommunityScreen> {
       });
     }
     if (feed.initialLoading && posts.isEmpty) {
-      return const [
-        SliverToBoxAdapter(child: LoadingView(message: 'Loading posts…')),
+      return [
+        SliverToBoxAdapter(child: LoadingView(message: l.loadingPosts)),
       ];
     }
     if (feed.error != null && posts.isEmpty) {
       return [
         SliverToBoxAdapter(
           child: ErrorView(
-            message: ApiException.friendly(feed.error!),
+            message:
+                friendlyLocalized(AppLocalizations.of(context), feed.error!),
             onRetry: feed.loadInitial,
           ),
         ),
       ];
     }
     if (posts.isEmpty) {
-      return const [
+      return [
         SliverToBoxAdapter(
           child: EmptyView(
             icon: Icons.forum_outlined,
-            title: 'No posts yet',
-            message: 'This community has no visible posts right now.',
+            title: l.noPostsYet,
+            message: l.noVisiblePostsCommunity,
           ),
         ),
       ];
@@ -404,7 +413,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 } on Object catch (error) {
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(ApiException.friendly(error))),
+                    SnackBar(
+                        content: Text(friendlyLocalized(
+                            AppLocalizations.of(context), error))),
                   );
                 }
               },
@@ -420,7 +431,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 } on Object catch (error) {
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(ApiException.friendly(error))),
+                    SnackBar(
+                        content: Text(friendlyLocalized(
+                            AppLocalizations.of(context), error))),
                   );
                 }
               },
@@ -433,7 +446,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
             ? const ListFooterLoading()
             : feed.loadMoreError != null
                 ? LoadMoreError(
-                    message: ApiException.friendly(feed.loadMoreError!),
+                    message: friendlyLocalized(
+                        AppLocalizations.of(context), feed.loadMoreError!),
                     onRetry: feed.loadMore,
                   )
                 : const SizedBox(height: 8),
@@ -457,6 +471,7 @@ class _CommunityHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final description = community.community.description?.trim() ?? '';
     final subscribed = community.isSubscribed;
 
@@ -555,7 +570,7 @@ class _CommunityHeader extends StatelessWidget {
                     foregroundColor: subscribed
                         ? context.colors.textPrimary
                         : context.colors.onAccent,
-                    minimumSize: const Size(48, 38),
+                    minimumSize: Size(48, 38),
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     side: BorderSide(
                       color: subscribed
@@ -572,7 +587,7 @@ class _CommunityHeader extends StatelessWidget {
                             color: context.colors.textSecondary,
                           ),
                         )
-                      : Text(subscribed ? 'Joined' : 'Join'),
+                      : Text(subscribed ? l.joinedAction : l.joinAction),
                 ),
               ),
             ],
@@ -595,15 +610,15 @@ class _CommunityHeader extends StatelessWidget {
             children: [
               _CommunityStat(
                 value: RelativeTime.compactCount(community.counts.subscribers),
-                label: 'members',
+                label: l.postMetaMembers,
               ),
               _CommunityStat(
                 value: RelativeTime.compactCount(community.counts.posts),
-                label: 'posts',
+                label: l.postsCountLabel,
               ),
               _CommunityStat(
                 value: RelativeTime.compactCount(community.counts.comments),
-                label: 'comments',
+                label: l.commentCountLabel,
               ),
               _CommunityStat(
                 value: RelativeTime.compactCount(
@@ -614,11 +629,11 @@ class _CommunityHeader extends StatelessWidget {
             ],
           ),
         ),
-        const Divider(height: 1),
+        Divider(height: 1),
         Padding(
           padding: EdgeInsets.fromLTRB(16, 12, 16, 6),
           child: Text(
-            'Posts',
+            l.searchPosts,
             style: TextStyle(
               color: context.colors.textPrimary,
               fontSize: 14,

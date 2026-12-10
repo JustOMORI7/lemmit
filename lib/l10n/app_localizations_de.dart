@@ -489,4 +489,1059 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get systemLanguage => 'Systemstandard';
+
+  @override
+  String get errNetwork => 'Netzwerkfehler. Bitte Verbindung prüfen.';
+
+  @override
+  String get errTimeout =>
+      'Die Instanz antwortet zu langsam. Bitte Verbindung prüfen.';
+
+  @override
+  String get errConnection =>
+      'Die Verbindung zur Instanz ist fehlgeschlagen. Erneut versuchen.';
+
+  @override
+  String get errSessionExpired =>
+      'Deine Sitzung ist abgelaufen. Bitte erneut anmelden.';
+
+  @override
+  String get errForbidden => 'Diese Instanz hat diese Aktion nicht zugelassen.';
+
+  @override
+  String get errEndpointNotSupported =>
+      'Diese Instanz bietet diesen Lemmy-API-Endpunkt nicht an. Möglicherweise wird eine nicht unterstützte Version verwendet.';
+
+  @override
+  String get errRateLimited =>
+      'Die Instanz drosselt Anfragen. Bitte einen Moment warten.';
+
+  @override
+  String get errServer =>
+      'Die Lemmy-Instanz hatte einen Serverfehler. Bitte später erneut versuchen.';
+
+  @override
+  String get errGeneric => 'Etwas ist schiefgelaufen. Bitte erneut versuchen.';
+
+  @override
+  String get errNoInstance => 'Noch keine Lemmy-Instanz konfiguriert.';
+
+  @override
+  String get errSecureConnection =>
+      'Es konnte keine sichere Verbindung zur Instanz hergestellt werden.';
+
+  @override
+  String get errRejected => 'Die Instanz hat die Anfrage abgelehnt.';
+
+  @override
+  String get timeJustNow => 'gerade eben';
+
+  @override
+  String timeMinutesAgo(int count) {
+    return 'vor $count Min.';
+  }
+
+  @override
+  String timeHoursAgo(int count) {
+    return 'vor $count Std.';
+  }
+
+  @override
+  String timeDaysAgo(int count) {
+    return 'vor $count Tagen';
+  }
+
+  @override
+  String timeMonthsAgo(int count) {
+    return 'vor $count Monaten';
+  }
+
+  @override
+  String timeYearsAgo(int count) {
+    return 'vor $count Jahren';
+  }
+
+  @override
+  String get postedBy => 'gepostet von';
+
+  @override
+  String joinedAgo(String when) {
+    return 'Beigetreten $when';
+  }
+
+  @override
+  String get themeEmber => 'Ember';
+
+  @override
+  String get themeEmberDesc => 'Warmes Dunkel, abgestimmt aufs Originaldesign';
+
+  @override
+  String get themeMidnight => 'Mitternacht';
+
+  @override
+  String get themeMidnightDesc => 'Tiefblaues dunkles Design';
+
+  @override
+  String get themeAmoled => 'AMOLED';
+
+  @override
+  String get themeAmoledDesc => 'Echtes Schwarz für OLED-Displays';
+
+  @override
+  String get themeForest => 'Wald';
+
+  @override
+  String get themeForestDesc => 'Gedämpftes grünes dunkles Design';
+
+  @override
+  String get themeRose => 'Rosé';
+
+  @override
+  String get themeRoseDesc => 'Sanftes rosa dunkles Design';
+
+  @override
+  String get themePaper => 'Papier';
+
+  @override
+  String get themePaperDesc => 'Warmes helles Design';
+
+  @override
+  String get themeMaterialLight => 'Material Hell';
+
+  @override
+  String get themeMaterialLightDesc =>
+      'Helles Material-3-Schema aus deiner Akzentfarbe';
+
+  @override
+  String get themeMaterialDark => 'Material Dunkel';
+
+  @override
+  String get themeMaterialDarkDesc =>
+      'Dunkles Material-3-Schema aus deiner Akzentfarbe';
+
+  @override
+  String get themeDynamicSystem => 'Material You';
+
+  @override
+  String get themeDynamicSystemDesc =>
+      'Farben aus deinem Hintergrundbild (Android 12+)';
+
+  @override
+  String get accentThemeDefault => 'Design';
+
+  @override
+  String get accentOrange => 'Orange';
+
+  @override
+  String get accentBlue => 'Blau';
+
+  @override
+  String get accentGreen => 'Grün';
+
+  @override
+  String get accentViolet => 'Violett';
+
+  @override
+  String get accentPink => 'Rosa';
+
+  @override
+  String get accentAmber => 'Bernstein';
+
+  @override
+  String get accentTeal => 'Petrol';
+
+  @override
+  String get accentRed => 'Rot';
+
+  @override
+  String get listingAll => 'Alle';
+
+  @override
+  String get listingLocal => 'Lokal';
+
+  @override
+  String get listingSubscribed => 'Abonniert';
+
+  @override
+  String get sortActive => 'Aktiv';
+
+  @override
+  String get sortHot => 'Beliebt';
+
+  @override
+  String get sortNew => 'Neu';
+
+  @override
+  String get sortTopDay => 'Top heute';
+
+  @override
+  String get sortTopWeek => 'Top diese Woche';
+
+  @override
+  String get sortTopMonth => 'Top diesen Monat';
+
+  @override
+  String get sortTopYear => 'Top dieses Jahr';
+
+  @override
+  String get sortTopAll => 'Allzeit Top';
+
+  @override
+  String get sortMostComments => 'Meiste Kommentare';
+
+  @override
+  String get sortNewComments => 'Neue Kommentare';
+
+  @override
+  String get commentSortBest => 'Beste';
+
+  @override
+  String get sortTop => 'Top';
+
+  @override
+  String get sortOld => 'Alt';
+
+  @override
+  String get sortControversial => 'Kontrovers';
+
+  @override
+  String get searchAll => 'Alle';
+
+  @override
+  String get searchPosts => 'Beiträge';
+
+  @override
+  String get searchComments => 'Kommentare';
+
+  @override
+  String get searchCommunities => 'Communities';
+
+  @override
+  String get searchUsers => 'Benutzer';
+
+  @override
+  String get nsfwHideLabel => 'Ausblenden';
+
+  @override
+  String get nsfwHideDesc => 'Sensible Beiträge oder Communities nie anzeigen';
+
+  @override
+  String get nsfwBlurLabel => 'Verwischen';
+
+  @override
+  String get nsfwBlurDesc =>
+      'Sensible Beiträge verwischt anzeigen, Antippen zum Enthüllen';
+
+  @override
+  String get nsfwShowLabel => 'Anzeigen';
+
+  @override
+  String get nsfwShowDesc => 'Sensible Beiträge normal anzeigen';
+
+  @override
+  String get feedAlwaysLabel => 'Immer';
+
+  @override
+  String get feedAlwaysDesc => 'Bilder auf jeder Verbindung laden';
+
+  @override
+  String get feedWifiLabel => 'Nur WLAN';
+
+  @override
+  String get feedWifiDesc => 'Bilder nur im WLAN laden';
+
+  @override
+  String get feedDataSaverLabel => 'Datensparer';
+
+  @override
+  String get feedDataSaverDesc =>
+      'Nur kleine Vorschaubilder laden, um Daten zu sparen';
+
+  @override
+  String get feedNeverLabel => 'Nie';
+
+  @override
+  String get feedNeverDesc => 'Feed-Bilder nie automatisch laden';
+
+  @override
+  String get imgCroppedLabel => 'Zugeschnitten';
+
+  @override
+  String get imgCroppedDesc =>
+      'Einheitliche Höhe — Bilder mittig zugeschnitten';
+
+  @override
+  String get imgNaturalLabel => 'Natürlich';
+
+  @override
+  String get imgNaturalDesc => 'Exakte Bildhöhe — nichts wird zugeschnitten';
+
+  @override
+  String get swipeNone => 'Keine';
+
+  @override
+  String get swipeUpvote => 'Upvote';
+
+  @override
+  String get swipeDownvote => 'Downvote';
+
+  @override
+  String get swipeSave => 'Speichern';
+
+  @override
+  String get swipeReply => 'Kommentare';
+
+  @override
+  String get feedChooseFeed => 'Feed wählen';
+
+  @override
+  String get nothingHereYet => 'Noch nichts hier';
+
+  @override
+  String get noPostsReturned =>
+      'Keine Beiträge erhalten. Versuche einen anderen Feed oder aktualisiere.';
+
+  @override
+  String get onlySensitiveReturned =>
+      'Es wurden nur sensible Beiträge zurückgegeben, die derzeit ausgeblendet sind. Ändere dies in Einstellungen → Inhalte.';
+
+  @override
+  String get subscribePrompt =>
+      'Folge Communities über Entdecken, um deinen Feed aufzubauen.';
+
+  @override
+  String get loadingFeed => 'Dein Feed wird geladen…';
+
+  @override
+  String get commentsHeader => 'Kommentare';
+
+  @override
+  String get commentAction => 'Kommentieren';
+
+  @override
+  String get sortComments => 'Kommentare sortieren';
+
+  @override
+  String get jumpToComments => 'Zu Kommentaren springen';
+
+  @override
+  String get loadMoreComments => 'Mehr Kommentare laden';
+
+  @override
+  String get noCommentsYet => 'Noch keine Kommentare';
+
+  @override
+  String get startConversation => 'Beginne die Diskussion unten.';
+
+  @override
+  String get addCommentHint => 'Kommentar hinzufügen…';
+
+  @override
+  String get writeReplyHint => 'Antwort schreiben…';
+
+  @override
+  String replyingTo(String name) {
+    return 'Antwort an @$name';
+  }
+
+  @override
+  String get editingComment => 'Dein Kommentar wird bearbeitet';
+
+  @override
+  String get signInToJoin =>
+      'Melde dich an, um an der Diskussion teilzunehmen.';
+
+  @override
+  String get postSavedMsg => 'Beitrag gespeichert';
+
+  @override
+  String get postUnsavedMsg => 'Beitrag aus Gespeicherten entfernt';
+
+  @override
+  String get linkCopied => 'Link kopiert';
+
+  @override
+  String get copyLink => 'Link kopieren';
+
+  @override
+  String get openLink => 'Link öffnen';
+
+  @override
+  String get savePostMenu => 'Beitrag speichern';
+
+  @override
+  String get unsavePostMenu => 'Beitrag nicht mehr speichern';
+
+  @override
+  String get editPost => 'Beitrag bearbeiten';
+
+  @override
+  String get deletePost => 'Beitrag löschen';
+
+  @override
+  String get deletePostQuestion => 'Diesen Beitrag löschen?';
+
+  @override
+  String get deletePostBody =>
+      'Dein Beitrag wird dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get deleteCommentQuestion => 'Diesen Kommentar löschen?';
+
+  @override
+  String get deleteCommentBody =>
+      'Dein Kommentar wird dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get removedByModerator => 'Von einem Moderator entfernt';
+
+  @override
+  String get postRemovedBanner =>
+      'Dieser Beitrag wurde von einem Moderator entfernt.';
+
+  @override
+  String get postDeletedBanner =>
+      'Dieser Beitrag wurde von seinem Autor gelöscht.';
+
+  @override
+  String get deletedLabel => '[gelöscht]';
+
+  @override
+  String get removedLabel => '[von einem Moderator entfernt]';
+
+  @override
+  String get editAction => 'Bearbeiten';
+
+  @override
+  String get deleteAction => 'Löschen';
+
+  @override
+  String get replyAction => 'Antworten';
+
+  @override
+  String get savedAction => 'Gespeichert';
+
+  @override
+  String get saveAction => 'Speichern';
+
+  @override
+  String get collapseComment => 'Kommentar einklappen';
+
+  @override
+  String get expandComment => 'Kommentar ausklappen';
+
+  @override
+  String get commentHiddenTap =>
+      'Kommentar ausgeblendet · zum Ausklappen tippen';
+
+  @override
+  String repliesHiddenTap(int count) {
+    return '$count Antworten ausgeblendet · zum Ausklappen tippen';
+  }
+
+  @override
+  String get postTitle => 'Beitrag';
+
+  @override
+  String get postOptions => 'Beitragsoptionen';
+
+  @override
+  String get refreshAction => 'Aktualisieren';
+
+  @override
+  String get imageUnavailable => 'Bild nicht verfügbar';
+
+  @override
+  String get imageNotLoaded => 'Bild nicht geladen';
+
+  @override
+  String get tapToLoad => 'Tippen zum Laden';
+
+  @override
+  String get postImageSemantic => 'Beitragsbild';
+
+  @override
+  String get tapToReveal => 'Tippen zum Enthüllen';
+
+  @override
+  String get sensitivePost => 'Sensibler Beitrag';
+
+  @override
+  String get sensitiveMedia => 'Sensible Medien';
+
+  @override
+  String get sensitiveContentLabel => 'Sensible Inhalte';
+
+  @override
+  String get playAction => 'Abspielen';
+
+  @override
+  String get pauseAction => 'Pause';
+
+  @override
+  String get muteAction => 'Stumm';
+
+  @override
+  String get unmuteAction => 'Ton an';
+
+  @override
+  String get fullscreenAction => 'Vollbild';
+
+  @override
+  String get videoUnavailable => 'Video nicht verfügbar';
+
+  @override
+  String get autoplayVideos => 'Videos automatisch abspielen';
+
+  @override
+  String get autoplayVideosSubtitle =>
+      'Videos beim Öffnen eines Beitrags automatisch starten';
+
+  @override
+  String get downloadImageAction => 'Bild herunterladen';
+
+  @override
+  String get copyImageLink => 'Bildlink kopieren';
+
+  @override
+  String get imageLinkCopied => 'Bildlink kopiert';
+
+  @override
+  String get downloadFailed =>
+      'Download fehlgeschlagen. Bitte Verbindung prüfen.';
+
+  @override
+  String get savedToGallery => 'In deiner Galerie gespeichert';
+
+  @override
+  String savedToPath(String path) {
+    return 'Gespeichert unter $path';
+  }
+
+  @override
+  String get imageTitle => 'Bild';
+
+  @override
+  String get couldNotOpenLink => 'Link konnte nicht geöffnet werden.';
+
+  @override
+  String get linkTypeUnsupported => 'Dieser Linktyp wird nicht unterstützt.';
+
+  @override
+  String imageOnHost(String host) {
+    return 'Bild auf $host';
+  }
+
+  @override
+  String imageAlt(String alt) {
+    return 'Bild: $alt';
+  }
+
+  @override
+  String get retryAction => 'Erneut versuchen';
+
+  @override
+  String get loadingComments => 'Kommentare werden geladen…';
+
+  @override
+  String get loadingPost => 'Beitrag wird geladen…';
+
+  @override
+  String get postNotAvailable => 'Dieser Beitrag ist nicht verfügbar.';
+
+  @override
+  String get postHiddenTitle => 'Beitrag ausgeblendet';
+
+  @override
+  String get postHiddenSensitive =>
+      'Das sind sensible Inhalte. Du kannst die Anzeige in Einstellungen → Inhalte ändern.';
+
+  @override
+  String get postLocked => 'Dieser Beitrag ist gesperrt.';
+
+  @override
+  String get signInToCommentShare =>
+      'Melde dich an, um an der Diskussion teilzunehmen.';
+
+  @override
+  String get communityHiddenTitle => 'Community ausgeblendet';
+
+  @override
+  String get communityHiddenSensitive =>
+      'Das ist eine sensible Community. Ändere die Anzeige in Einstellungen → Inhalte.';
+
+  @override
+  String get communityUnavailable => 'Community nicht verfügbar';
+
+  @override
+  String get loadingCommunity => 'Community wird geladen…';
+
+  @override
+  String get loadingPosts => 'Beiträge werden geladen…';
+
+  @override
+  String get noPostsYet => 'Noch keine Beiträge';
+
+  @override
+  String get noVisiblePostsCommunity =>
+      'Diese Community hat gerade keine sichtbaren Beiträge.';
+
+  @override
+  String get searchInCommunity => 'In dieser Community suchen';
+
+  @override
+  String searchCommunityHint(String name) {
+    return 'In c/$name suchen…';
+  }
+
+  @override
+  String get searchThisCommunity => 'Diese Community durchsuchen';
+
+  @override
+  String get resultsCommunityOnly =>
+      'Ergebnisse sind auf diese Community beschränkt.';
+
+  @override
+  String get noMatches => 'Keine Treffer';
+
+  @override
+  String get tryDifferentPhrase => 'Versuche einen anderen Begriff.';
+
+  @override
+  String get searchingLabel => 'Suche…';
+
+  @override
+  String get popularCommunities => 'Beliebte Communities';
+
+  @override
+  String get popularCommunitiesSubtitle =>
+      'Stöbere, worüber diese Instanz spricht';
+
+  @override
+  String get noCommunitiesFound => 'Keine Communities';
+
+  @override
+  String get noVisibleCommunities =>
+      'Diese Instanz hat keine sichtbaren Communities zurückgegeben.';
+
+  @override
+  String get endOfResults => 'Ende der Ergebnisse';
+
+  @override
+  String get tryDifferentSearch =>
+      'Versuche einen anderen Begriff oder Suchtyp.';
+
+  @override
+  String get searchPostsCommunitiesPeople =>
+      'Beiträge, Communities und Personen suchen';
+
+  @override
+  String get loadingCommunities => 'Communities werden geladen…';
+
+  @override
+  String get createPostTitle => 'Beitrag erstellen';
+
+  @override
+  String get publishPost => 'Beitrag veröffentlichen';
+
+  @override
+  String get postPublishedTitle => 'Beitrag veröffentlicht';
+
+  @override
+  String postPublishedBody(String name) {
+    return 'Dein Beitrag ist live in c/$name.';
+  }
+
+  @override
+  String get viewPostAction => 'Beitrag ansehen';
+
+  @override
+  String get doneAction => 'Fertig';
+
+  @override
+  String get chooseCommunityFirst => 'Wähle zuerst eine Community.';
+
+  @override
+  String get chooseCommunity => 'Community wählen';
+
+  @override
+  String get searchCommunitiesHint => 'Communities suchen';
+
+  @override
+  String get giveTitle => 'Gib deinem Beitrag einen Titel.';
+
+  @override
+  String get titleTooShort => 'Der Titel ist zu kurz.';
+
+  @override
+  String get validHttpLink =>
+      'Gib einen vollständigen http- oder https-Link ein.';
+
+  @override
+  String get httpsLinkSecure =>
+      'Nutze für eine sichere Verbindung einen HTTPS-Link.';
+
+  @override
+  String get wherePostGo => 'Wohin soll dieser Beitrag?';
+
+  @override
+  String get whatSharing => 'Was möchtest du teilen?';
+
+  @override
+  String get markdownSupported => 'Markdown wird unterstützt.';
+
+  @override
+  String get urlOptionalLabel => 'URL (optional)';
+
+  @override
+  String get titleLabel => 'Titel';
+
+  @override
+  String get bodyMarkdownOptional => 'Text (Markdown, optional)';
+
+  @override
+  String get whatPostAbout => 'Worum geht es in diesem Beitrag?';
+
+  @override
+  String get communityCannotChange => 'Community kann nicht geändert werden';
+
+  @override
+  String get markAsNsfw => 'Als NSFW markieren';
+
+  @override
+  String get sensitiveContentSubtitle => 'Sensible Inhalte';
+
+  @override
+  String get aTitleRequired => 'Ein Titel ist erforderlich.';
+
+  @override
+  String get editPostTitle => 'Beitrag bearbeiten';
+
+  @override
+  String get loginWelcomeBack => 'Willkommen zurück';
+
+  @override
+  String get loginUsernameLabel => 'Benutzername oder E-Mail';
+
+  @override
+  String get loginPasswordLabel => 'Passwort';
+
+  @override
+  String get loginEnterUsername =>
+      'Gib deinen Benutzernamen oder deine E-Mail ein.';
+
+  @override
+  String get loginEnterPassword => 'Gib dein Passwort ein.';
+
+  @override
+  String get showPassword => 'Passwort anzeigen';
+
+  @override
+  String get hidePassword => 'Passwort ausblenden';
+
+  @override
+  String get twoFactorCode => 'Zwei-Faktor-Code';
+
+  @override
+  String get useTwoFactor => 'Zwei-Faktor-Code verwenden';
+
+  @override
+  String get hideTwoFactor => 'Zwei-Faktor-Code ausblenden';
+
+  @override
+  String get loginTokenNote =>
+      'Dein Sitzungstoken wird im sicheren Android-Speicher gespeichert. Passwörter werden nie gespeichert.';
+
+  @override
+  String authSheetTitle(String action) {
+    return 'Melde dich an, um $action';
+  }
+
+  @override
+  String authSheetBody(String host) {
+    return 'Du kannst $host anonym weiter stöbern, aber diese Aktion braucht ein Konto.';
+  }
+
+  @override
+  String get onboardingChooseInstance => 'Wähle deine Instanz';
+
+  @override
+  String get onboardingTagline => 'Ein nativer Lemmy-Client für Android';
+
+  @override
+  String get onboardingFederated =>
+      'Lemmy ist föderiert. Jede Instanz kann Communities im Netzwerk folgen.';
+
+  @override
+  String get onboardingPopular => 'Beliebte Instanzen';
+
+  @override
+  String get onboardingAddress => 'Instanzadresse';
+
+  @override
+  String get onboardingConnect => 'Verbinden';
+
+  @override
+  String get onboardingCurrent => 'Aktuelle Instanz';
+
+  @override
+  String get onboardingUseDifferent => 'Andere Instanz verwenden';
+
+  @override
+  String get onboardingHttpsOnly =>
+      'Nur HTTPS. Keine Analytics oder Telemetrie.';
+
+  @override
+  String get browseAnonymously => 'Anonym stöbern';
+
+  @override
+  String get recommendationLargeFederated =>
+      'Allgemein, groß und gut föderiert';
+
+  @override
+  String get recommendationGeneralCommunity => 'Allgemeine Community';
+
+  @override
+  String get recommendationGeneralInstance => 'Allgemeine Instanz';
+
+  @override
+  String get recommendationSoftware => 'Softwareentwicklung und Technologie';
+
+  @override
+  String get urlErrEmpty => 'Gib eine Instanzadresse ein.';
+
+  @override
+  String get urlErrSpaces =>
+      'Instanzadressen dürfen keine Leerzeichen enthalten.';
+
+  @override
+  String get urlErrInvalid => 'Gib eine gültige Instanzadresse ein.';
+
+  @override
+  String get urlErrHttpsOnly =>
+      'Nur HTTPS-Instanzen werden für eine sichere Verbindung unterstützt.';
+
+  @override
+  String get urlErrCredentials =>
+      'Instanzadressen dürfen keine Zugangsdaten enthalten.';
+
+  @override
+  String get urlErrPathQuery =>
+      'Gib nur die Instanzadresse ohne Pfad oder Query ein.';
+
+  @override
+  String get urlErrPath => 'Gib nur die Instanzadresse ohne Pfad ein.';
+
+  @override
+  String get urlErrDomain => 'Gib einen gültigen Instanz-Domainnamen ein.';
+
+  @override
+  String get chatFindSomeone => 'Jemand finden';
+
+  @override
+  String get chatFindToMessage => 'Jemand zum Nachrichten finden';
+
+  @override
+  String get chatEmptyTitle => 'Noch keine Nachrichten';
+
+  @override
+  String get chatEmptyBody =>
+      'Private Nachrichten mit anderen Lemmy-Konten erscheinen hier.';
+
+  @override
+  String get chatSignInBody =>
+      'Melde dich an, um private Nachrichten zu lesen und zu senden.';
+
+  @override
+  String get conversationRefresh => 'Aktualisieren';
+
+  @override
+  String get noMessagesYet => 'Noch keine Nachrichten';
+
+  @override
+  String get inboxNoReplies => 'Noch keine Antworten';
+
+  @override
+  String get inboxNoMentions => 'Noch keine Erwähnungen';
+
+  @override
+  String get inboxEmptyBody =>
+      'Wenn jemand auf dich antwortet, erscheint es hier.';
+
+  @override
+  String get inboxDeletedMsg => 'Benachrichtigung gelöscht';
+
+  @override
+  String inboxDeletedMany(int count) {
+    return '$count Benachrichtigungen gelöscht';
+  }
+
+  @override
+  String get inboxDeleteQuestionOne => 'Diese Benachrichtigung löschen?';
+
+  @override
+  String inboxDeleteQuestionMany(int count) {
+    return '$count Benachrichtigungen löschen?';
+  }
+
+  @override
+  String get inboxDeleteBody =>
+      'Sie werden von diesem Gerät entfernt und als gelesen markiert. Lemmy bietet keine serverseitige Löschung von Benachrichtigungen.';
+
+  @override
+  String get inboxCancelSelection => 'Auswahl aufheben';
+
+  @override
+  String get inboxDeleteSelected => 'Auswahl löschen';
+
+  @override
+  String inboxSelectedCount(int count) {
+    return '$count ausgewählt';
+  }
+
+  @override
+  String get inboxMarkAllRead => 'Alle als gelesen markieren';
+
+  @override
+  String get inboxSignInBody =>
+      'Melde dich an, um Antworten und Erwähnungen zu sehen.';
+
+  @override
+  String get profileViewPublic => 'Mein öffentliches Profil ansehen';
+
+  @override
+  String get profileViewPublicSubtitle =>
+      'Deine Beiträge und Kommentare, wie andere sie sehen';
+
+  @override
+  String get profileSavedSubtitle =>
+      'Beiträge und Diskussionen für später gespeichert';
+
+  @override
+  String get profileInstancePrivacy => 'Instanz, Konto und Datenschutz';
+
+  @override
+  String get profileRefresh => 'Profil aktualisieren';
+
+  @override
+  String get profilePrivacyNote =>
+      'remmy speichert nur dein Sitzungstoken im sicheren Android-Speicher. Passwörter werden nie gespeichert und sensible Inhalte sind standardmäßig ausgeblendet (in Einstellungen → Inhalte änderbar).';
+
+  @override
+  String get profileKeepBrowsing => 'Du kannst anonym weiter stöbern.';
+
+  @override
+  String get savedEmptyTitle => 'Keine gespeicherten Beiträge';
+
+  @override
+  String get savedEmptyBody =>
+      'Tippe auf das Lesezeichen eines Beitrags, um ihn hier zu behalten.';
+
+  @override
+  String get savedSignInTitle =>
+      'Melde dich an, um gespeicherte Beiträge zu sehen';
+
+  @override
+  String get userNoPosts => 'Keine Beiträge';
+
+  @override
+  String get userNoPostsBody => 'Dieses Konto hat keine sichtbaren Beiträge.';
+
+  @override
+  String get userNoComments => 'Keine Kommentare';
+
+  @override
+  String get userNoCommentsBody =>
+      'Dieses Konto hat keine sichtbaren Kommentare.';
+
+  @override
+  String get userSendMessage => 'Nachricht senden';
+
+  @override
+  String get userMessageAction => 'Nachricht';
+
+  @override
+  String get communitySearchPostsHint =>
+      'Beiträge, Communities und Personen suchen';
+
+  @override
+  String get joinAction => 'Beitreten';
+
+  @override
+  String get joinedAction => 'Beigetreten';
+
+  @override
+  String get leaveAction => 'Verlassen';
+
+  @override
+  String get pendingAction => 'Ausstehend';
+
+  @override
+  String get favoriteAction => 'Favorit';
+
+  @override
+  String get unfavoriteAction => 'Nicht mehr Favorit';
+
+  @override
+  String get searchInCommunityTooltip => 'In dieser Community suchen';
+
+  @override
+  String get addFavoriteTooltip => 'Zu Favoriten hinzufügen';
+
+  @override
+  String get removeFavoriteTooltip => 'Aus Favoriten entfernen';
+
+  @override
+  String get signInToCommunityAction =>
+      'Melde dich an, um in dieser Community zu suchen.';
+
+  @override
+  String get watchExternally => 'Extern ansehen';
+
+  @override
+  String get postMetaMembers => 'Mitglieder';
+
+  @override
+  String get commentCountLabel => 'Kommentare';
+
+  @override
+  String get postsCountLabel => 'Beiträge';
+
+  @override
+  String sortButtonLabel(String sort) {
+    return 'Sortieren: $sort';
+  }
+
+  @override
+  String get errSignInRequired => 'Anmeldung erforderlich';
+
+  @override
+  String get errNoToken => 'Die Instanz hat kein Sitzungstoken zurückgegeben.';
+
+  @override
+  String get loadingProfile => 'Profil wird geladen…';
+
+  @override
+  String get loadingInbox => 'Dein Posteingang wird geladen…';
+
+  @override
+  String get loadingSaved => 'Gespeicherte Beiträge werden geladen…';
+
+  @override
+  String get loadingConversation => 'Konversation wird geladen…';
+
+  @override
+  String get loadingMessages => 'Nachrichten werden geladen…';
+
+  @override
+  String get signInPromptProfile =>
+      'Melde dich an, um abzustimmen, zu kommentieren, zu posten, Communities zu folgen und den Posteingang zu nutzen.';
+
+  @override
+  String get signInSendMessages =>
+      'Melde dich an, um private Nachrichten zu senden.';
+
+  @override
+  String get signInCreatePosts =>
+      'Melde dich an, um Beiträge zu erstellen und neue Diskussionen zu starten.';
 }

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_localizations.dart';
+
 import '../core/theme/app_colors.dart';
 import '../core/utils/relative_time.dart';
 
@@ -21,6 +23,7 @@ class VotePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final upColor =
         myVote == 1 ? context.colors.accent : context.colors.textSecondary;
     final downColor =
@@ -31,7 +34,7 @@ class VotePill extends StatelessWidget {
         children: [
           Expanded(
             child: _VoteButton(
-              semanticLabel: 'Upvote',
+              semanticLabel: l.swipeUpvote,
               onTap: enabled ? () => onVote(1) : null,
               child: AnimatedScale(
                 scale: myVote == 1 ? 1.18 : 1,
@@ -46,12 +49,12 @@ class VotePill extends StatelessWidget {
             ),
           ),
           AnimatedSwitcher(
-            duration: const Duration(milliseconds: 160),
+            duration: Duration(milliseconds: 160),
             transitionBuilder: (child, animation) => FadeTransition(
               opacity: animation,
               child: SlideTransition(
                 position: Tween<Offset>(
-                  begin: const Offset(0, 0.25),
+                  begin: Offset(0, 0.25),
                   end: Offset.zero,
                 ).animate(animation),
                 child: child,
@@ -73,7 +76,7 @@ class VotePill extends StatelessWidget {
           ),
           Expanded(
             child: _VoteButton(
-              semanticLabel: 'Downvote',
+              semanticLabel: l.swipeDownvote,
               onTap: enabled ? () => onVote(-1) : null,
               child: AnimatedScale(
                 scale: myVote == -1 ? 1.18 : 1,
@@ -113,9 +116,10 @@ class CountPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return _PillSurface(
       onTap: onTap,
-      semanticLabel: semanticLabel ?? 'Comments',
+      semanticLabel: semanticLabel ?? l.commentsHeader,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

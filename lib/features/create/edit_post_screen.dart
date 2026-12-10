@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
@@ -47,9 +49,10 @@ class _EditPostScreenState extends State<EditPostScreen> {
   }
 
   Future<void> _save() async {
+    final l = AppLocalizations.of(context);
     if (_saving) return;
     if (_title.text.trim().isEmpty) {
-      setState(() => _error = 'A title is required.');
+      setState(() => _error = l.aTitleRequired);
       return;
     }
     setState(() {
@@ -70,37 +73,38 @@ class _EditPostScreenState extends State<EditPostScreen> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = ApiException.friendly(error);
+        _error = friendlyLocalized(AppLocalizations.of(context), error);
       });
     }
   }
 
   void _openProfile() {
     Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => const ProfileScreen()),
+      MaterialPageRoute(builder: (_) => ProfileScreen()),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final session = context.watch<SessionController>();
     final post = widget.post;
 
     return Scaffold(
       appBar: DetailAppBar(
-        title: 'Edit post',
+        title: l.editPostTitle,
         session: session,
         onProfile: _openProfile,
         actions: [
           TextButton(
             onPressed: _saving ? null : _save,
             child: _saving
-                ? const SizedBox(
+                ? SizedBox(
                     width: 16,
                     height: 16,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text('Save'),
+                : Text(l.saveAction),
           ),
         ],
       ),
@@ -108,7 +112,7 @@ class _EditPostScreenState extends State<EditPostScreen> {
         top: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
+            constraints: BoxConstraints(maxWidth: 720),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
               children: [
@@ -119,7 +123,7 @@ class _EditPostScreenState extends State<EditPostScreen> {
                       imageUrl: post.community.icon,
                       size: 34,
                     ),
-                    const SizedBox(width: 11),
+                    SizedBox(width: 11),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -132,7 +136,7 @@ class _EditPostScreenState extends State<EditPostScreen> {
                           ),
                         ),
                         Text(
-                          'Community cannot be changed',
+                          l.communityCannotChange,
                           style: TextStyle(
                             color: context.colors.textMuted,
                             fontSize: 11,
@@ -142,46 +146,46 @@ class _EditPostScreenState extends State<EditPostScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: 20),
                 TextField(
                   controller: _title,
                   enabled: !_saving,
                   maxLength: 200,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    labelText: 'Title',
-                    hintText: 'What is this post about?',
+                  decoration: InputDecoration(
+                    labelText: l.titleLabel,
+                    hintText: l.whatPostAbout,
                   ),
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 TextField(
                   controller: _url,
                   enabled: !_saving,
                   keyboardType: TextInputType.url,
                   autocorrect: false,
-                  decoration: const InputDecoration(
-                    labelText: 'URL (optional)',
+                  decoration: InputDecoration(
+                    labelText: l.urlOptionalLabel,
                     hintText: 'https://…',
                   ),
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 TextField(
                   controller: _body,
                   enabled: !_saving,
                   minLines: 5,
                   maxLines: 12,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    labelText: 'Body (Markdown, optional)',
+                  decoration: InputDecoration(
+                    labelText: l.bodyMarkdownOptional,
                     alignLabelWithHint: true,
                   ),
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Mark as NSFW'),
-                  subtitle: const Text(
-                    'Sensitive content',
+                  title: Text(l.markAsNsfw),
+                  subtitle: Text(
+                    l.sensitiveContentSubtitle,
                     style: TextStyle(fontSize: 11),
                   ),
                   value: _nsfw,

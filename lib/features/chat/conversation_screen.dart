@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
@@ -82,13 +84,16 @@ class _ConversationScreenState extends State<ConversationScreen> {
       _composer.text = text;
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(ApiException.friendly(error))),
+        SnackBar(
+            content:
+                Text(friendlyLocalized(AppLocalizations.of(context), error))),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final session = context.watch<SessionController>();
     return Scaffold(
       appBar: DetailAppBar(
@@ -97,7 +102,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
         onProfile: _openProfile,
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: l.conversationRefresh,
             onPressed: _controller.load,
             icon: const Icon(Icons.refresh_rounded, size: 21),
           ),
@@ -118,19 +123,21 @@ class _ConversationScreenState extends State<ConversationScreen> {
   }
 
   Widget _buildMessages(SessionController session) {
+    final l = AppLocalizations.of(context);
     if (_controller.loading && _controller.messages.isEmpty) {
-      return const LoadingView(message: 'Loading conversation…');
+      return LoadingView(message: l.loadingConversation);
     }
     if (_controller.error != null && _controller.messages.isEmpty) {
       return ErrorView(
-        message: ApiException.friendly(_controller.error!),
+        message:
+            friendlyLocalized(AppLocalizations.of(context), _controller.error!),
         onRetry: _controller.load,
       );
     }
     if (_controller.messages.isEmpty) {
       return EmptyView(
         icon: Icons.chat_bubble_outline_rounded,
-        title: 'No messages yet',
+        title: l.noMessagesYet,
         message: 'Send @${widget.person.name} the first message.',
       );
     }
@@ -169,6 +176,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   }
 
   Widget _buildComposer(SessionController session) {
+    final l = AppLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
         color: context.colors.surface,
@@ -239,7 +247,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
             : Padding(
                 padding: EdgeInsets.all(14),
                 child: Text(
-                  'Sign in to send private messages.',
+                  l.signInSendMessages,
                   textAlign: TextAlign.center,
                   style:
                       TextStyle(color: context.colors.textMuted, fontSize: 12),

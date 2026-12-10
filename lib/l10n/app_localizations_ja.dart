@@ -475,4 +475,1006 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get systemLanguage => 'システムデフォルト';
+
+  @override
+  String get errNetwork => 'ネットワークエラーです。接続を確認してください。';
+
+  @override
+  String get errTimeout => 'インスタンスの応答が遅すぎます。接続を確認してください。';
+
+  @override
+  String get errConnection => 'インスタンスへの接続に失敗しました。再試行してください。';
+
+  @override
+  String get errSessionExpired => 'セッションの期限が切れました。再度サインインしてください。';
+
+  @override
+  String get errForbidden => 'このインスタンスではその操作は許可されませんでした。';
+
+  @override
+  String get errEndpointNotSupported =>
+      'このインスタンスはこのLemmy APIエンドポイントを提供していません。未対応のバージョンかもしれません。';
+
+  @override
+  String get errRateLimited => 'インスタンスがリクエストを制限しています。少し待ってください。';
+
+  @override
+  String get errServer => 'Lemmyインスタンスでサーバーエラーが発生しました。後でもう一度お試しください。';
+
+  @override
+  String get errGeneric => '問題が発生しました。再試行してください。';
+
+  @override
+  String get errNoInstance => 'Lemmyインスタンスがまだ設定されていません。';
+
+  @override
+  String get errSecureConnection => 'インスタンスへの安全な接続を確立できませんでした。';
+
+  @override
+  String get errRejected => 'インスタンスがリクエストを拒否しました。';
+
+  @override
+  String get timeJustNow => 'たった今';
+
+  @override
+  String timeMinutesAgo(int count) {
+    return '$count分前';
+  }
+
+  @override
+  String timeHoursAgo(int count) {
+    return '$count時間前';
+  }
+
+  @override
+  String timeDaysAgo(int count) {
+    return '$count日前';
+  }
+
+  @override
+  String timeMonthsAgo(int count) {
+    return '$countか月前';
+  }
+
+  @override
+  String timeYearsAgo(int count) {
+    return '$count年前';
+  }
+
+  @override
+  String get postedBy => '投稿者';
+
+  @override
+  String joinedAgo(String when) {
+    return '$whenに参加';
+  }
+
+  @override
+  String get themeEmber => 'Ember';
+
+  @override
+  String get themeEmberDesc => '元のデザインに合わせた温かみのあるダーク';
+
+  @override
+  String get themeMidnight => 'ミッドナイト';
+
+  @override
+  String get themeMidnightDesc => '深い青のダークテーマ';
+
+  @override
+  String get themeAmoled => 'AMOLED';
+
+  @override
+  String get themeAmoledDesc => 'OLED向けの完全な黒';
+
+  @override
+  String get themeForest => 'フォレスト';
+
+  @override
+  String get themeForestDesc => '落ち着いた緑のダークテーマ';
+
+  @override
+  String get themeRose => 'ロゼ';
+
+  @override
+  String get themeRoseDesc => '柔らかなピンクのダークテーマ';
+
+  @override
+  String get themePaper => 'ペーパー';
+
+  @override
+  String get themePaperDesc => '温かみのあるライトテーマ';
+
+  @override
+  String get themeMaterialLight => 'Material ライト';
+
+  @override
+  String get themeMaterialLightDesc => 'アクセントカラーからのMaterial 3ライトスキーム';
+
+  @override
+  String get themeMaterialDark => 'Material ダーク';
+
+  @override
+  String get themeMaterialDarkDesc => 'アクセントカラーからのMaterial 3ダークスキーム';
+
+  @override
+  String get themeDynamicSystem => 'Material You';
+
+  @override
+  String get themeDynamicSystemDesc => '壁紙の色を使用 (Android 12+)';
+
+  @override
+  String get accentThemeDefault => 'テーマ';
+
+  @override
+  String get accentOrange => 'オレンジ';
+
+  @override
+  String get accentBlue => 'ブルー';
+
+  @override
+  String get accentGreen => 'グリーン';
+
+  @override
+  String get accentViolet => 'バイオレット';
+
+  @override
+  String get accentPink => 'ピンク';
+
+  @override
+  String get accentAmber => 'アンバー';
+
+  @override
+  String get accentTeal => 'ティール';
+
+  @override
+  String get accentRed => 'レッド';
+
+  @override
+  String get listingAll => 'すべて';
+
+  @override
+  String get listingLocal => 'ローカル';
+
+  @override
+  String get listingSubscribed => 'フォロー中';
+
+  @override
+  String get sortActive => 'アクティブ';
+
+  @override
+  String get sortHot => '人気';
+
+  @override
+  String get sortNew => '新着';
+
+  @override
+  String get sortTopDay => '今日のトップ';
+
+  @override
+  String get sortTopWeek => '今週のトップ';
+
+  @override
+  String get sortTopMonth => '今月のトップ';
+
+  @override
+  String get sortTopYear => '今年のトップ';
+
+  @override
+  String get sortTopAll => '歴代トップ';
+
+  @override
+  String get sortMostComments => 'コメントが多い順';
+
+  @override
+  String get sortNewComments => '新しいコメント';
+
+  @override
+  String get commentSortBest => 'ベスト';
+
+  @override
+  String get sortTop => 'トップ';
+
+  @override
+  String get sortOld => '古い順';
+
+  @override
+  String get sortControversial => '議論の的';
+
+  @override
+  String get searchAll => 'すべて';
+
+  @override
+  String get searchPosts => '投稿';
+
+  @override
+  String get searchComments => 'コメント';
+
+  @override
+  String get searchCommunities => 'コミュニティ';
+
+  @override
+  String get searchUsers => 'ユーザー';
+
+  @override
+  String get nsfwHideLabel => '非表示';
+
+  @override
+  String get nsfwHideDesc => 'センシティブな投稿やコミュニティを一切表示しない';
+
+  @override
+  String get nsfwBlurLabel => 'ぼかす';
+
+  @override
+  String get nsfwBlurDesc => 'センシティブな投稿をぼかして表示し、タップで表示';
+
+  @override
+  String get nsfwShowLabel => '表示';
+
+  @override
+  String get nsfwShowDesc => 'センシティブな投稿を通常どおり表示';
+
+  @override
+  String get feedAlwaysLabel => '常に';
+
+  @override
+  String get feedAlwaysDesc => 'どの接続でも画像を読み込む';
+
+  @override
+  String get feedWifiLabel => 'Wi-Fiのみ';
+
+  @override
+  String get feedWifiDesc => 'Wi-Fi接続時のみ画像を読み込む';
+
+  @override
+  String get feedDataSaverLabel => 'データセーバー';
+
+  @override
+  String get feedDataSaverDesc => 'データを節約するため小さなサムネイルのみ読み込む';
+
+  @override
+  String get feedNeverLabel => '読み込まない';
+
+  @override
+  String get feedNeverDesc => 'フィード画像を自動で読み込まない';
+
+  @override
+  String get imgCroppedLabel => '切り抜き';
+
+  @override
+  String get imgCroppedDesc => '均一な高さ — 画像は中央で切り抜かれます';
+
+  @override
+  String get imgNaturalLabel => '自然な高さ';
+
+  @override
+  String get imgNaturalDesc => '正確な画像の高さ — 切り抜きなし';
+
+  @override
+  String get swipeNone => 'なし';
+
+  @override
+  String get swipeUpvote => 'アップボート';
+
+  @override
+  String get swipeDownvote => 'ダウンボート';
+
+  @override
+  String get swipeSave => '保存';
+
+  @override
+  String get swipeReply => 'コメント';
+
+  @override
+  String get feedChooseFeed => 'フィードを選択';
+
+  @override
+  String get nothingHereYet => 'まだ何もありません';
+
+  @override
+  String get noPostsReturned => '投稿が返されませんでした。別のフィードを試すか更新してください。';
+
+  @override
+  String get onlySensitiveReturned =>
+      'センシティブな投稿のみが返され、現在非表示です。設定 → コンテンツで変更できます。';
+
+  @override
+  String get subscribePrompt => 'フィードを作るには「見つける」からコミュニティをフォローしてください。';
+
+  @override
+  String get loadingFeed => 'フィードを読み込み中…';
+
+  @override
+  String get commentsHeader => 'コメント';
+
+  @override
+  String get commentAction => 'コメント';
+
+  @override
+  String get sortComments => 'コメントを並び替え';
+
+  @override
+  String get jumpToComments => 'コメントへジャンプ';
+
+  @override
+  String get loadMoreComments => 'コメントをもっと読み込む';
+
+  @override
+  String get noCommentsYet => 'コメントはまだありません';
+
+  @override
+  String get startConversation => '下から会話を始めましょう。';
+
+  @override
+  String get addCommentHint => 'コメントを追加…';
+
+  @override
+  String get writeReplyHint => '返信を書く…';
+
+  @override
+  String replyingTo(String name) {
+    return '@$name への返信';
+  }
+
+  @override
+  String get editingComment => 'コメントを編集中';
+
+  @override
+  String get signInToJoin => '会話に参加するにはサインインしてください。';
+
+  @override
+  String get postSavedMsg => '投稿を保存しました';
+
+  @override
+  String get postUnsavedMsg => '保存から削除しました';
+
+  @override
+  String get linkCopied => 'リンクをコピーしました';
+
+  @override
+  String get copyLink => 'リンクをコピー';
+
+  @override
+  String get openLink => 'リンクを開く';
+
+  @override
+  String get savePostMenu => '投稿を保存';
+
+  @override
+  String get unsavePostMenu => '保存を解除';
+
+  @override
+  String get editPost => '投稿を編集';
+
+  @override
+  String get deletePost => '投稿を削除';
+
+  @override
+  String get deletePostQuestion => 'この投稿を削除しますか？';
+
+  @override
+  String get deletePostBody => '投稿は完全に削除されます。元に戻せません。';
+
+  @override
+  String get deleteCommentQuestion => 'このコメントを削除しますか？';
+
+  @override
+  String get deleteCommentBody => 'コメントは完全に削除されます。元に戻せません。';
+
+  @override
+  String get removedByModerator => 'モデレーターにより削除されました';
+
+  @override
+  String get postRemovedBanner => 'この投稿はモデレーターにより削除されました。';
+
+  @override
+  String get postDeletedBanner => 'この投稿は作成者により削除されました。';
+
+  @override
+  String get deletedLabel => '[削除済み]';
+
+  @override
+  String get removedLabel => '[モデレーターにより削除]';
+
+  @override
+  String get editAction => '編集';
+
+  @override
+  String get deleteAction => '削除';
+
+  @override
+  String get replyAction => '返信';
+
+  @override
+  String get savedAction => '保存済み';
+
+  @override
+  String get saveAction => '保存';
+
+  @override
+  String get collapseComment => 'コメントを折りたたむ';
+
+  @override
+  String get expandComment => 'コメントを展開';
+
+  @override
+  String get commentHiddenTap => 'コメントを非表示中 · タップで展開';
+
+  @override
+  String repliesHiddenTap(int count) {
+    return '$count件の返信を非表示中 · タップで展開';
+  }
+
+  @override
+  String get postTitle => '投稿';
+
+  @override
+  String get postOptions => '投稿オプション';
+
+  @override
+  String get refreshAction => '更新';
+
+  @override
+  String get imageUnavailable => '画像を利用できません';
+
+  @override
+  String get imageNotLoaded => '画像が読み込まれていません';
+
+  @override
+  String get tapToLoad => 'タップして読み込む';
+
+  @override
+  String get postImageSemantic => '投稿画像';
+
+  @override
+  String get tapToReveal => 'タップして表示';
+
+  @override
+  String get sensitivePost => 'センシティブな投稿';
+
+  @override
+  String get sensitiveMedia => 'センシティブなメディア';
+
+  @override
+  String get sensitiveContentLabel => 'センシティブなコンテンツ';
+
+  @override
+  String get playAction => '再生';
+
+  @override
+  String get pauseAction => '一時停止';
+
+  @override
+  String get muteAction => 'ミュート';
+
+  @override
+  String get unmuteAction => 'ミュート解除';
+
+  @override
+  String get fullscreenAction => '全画面';
+
+  @override
+  String get videoUnavailable => '動画を利用できません';
+
+  @override
+  String get autoplayVideos => '動画を自動再生';
+
+  @override
+  String get autoplayVideosSubtitle => '投稿を開いたときに動画を自動再生';
+
+  @override
+  String get downloadImageAction => '画像をダウンロード';
+
+  @override
+  String get copyImageLink => '画像リンクをコピー';
+
+  @override
+  String get imageLinkCopied => '画像リンクをコピーしました';
+
+  @override
+  String get downloadFailed => 'ダウンロードに失敗しました。接続を確認してください。';
+
+  @override
+  String get savedToGallery => 'ギャラリーに保存しました';
+
+  @override
+  String savedToPath(String path) {
+    return '$path に保存しました';
+  }
+
+  @override
+  String get imageTitle => '画像';
+
+  @override
+  String get couldNotOpenLink => 'リンクを開けませんでした。';
+
+  @override
+  String get linkTypeUnsupported => 'このリンク形式は対応していません。';
+
+  @override
+  String imageOnHost(String host) {
+    return '$host の画像';
+  }
+
+  @override
+  String imageAlt(String alt) {
+    return '画像：$alt';
+  }
+
+  @override
+  String get retryAction => '再試行';
+
+  @override
+  String get loadingComments => 'コメントを読み込み中…';
+
+  @override
+  String get loadingPost => '投稿を読み込み中…';
+
+  @override
+  String get postNotAvailable => 'この投稿は利用できません。';
+
+  @override
+  String get postHiddenTitle => '投稿を非表示中';
+
+  @override
+  String get postHiddenSensitive => 'これはセンシティブなコンテンツです。表示方法は設定 → コンテンツで変更できます。';
+
+  @override
+  String get postLocked => 'この投稿はロックされています。';
+
+  @override
+  String get signInToCommentShare => '会話に参加するにはサインインしてください。';
+
+  @override
+  String get communityHiddenTitle => 'コミュニティを非表示中';
+
+  @override
+  String get communityHiddenSensitive =>
+      'これはセンシティブなコミュニティです。表示方法は設定 → コンテンツで変更できます。';
+
+  @override
+  String get communityUnavailable => 'コミュニティを利用できません';
+
+  @override
+  String get loadingCommunity => 'コミュニティを読み込み中…';
+
+  @override
+  String get loadingPosts => '投稿を読み込み中…';
+
+  @override
+  String get noPostsYet => '投稿はまだありません';
+
+  @override
+  String get noVisiblePostsCommunity => 'このコミュニティには現在表示できる投稿がありません。';
+
+  @override
+  String get searchInCommunity => 'このコミュニティ内を検索';
+
+  @override
+  String searchCommunityHint(String name) {
+    return 'c/$name 内を検索…';
+  }
+
+  @override
+  String get searchThisCommunity => 'このコミュニティを検索';
+
+  @override
+  String get resultsCommunityOnly => '結果はこのコミュニティのみに限定されます。';
+
+  @override
+  String get noMatches => '一致なし';
+
+  @override
+  String get tryDifferentPhrase => '別のキーワードを試してください。';
+
+  @override
+  String get searchingLabel => '検索中…';
+
+  @override
+  String get popularCommunities => '人気のコミュニティ';
+
+  @override
+  String get popularCommunitiesSubtitle => 'このインスタンスで話題のものを探す';
+
+  @override
+  String get noCommunitiesFound => 'コミュニティがありません';
+
+  @override
+  String get noVisibleCommunities => 'このインスタンスから表示できるコミュニティが返されませんでした。';
+
+  @override
+  String get endOfResults => '結果の終わり';
+
+  @override
+  String get tryDifferentSearch => '別のキーワードや検索タイプを試してください。';
+
+  @override
+  String get searchPostsCommunitiesPeople => '投稿、コミュニティ、ユーザーを検索';
+
+  @override
+  String get loadingCommunities => 'コミュニティを読み込み中…';
+
+  @override
+  String get createPostTitle => '投稿を作成';
+
+  @override
+  String get publishPost => '投稿を公開';
+
+  @override
+  String get postPublishedTitle => '投稿を公開しました';
+
+  @override
+  String postPublishedBody(String name) {
+    return '投稿が c/$name に公開されました。';
+  }
+
+  @override
+  String get viewPostAction => '投稿を見る';
+
+  @override
+  String get doneAction => '完了';
+
+  @override
+  String get chooseCommunityFirst => 'まずコミュニティを選んでください。';
+
+  @override
+  String get chooseCommunity => 'コミュニティを選択';
+
+  @override
+  String get searchCommunitiesHint => 'コミュニティを検索';
+
+  @override
+  String get giveTitle => '投稿にタイトルをつけてください。';
+
+  @override
+  String get titleTooShort => 'タイトルが短すぎます。';
+
+  @override
+  String get validHttpLink => '完全なhttpまたはhttpsリンクを入力してください。';
+
+  @override
+  String get httpsLinkSecure => '安全な接続にはHTTPSリンクを使用してください。';
+
+  @override
+  String get wherePostGo => 'この投稿の投稿先はどこですか？';
+
+  @override
+  String get whatSharing => '何をシェアしますか？';
+
+  @override
+  String get markdownSupported => 'Markdownに対応しています。';
+
+  @override
+  String get urlOptionalLabel => 'URL（任意）';
+
+  @override
+  String get titleLabel => 'タイトル';
+
+  @override
+  String get bodyMarkdownOptional => '本文（Markdown、任意）';
+
+  @override
+  String get whatPostAbout => 'この投稿について教えてください。';
+
+  @override
+  String get communityCannotChange => 'コミュニティは変更できません';
+
+  @override
+  String get markAsNsfw => 'NSFWとしてマーク';
+
+  @override
+  String get sensitiveContentSubtitle => 'センシティブなコンテンツ';
+
+  @override
+  String get aTitleRequired => 'タイトルが必要です。';
+
+  @override
+  String get editPostTitle => '投稿を編集';
+
+  @override
+  String get loginWelcomeBack => 'おかえりなさい';
+
+  @override
+  String get loginUsernameLabel => 'ユーザー名またはメール';
+
+  @override
+  String get loginPasswordLabel => 'パスワード';
+
+  @override
+  String get loginEnterUsername => 'ユーザー名またはメールを入力してください。';
+
+  @override
+  String get loginEnterPassword => 'パスワードを入力してください。';
+
+  @override
+  String get showPassword => 'パスワードを表示';
+
+  @override
+  String get hidePassword => 'パスワードを非表示';
+
+  @override
+  String get twoFactorCode => '2要素認証コード';
+
+  @override
+  String get useTwoFactor => '2要素認証コードを使用';
+
+  @override
+  String get hideTwoFactor => '2要素認証コードを非表示';
+
+  @override
+  String get loginTokenNote =>
+      'セッショントークンはAndroidの安全なストレージに保存されます。パスワードが保存されることはありません。';
+
+  @override
+  String authSheetTitle(String action) {
+    return '$actionするにはサインインしてください';
+  }
+
+  @override
+  String authSheetBody(String host) {
+    return '$host を匿名で閲覧し続けることはできますが、この操作にはアカウントが必要です。';
+  }
+
+  @override
+  String get onboardingChooseInstance => 'インスタンスを選択';
+
+  @override
+  String get onboardingTagline => 'Android向けネイティブLemmyクライアント';
+
+  @override
+  String get onboardingFederated =>
+      'Lemmyはフェデレーテッドです。どのインスタンスからでもネットワーク全体のコミュニティをフォローできます。';
+
+  @override
+  String get onboardingPopular => '人気のインスタンス';
+
+  @override
+  String get onboardingAddress => 'インスタンスのアドレス';
+
+  @override
+  String get onboardingConnect => '接続';
+
+  @override
+  String get onboardingCurrent => '現在のインスタンス';
+
+  @override
+  String get onboardingUseDifferent => '別のインスタンスを使用';
+
+  @override
+  String get onboardingHttpsOnly => 'HTTPSのみ。アナリティクスやテレメトリはありません。';
+
+  @override
+  String get browseAnonymously => '匿名で閲覧';
+
+  @override
+  String get recommendationLargeFederated => '汎用・大規模でフェデレーション良好';
+
+  @override
+  String get recommendationGeneralCommunity => '汎用コミュニティ';
+
+  @override
+  String get recommendationGeneralInstance => '汎用インスタンス';
+
+  @override
+  String get recommendationSoftware => 'ソフトウェア開発とテクノロジー';
+
+  @override
+  String get urlErrEmpty => 'インスタンスのアドレスを入力してください。';
+
+  @override
+  String get urlErrSpaces => 'インスタンスのアドレスにスペースは使えません。';
+
+  @override
+  String get urlErrInvalid => '有効なインスタンスのアドレスを入力してください。';
+
+  @override
+  String get urlErrHttpsOnly => '安全な接続のため、HTTPSインスタンスのみ対応しています。';
+
+  @override
+  String get urlErrCredentials => 'インスタンスのアドレスに認証情報は含められません。';
+
+  @override
+  String get urlErrPathQuery => 'パスやクエリなしでインスタンスのアドレスのみを入力してください。';
+
+  @override
+  String get urlErrPath => 'パスなしでインスタンスのアドレスのみを入力してください。';
+
+  @override
+  String get urlErrDomain => '有効なインスタンスのドメイン名を入力してください。';
+
+  @override
+  String get chatFindSomeone => '誰かを探す';
+
+  @override
+  String get chatFindToMessage => 'メッセージする相手を探す';
+
+  @override
+  String get chatEmptyTitle => 'メッセージはまだありません';
+
+  @override
+  String get chatEmptyBody => '他のLemmyアカウントとのプライベートメッセージがここに表示されます。';
+
+  @override
+  String get chatSignInBody => 'プライベートメッセージの読み書きにはサインインしてください。';
+
+  @override
+  String get conversationRefresh => '更新';
+
+  @override
+  String get noMessagesYet => 'メッセージはまだありません';
+
+  @override
+  String get inboxNoReplies => '返信はまだありません';
+
+  @override
+  String get inboxNoMentions => 'メンションはまだありません';
+
+  @override
+  String get inboxEmptyBody => '誰かがあなたに返信すると、ここに表示されます。';
+
+  @override
+  String get inboxDeletedMsg => '通知を削除しました';
+
+  @override
+  String inboxDeletedMany(int count) {
+    return '$count件の通知を削除しました';
+  }
+
+  @override
+  String get inboxDeleteQuestionOne => 'この通知を削除しますか？';
+
+  @override
+  String inboxDeleteQuestionMany(int count) {
+    return '$count件の通知を削除しますか？';
+  }
+
+  @override
+  String get inboxDeleteBody => 'この端末から削除され、既読になります。Lemmyにはサーバー側の通知削除機能がありません。';
+
+  @override
+  String get inboxCancelSelection => '選択をキャンセル';
+
+  @override
+  String get inboxDeleteSelected => '選択したものを削除';
+
+  @override
+  String inboxSelectedCount(int count) {
+    return '$count件選択中';
+  }
+
+  @override
+  String get inboxMarkAllRead => 'すべて既読にする';
+
+  @override
+  String get inboxSignInBody => '返信とメンションを見るにはサインインしてください。';
+
+  @override
+  String get profileViewPublic => '自分の公開プロフィールを見る';
+
+  @override
+  String get profileViewPublicSubtitle => '他の人から見える自分の投稿とコメント';
+
+  @override
+  String get profileSavedSubtitle => '後で見るために保存した投稿とディスカッション';
+
+  @override
+  String get profileInstancePrivacy => 'インスタンス、アカウント、プライバシー';
+
+  @override
+  String get profileRefresh => 'プロフィールを更新';
+
+  @override
+  String get profilePrivacyNote =>
+      'remmyはAndroidの安全なストレージにセッショントークンのみを保存します。パスワードが保存されることは決してなく、センシティブなコンテンツはデフォルトで非表示です（設定 → コンテンツで変更可能）。';
+
+  @override
+  String get profileKeepBrowsing => '匿名で閲覧し続けることができます。';
+
+  @override
+  String get savedEmptyTitle => '保存した投稿はありません';
+
+  @override
+  String get savedEmptyBody => '投稿のブックマークをタップするとここに保存されます。';
+
+  @override
+  String get savedSignInTitle => '保存した投稿を見るにはサインインしてください';
+
+  @override
+  String get userNoPosts => '投稿なし';
+
+  @override
+  String get userNoPostsBody => 'このアカウントには表示できる投稿がありません。';
+
+  @override
+  String get userNoComments => 'コメントなし';
+
+  @override
+  String get userNoCommentsBody => 'このアカウントには表示できるコメントがありません。';
+
+  @override
+  String get userSendMessage => 'メッセージを送信';
+
+  @override
+  String get userMessageAction => 'メッセージ';
+
+  @override
+  String get communitySearchPostsHint => '投稿、コミュニティ、ユーザーを検索';
+
+  @override
+  String get joinAction => '参加';
+
+  @override
+  String get joinedAction => '参加中';
+
+  @override
+  String get leaveAction => '退出';
+
+  @override
+  String get pendingAction => '承認待ち';
+
+  @override
+  String get favoriteAction => 'お気に入り';
+
+  @override
+  String get unfavoriteAction => 'お気に入り解除';
+
+  @override
+  String get searchInCommunityTooltip => 'このコミュニティ内を検索';
+
+  @override
+  String get addFavoriteTooltip => 'お気に入りに追加';
+
+  @override
+  String get removeFavoriteTooltip => 'お気に入りから削除';
+
+  @override
+  String get signInToCommunityAction => 'このコミュニティを検索するにはサインインしてください。';
+
+  @override
+  String get watchExternally => '外部で視聴';
+
+  @override
+  String get postMetaMembers => 'メンバー';
+
+  @override
+  String get commentCountLabel => 'コメント';
+
+  @override
+  String get postsCountLabel => '投稿';
+
+  @override
+  String sortButtonLabel(String sort) {
+    return '並び替え：$sort';
+  }
+
+  @override
+  String get errSignInRequired => 'サインインが必要です';
+
+  @override
+  String get errNoToken => 'インスタンスからセッショントークンが返されませんでした。';
+
+  @override
+  String get loadingProfile => 'プロフィールを読み込み中…';
+
+  @override
+  String get loadingInbox => '受信トレイを読み込み中…';
+
+  @override
+  String get loadingSaved => '保存した投稿を読み込み中…';
+
+  @override
+  String get loadingConversation => '会話を読み込み中…';
+
+  @override
+  String get loadingMessages => 'メッセージを読み込み中…';
+
+  @override
+  String get signInPromptProfile =>
+      '投票・コメント・投稿・コミュニティのフォロー・受信トレイの利用にはサインインしてください。';
+
+  @override
+  String get signInSendMessages => 'プライベートメッセージを送信するにはサインインしてください。';
+
+  @override
+  String get signInCreatePosts => '投稿を作成し新しいディスカッションを始めるにはサインインしてください。';
 }

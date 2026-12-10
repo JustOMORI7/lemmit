@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -32,7 +34,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _signIn() async {
     final session = context.read<SessionController>();
     final signedIn = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      MaterialPageRoute(builder: (_) => LoginScreen()),
     );
     if (!mounted || signedIn != true) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -45,22 +47,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _signOut() async {
+    final l = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Sign out?'),
-        content: const Text(
-          'Your saved session token will be removed from this device. '
-          'You can keep browsing anonymously.',
-        ),
+        title: Text(l.signOutQuestion),
+        content: Text(l.signOutBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Sign out'),
+            child: Text(l.signOut),
           ),
         ],
       ),
@@ -69,7 +69,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await context.read<SessionController>().logout();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Signed out')),
+      SnackBar(content: Text(l.signedOut)),
     );
   }
 
@@ -85,28 +85,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   void _openSaved() {
     Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => const SavedPostsScreen()),
+      MaterialPageRoute(builder: (_) => SavedPostsScreen()),
     );
   }
 
   void _openSettings() {
     Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => const SettingsScreen()),
+      MaterialPageRoute(builder: (_) => SettingsScreen()),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final session = context.watch<SessionController>();
     final user = session.myUser;
 
     return Scaffold(
       appBar: DetailAppBar(
-        title: 'Profile',
+        title: l.profile,
         session: session,
         actions: [
           IconButton(
-            tooltip: 'Refresh profile',
+            tooltip: l.profileRefresh,
             onPressed: _refreshing ? null : _refresh,
             icon: _refreshing
                 ? const SizedBox(
@@ -125,7 +126,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           backgroundColor: context.colors.surface,
           onRefresh: _refresh,
           child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
+            physics: AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
             children: [
               if (session.profileError != null) ...[
@@ -133,7 +134,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   message: session.profileError!,
                   onRetry: _refresh,
                 ),
-                const SizedBox(height: 14),
+                SizedBox(height: 14),
               ],
               if (user == null)
                 _AnonymousCard(
@@ -142,51 +143,51 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 )
               else
                 _ProfileCard(user: user, session: session),
-              const SizedBox(height: 22),
+              SizedBox(height: 22),
               _MenuSection(
                 children: [
                   if (user != null)
                     _MenuItem(
                       icon: Icons.account_circle_outlined,
-                      title: 'View my public profile',
-                      subtitle: 'Your posts and comments as others see them',
+                      title: l.profileViewPublic,
+                      subtitle: l.profileViewPublicSubtitle,
                       onTap: _openPublicProfile,
                     ),
                   _MenuItem(
                     icon: Icons.bookmark_border_rounded,
-                    title: 'Saved posts',
-                    subtitle: 'Posts and discussions you kept for later',
+                    title: l.savedPosts,
+                    subtitle: l.profileSavedSubtitle,
                     onTap: _openSaved,
                   ),
                   _MenuItem(
                     icon: Icons.settings_outlined,
-                    title: 'Settings',
-                    subtitle: 'Instance, account and privacy',
+                    title: l.settings,
+                    subtitle: l.profileInstancePrivacy,
                     onTap: _openSettings,
                   ),
                   _MenuItem(
                     icon: Icons.swap_horiz_rounded,
-                    title: 'Switch instance',
-                    subtitle: session.instanceUrl ?? 'No instance connected',
+                    title: l.switchInstance,
+                    subtitle: session.instanceUrl ?? l.noInstanceConnected,
                     onTap: _openSettings,
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               _MenuSection(
                 children: [
                   if (user != null)
                     _MenuItem(
                       icon: Icons.logout_rounded,
-                      title: 'Sign out',
-                      subtitle: 'Remove the session token from this device',
+                      title: l.signOut,
+                      subtitle: l.removeTokenSubtitle,
                       destructive: true,
                       onTap: _signOut,
                     )
                   else
                     _MenuItem(
                       icon: Icons.login_rounded,
-                      title: 'Sign in',
+                      title: l.signIn,
                       subtitle:
                           'Vote, comment and follow on ${session.instanceHost}',
                       onTap: _signIn,
@@ -211,6 +212,7 @@ class _ProfileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final person = user.person;
     final joined = person.published;
     final site = session.site;
@@ -234,7 +236,7 @@ class _ProfileCard extends StatelessWidget {
                 size: 58,
                 showBorder: true,
               ),
-              const SizedBox(width: 14),
+              SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,7 +251,7 @@ class _ProfileCard extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    SizedBox(height: 3),
                     Text(
                       'u/${person.name}@${person.instanceLabel.isEmpty ? session.instanceHost : person.instanceLabel}',
                       maxLines: 1,
@@ -262,7 +264,7 @@ class _ProfileCard extends StatelessWidget {
                     if (joined != null) ...[
                       const SizedBox(height: 5),
                       Text(
-                        'Joined ${RelativeTime.long(joined)}',
+                        'Joined ${RelativeTime.longLocalized(l, joined)}',
                         style: TextStyle(
                           color: context.colors.textFaint,
                           fontSize: 10.5,
@@ -295,7 +297,7 @@ class _ProfileCard extends StatelessWidget {
             ],
           ),
           if ((person.bio ?? '').trim().isNotEmpty) ...[
-            const SizedBox(height: 14),
+            SizedBox(height: 14),
             Text(
               person.bio!.trim(),
               style: TextStyle(
@@ -305,23 +307,23 @@ class _ProfileCard extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: 16),
-          const Divider(height: 1),
-          const SizedBox(height: 14),
+          SizedBox(height: 16),
+          Divider(height: 1),
+          SizedBox(height: 14),
           Row(
             children: [
               _ProfileStat(
                 value: RelativeTime.compactCount(
                   user.personView.counts.postCount,
                 ),
-                label: 'posts',
+                label: l.postsCountLabel,
               ),
-              const SizedBox(width: 26),
+              SizedBox(width: 26),
               _ProfileStat(
                 value: RelativeTime.compactCount(
                   user.personView.counts.commentCount,
                 ),
-                label: 'comments',
+                label: l.commentCountLabel,
               ),
               const Spacer(),
               if (site != null)
@@ -379,6 +381,7 @@ class _AnonymousCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -405,20 +408,20 @@ class _AnonymousCard extends StatelessWidget {
                   size: 26,
                 ),
               ),
-              const SizedBox(width: 14),
+              SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Browsing anonymously',
+                      l.browsingAnonymously,
                       style: TextStyle(
                         color: context.colors.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    SizedBox(height: 3),
                     Text(
                       host,
                       style: TextStyle(
@@ -431,19 +434,19 @@ class _AnonymousCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           Text(
-            'Sign in to vote, comment, create posts, follow communities and use the inbox.',
+            l.signInPromptProfile,
             style: TextStyle(
               color: context.colors.textSecondary,
               fontSize: 12.5,
               height: 1.5,
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           FilledButton(
             onPressed: onSignIn,
-            child: const Text('Sign in'),
+            child: Text(l.signIn),
           ),
         ],
       ),
@@ -555,25 +558,26 @@ class _InlineError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0x22FF7A7A),
+        color: Color(0x22FF7A7A),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0x55FF7A7A)),
+        border: Border.all(color: Color(0x55FF7A7A)),
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.error_outline_rounded,
             size: 18,
             color: Color(0xFFFF9B9B),
           ),
-          const SizedBox(width: 9),
+          SizedBox(width: 9),
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
+              style: TextStyle(
                 color: Color(0xFFFFC1C1),
                 fontSize: 12,
                 height: 1.4,
@@ -582,7 +586,7 @@ class _InlineError extends StatelessWidget {
           ),
           TextButton(
             onPressed: onRetry,
-            child: const Text('Retry'),
+            child: Text(l.retryAction),
           ),
         ],
       ),

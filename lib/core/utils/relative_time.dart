@@ -1,3 +1,5 @@
+import '../../l10n/app_localizations.dart';
+
 /// Human-friendly relative timestamps without pulling in a localization
 /// dependency. The UI is English-only.
 class RelativeTime {
@@ -52,5 +54,17 @@ class RelativeTime {
     return millions >= 10
         ? '${millions.round()}m'
         : '${millions.toStringAsFixed(1)}m';
+  }
+
+  /// Localized long-form relative time ("3 hours ago" style).
+  static String longLocalized(AppLocalizations l, DateTime? time) {
+    if (time == null) return '';
+    final diff = DateTime.now().difference(time);
+    if (diff.isNegative || diff.inSeconds < 60) return l.timeJustNow;
+    if (diff.inMinutes < 60) return l.timeMinutesAgo(diff.inMinutes);
+    if (diff.inHours < 24) return l.timeHoursAgo(diff.inHours);
+    if (diff.inDays < 30) return l.timeDaysAgo(diff.inDays);
+    if (diff.inDays < 365) return l.timeMonthsAgo(diff.inDays ~/ 30);
+    return l.timeYearsAgo(diff.inDays ~/ 365);
   }
 }

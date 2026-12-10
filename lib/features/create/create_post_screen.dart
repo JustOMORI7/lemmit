@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
@@ -48,10 +50,10 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: context.colors.surface,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (_) => const _CommunityPickerSheet(),
+      builder: (_) => _CommunityPickerSheet(),
     );
     if (selected != null && mounted) {
       setState(() => _community = selected);
@@ -59,6 +61,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   }
 
   Future<void> _submit() async {
+    final l = AppLocalizations.of(context);
     if (_submitting) return;
     final session = context.read<SessionController>();
     if (!session.isAuthenticated) {
@@ -72,7 +75,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final community = _community;
     if (community == null) {
-      setState(() => _error = 'Choose a community first.');
+      setState(() => _error = l.chooseCommunityFirst);
       return;
     }
     FocusManager.instance.primaryFocus?.unfocus();
@@ -104,16 +107,17 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = ApiException.friendly(error);
+        _error = friendlyLocalized(AppLocalizations.of(context), error);
       });
     }
   }
 
   Future<void> _showPublished(PostView post) async {
+    final l = AppLocalizations.of(context);
     final view = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Post published'),
+        title: Text(l.postPublishedTitle),
         content: Text(
           'Your post is live in c/${post.community.name}.',
           style: TextStyle(color: context.colors.textSecondary),
@@ -121,11 +125,11 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Done'),
+            child: Text(l.doneAction),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('View post'),
+            child: Text(l.viewPostAction),
           ),
         ],
       ),
@@ -144,18 +148,19 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
 
   void _openProfile() {
     Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => const ProfileScreen()),
+      MaterialPageRoute(builder: (_) => ProfileScreen()),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final session = context.watch<SessionController>();
 
     return Scaffold(
       appBar: RemmyAppBar(
         title: Text(
-          'Create post',
+          l.createPostTitle,
           style: TextStyle(
             color: context.colors.textPrimary,
             fontSize: 20,
@@ -190,12 +195,13 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   }
 
   Widget _buildForm() {
+    final l = AppLocalizations.of(context);
     return GestureDetector(
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       behavior: HitTestBehavior.opaque,
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
+          constraints: BoxConstraints(maxWidth: 680),
           child: Form(
             key: _formKey,
             child: ListView(
@@ -206,28 +212,28 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                   community: _community,
                   onTap: _pickCommunity,
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16),
                 TextFormField(
                   controller: _title,
                   enabled: !_submitting,
                   textCapitalization: TextCapitalization.sentences,
                   textInputAction: TextInputAction.next,
                   maxLength: 300,
-                  decoration: const InputDecoration(
-                    labelText: 'Title',
-                    hintText: 'What are you sharing?',
+                  decoration: InputDecoration(
+                    labelText: l.titleLabel,
+                    hintText: l.whatSharing,
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Give your post a title.';
+                      return l.giveTitle;
                     }
                     if (value.trim().length < 3) {
-                      return 'The title is too short.';
+                      return l.titleTooShort;
                     }
                     return null;
                   },
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 TextFormField(
                   controller: _url,
                   enabled: !_submitting,
@@ -235,7 +241,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                   textInputAction: TextInputAction.next,
                   autocorrect: false,
                   enableSuggestions: false,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: 'Link (optional)',
                     hintText: 'https://example.com/article',
                     prefixIcon: Icon(Icons.link_rounded, size: 20),
@@ -248,15 +254,15 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                         !uri.hasScheme ||
                         uri.host.isEmpty ||
                         !(uri.scheme == 'https' || uri.scheme == 'http')) {
-                      return 'Enter a complete http or https link.';
+                      return l.validHttpLink;
                     }
                     if (uri.scheme != 'https') {
-                      return 'Use an HTTPS link for a secure connection.';
+                      return l.httpsLinkSecure;
                     }
                     return null;
                   },
                 ),
-                const SizedBox(height: 14),
+                SizedBox(height: 14),
                 TextFormField(
                   controller: _body,
                   enabled: !_submitting,
@@ -269,9 +275,9 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                     fontSize: 13.5,
                     height: 1.5,
                   ),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: 'Body (optional)',
-                    hintText: 'Markdown is supported.',
+                    hintText: l.markdownSupported,
                     alignLabelWithHint: true,
                   ),
                 ),
@@ -307,14 +313,14 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                   ),
                 ),
                 if (_error != null) ...[
-                  const SizedBox(height: 14),
+                  SizedBox(height: 14),
                   _ErrorBox(message: _error!),
                 ],
-                const SizedBox(height: 20),
+                SizedBox(height: 20),
                 FilledButton(
                   onPressed: _submitting ? null : _submit,
                   child: _submitting
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
@@ -322,7 +328,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text('Publish post'),
+                      : Text(l.publishPost),
                 ),
               ],
             ),
@@ -341,6 +347,7 @@ class _CommunitySelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Material(
       color: context.colors.surface,
       borderRadius: BorderRadius.circular(14),
@@ -380,14 +387,14 @@ class _CommunitySelector extends StatelessWidget {
                   imageUrl: community!.community.icon,
                   size: 36,
                 ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       community == null
-                          ? 'Choose a community'
+                          ? l.chooseCommunity
                           : 'c/${community!.community.name}',
                       style: TextStyle(
                         color: community == null
@@ -397,10 +404,10 @@ class _CommunitySelector extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 2),
                     Text(
                       community == null
-                          ? 'Where should this post go?'
+                          ? l.wherePostGo
                           : community!.community.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -433,6 +440,7 @@ class _SignedOutPrompt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(28),
@@ -453,25 +461,25 @@ class _SignedOutPrompt extends StatelessWidget {
                 color: context.colors.accent,
               ),
             ),
-            const SizedBox(height: 18),
+            SizedBox(height: 18),
             Text(
               'Share something with $host',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
-              'Sign in to create posts and start new discussions.',
+              l.signInCreatePosts,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: context.colors.textMuted,
                 fontSize: 12,
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             FilledButton(
               onPressed: onSignIn,
-              child: const Text('Sign in'),
+              child: Text(l.signIn),
             ),
           ],
         ),
@@ -622,6 +630,7 @@ class _CommunityPickerSheetState extends State<_CommunityPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final height = MediaQuery.sizeOf(context).height * 0.76;
     return SizedBox(
       height: height,
@@ -629,7 +638,7 @@ class _CommunityPickerSheetState extends State<_CommunityPickerSheet> {
         top: false,
         child: Column(
           children: [
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             Container(
               width: 38,
               height: 4,
@@ -643,7 +652,7 @@ class _CommunityPickerSheetState extends State<_CommunityPickerSheet> {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Choose a community',
+                  l.chooseCommunity,
                   style: TextStyle(
                     color: context.colors.textPrimary,
                     fontSize: 16,
@@ -659,8 +668,8 @@ class _CommunityPickerSheetState extends State<_CommunityPickerSheet> {
                 autofocus: false,
                 autocorrect: false,
                 onChanged: _onQueryChanged,
-                decoration: const InputDecoration(
-                  hintText: 'Search communities',
+                decoration: InputDecoration(
+                  hintText: l.searchCommunitiesHint,
                   isDense: true,
                   prefixIcon: Icon(Icons.search_rounded, size: 19),
                 ),
@@ -674,19 +683,20 @@ class _CommunityPickerSheetState extends State<_CommunityPickerSheet> {
   }
 
   Widget _buildList() {
+    final l = AppLocalizations.of(context);
     if (_loading) {
-      return const LoadingView(message: 'Loading communities…');
+      return LoadingView(message: l.loadingCommunities);
     }
     if (_error != null) {
       return ErrorView(
-        message: ApiException.friendly(_error!),
+        message: friendlyLocalized(AppLocalizations.of(context), _error!),
         onRetry: _query.trim().isEmpty ? _loadAll : _searchCommunities,
       );
     }
     if (_communities.isEmpty) {
-      return const EmptyView(
+      return EmptyView(
         icon: Icons.groups_2_outlined,
-        title: 'No communities',
+        title: l.noCommunitiesFound,
         message: 'Try another search term.',
       );
     }

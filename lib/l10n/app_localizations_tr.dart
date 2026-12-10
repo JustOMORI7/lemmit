@@ -488,4 +488,1041 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get systemLanguage => 'Sistem varsayılanı';
+
+  @override
+  String get errNetwork => 'Ağ hatası. Bağlantınızı kontrol edin.';
+
+  @override
+  String get errTimeout => 'Sunucu çok uzun sürdü. Bağlantınızı kontrol edin.';
+
+  @override
+  String get errConnection => 'Sunucuya bağlantı başarısız. Tekrar deneyin.';
+
+  @override
+  String get errSessionExpired =>
+      'Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.';
+
+  @override
+  String get errForbidden => 'Bu sunucu bu işleme izin vermedi.';
+
+  @override
+  String get errEndpointNotSupported =>
+      'Bu sunucu bu Lemmy API uç noktasını sunmuyor. Desteklenmeyen bir sürüm kullanıyor olabilir.';
+
+  @override
+  String get errRateLimited => 'Sunucu istekleri sınırlıyor. Biraz bekleyin.';
+
+  @override
+  String get errServer =>
+      'Lemmy sunucusunda hata oluştu. Daha sonra tekrar deneyin.';
+
+  @override
+  String get errGeneric => 'Bir şeyler ters gitti. Lütfen tekrar deneyin.';
+
+  @override
+  String get errNoInstance => 'Henüz bir Lemmy sunucusu yapılandırılmadı.';
+
+  @override
+  String get errSecureConnection => 'Sunucuya güvenli bağlantı kurulamadı.';
+
+  @override
+  String get errRejected => 'Sunucu isteği reddetti.';
+
+  @override
+  String get timeJustNow => 'az önce';
+
+  @override
+  String timeMinutesAgo(int count) {
+    return '$count dk önce';
+  }
+
+  @override
+  String timeHoursAgo(int count) {
+    return '$count sa önce';
+  }
+
+  @override
+  String timeDaysAgo(int count) {
+    return '$count gün önce';
+  }
+
+  @override
+  String timeMonthsAgo(int count) {
+    return '$count ay önce';
+  }
+
+  @override
+  String timeYearsAgo(int count) {
+    return '$count yıl önce';
+  }
+
+  @override
+  String get postedBy => 'gönderen';
+
+  @override
+  String joinedAgo(String when) {
+    return '$when katıldı';
+  }
+
+  @override
+  String get themeEmber => 'Ember';
+
+  @override
+  String get themeEmberDesc =>
+      'Orijinal tasarıma göre ayarlanmış sıcak koyu tema';
+
+  @override
+  String get themeMidnight => 'Gece Yarısı';
+
+  @override
+  String get themeMidnightDesc => 'Derin mavi koyu tema';
+
+  @override
+  String get themeAmoled => 'AMOLED';
+
+  @override
+  String get themeAmoledDesc => 'OLED paneller için gerçek siyah';
+
+  @override
+  String get themeForest => 'Orman';
+
+  @override
+  String get themeForestDesc => 'Soluk yeşil koyu tema';
+
+  @override
+  String get themeRose => 'Rosé';
+
+  @override
+  String get themeRoseDesc => 'Yumuşak pembe koyu tema';
+
+  @override
+  String get themePaper => 'Kağıt';
+
+  @override
+  String get themePaperDesc => 'Sıcak açık tema';
+
+  @override
+  String get themeMaterialLight => 'Material Açık';
+
+  @override
+  String get themeMaterialLightDesc =>
+      'Vurgu renginizden Material 3 açık şeması';
+
+  @override
+  String get themeMaterialDark => 'Material Koyu';
+
+  @override
+  String get themeMaterialDarkDesc =>
+      'Vurgu renginizden Material 3 koyu şeması';
+
+  @override
+  String get themeDynamicSystem => 'Material You';
+
+  @override
+  String get themeDynamicSystemDesc =>
+      'Duvar kağıdınızdan renkler (Android 12+)';
+
+  @override
+  String get accentThemeDefault => 'Tema';
+
+  @override
+  String get accentOrange => 'Turuncu';
+
+  @override
+  String get accentBlue => 'Mavi';
+
+  @override
+  String get accentGreen => 'Yeşil';
+
+  @override
+  String get accentViolet => 'Mor';
+
+  @override
+  String get accentPink => 'Pembe';
+
+  @override
+  String get accentAmber => 'Kehribar';
+
+  @override
+  String get accentTeal => 'Deniz Yeşili';
+
+  @override
+  String get accentRed => 'Kırmızı';
+
+  @override
+  String get listingAll => 'Tümü';
+
+  @override
+  String get listingLocal => 'Yerel';
+
+  @override
+  String get listingSubscribed => 'Takip edilenler';
+
+  @override
+  String get sortActive => 'Aktif';
+
+  @override
+  String get sortHot => 'Popüler';
+
+  @override
+  String get sortNew => 'Yeni';
+
+  @override
+  String get sortTopDay => 'Bugünün en iyileri';
+
+  @override
+  String get sortTopWeek => 'Haftanın en iyileri';
+
+  @override
+  String get sortTopMonth => 'Ayın en iyileri';
+
+  @override
+  String get sortTopYear => 'Yılın en iyileri';
+
+  @override
+  String get sortTopAll => 'Tüm zamanların en iyileri';
+
+  @override
+  String get sortMostComments => 'En çok yorumlanan';
+
+  @override
+  String get sortNewComments => 'Yeni yorumlar';
+
+  @override
+  String get commentSortBest => 'En iyi';
+
+  @override
+  String get sortTop => 'En üstte';
+
+  @override
+  String get sortOld => 'Eski';
+
+  @override
+  String get sortControversial => 'Tartışmalı';
+
+  @override
+  String get searchAll => 'Tüm';
+
+  @override
+  String get searchPosts => 'Gönderiler';
+
+  @override
+  String get searchComments => 'Yorumlar';
+
+  @override
+  String get searchCommunities => 'Topluluklar';
+
+  @override
+  String get searchUsers => 'Kullanıcılar';
+
+  @override
+  String get nsfwHideLabel => 'Gizle';
+
+  @override
+  String get nsfwHideDesc => 'Hassas gönderi veya toplulukları asla gösterme';
+
+  @override
+  String get nsfwBlurLabel => 'Bulanıklaştır';
+
+  @override
+  String get nsfwBlurDesc =>
+      'Hassas gönderileri dokunarak açılan bulanıklıkla göster';
+
+  @override
+  String get nsfwShowLabel => 'Göster';
+
+  @override
+  String get nsfwShowDesc => 'Hassas gönderileri normal göster';
+
+  @override
+  String get feedAlwaysLabel => 'Her zaman';
+
+  @override
+  String get feedAlwaysDesc => 'Her bağlantıda görselleri yükle';
+
+  @override
+  String get feedWifiLabel => 'Yalnızca Wi-Fi';
+
+  @override
+  String get feedWifiDesc => 'Görselleri yalnızca Wi-Fi\'dayken yükle';
+
+  @override
+  String get feedDataSaverLabel => 'Veri tasarrufu';
+
+  @override
+  String get feedDataSaverDesc =>
+      'Veriden tasarruf için yalnızca küçük küçük resimleri yükle';
+
+  @override
+  String get feedNeverLabel => 'Asla';
+
+  @override
+  String get feedNeverDesc => 'Akış görsellerini asla otomatik yükleme';
+
+  @override
+  String get imgCroppedLabel => 'Kırpılmış';
+
+  @override
+  String get imgCroppedDesc =>
+      'Tekdüze yükseklik — görseller ortalanarak kırpılır';
+
+  @override
+  String get imgNaturalLabel => 'Doğal';
+
+  @override
+  String get imgNaturalDesc => 'Tam görsel yüksekliği — hiçbir şey kırpılmaz';
+
+  @override
+  String get swipeNone => 'Yok';
+
+  @override
+  String get swipeUpvote => 'Upvote';
+
+  @override
+  String get swipeDownvote => 'Downvote';
+
+  @override
+  String get swipeSave => 'Kaydet';
+
+  @override
+  String get swipeReply => 'Yorumlar';
+
+  @override
+  String get feedChooseFeed => 'Akışı seç';
+
+  @override
+  String get nothingHereYet => 'Henüz burada bir şey yok';
+
+  @override
+  String get noPostsReturned =>
+      'Gönderi döndürülmedi. Başka bir akış deneyin veya yenileyin.';
+
+  @override
+  String get onlySensitiveReturned =>
+      'Yalnızca hassas gönderiler döndürüldü ve şu an gizli. Bunu Ayarlar → İçerik\'ten değiştirin.';
+
+  @override
+  String get subscribePrompt =>
+      'Akışınızı oluşturmak için Keşfet\'ten toplulukları takip edin.';
+
+  @override
+  String get loadingFeed => 'Akışınız yükleniyor…';
+
+  @override
+  String get commentsHeader => 'Yorumlar';
+
+  @override
+  String get commentAction => 'Yorum yap';
+
+  @override
+  String get sortComments => 'Yorumları sırala';
+
+  @override
+  String get jumpToComments => 'Yorumlara git';
+
+  @override
+  String get loadMoreComments => 'Daha fazla yorum yükle';
+
+  @override
+  String get noCommentsYet => 'Henüz yorum yok';
+
+  @override
+  String get startConversation => 'Aşağıdan konuşmaya başlayın.';
+
+  @override
+  String get addCommentHint => 'Yorum ekle…';
+
+  @override
+  String get writeReplyHint => 'Yanıt yaz…';
+
+  @override
+  String replyingTo(String name) {
+    return '@$name kullanıcısına yanıt';
+  }
+
+  @override
+  String get editingComment => 'Yorumunuz düzenleniyor';
+
+  @override
+  String get signInToJoin => 'Sohbete katılmak için giriş yapın.';
+
+  @override
+  String get postSavedMsg => 'Gönderi kaydedildi';
+
+  @override
+  String get postUnsavedMsg => 'Gönderi kaydedilenlerden kaldırıldı';
+
+  @override
+  String get linkCopied => 'Bağlantı kopyalandı';
+
+  @override
+  String get copyLink => 'Bağlantıyı kopyala';
+
+  @override
+  String get openLink => 'Bağlantıyı aç';
+
+  @override
+  String get savePostMenu => 'Gönderiyi kaydet';
+
+  @override
+  String get unsavePostMenu => 'Kaydetmeyi bırak';
+
+  @override
+  String get editPost => 'Gönderiyi düzenle';
+
+  @override
+  String get deletePost => 'Gönderiyi sil';
+
+  @override
+  String get deletePostQuestion => 'Bu gönderi silinsin mi?';
+
+  @override
+  String get deletePostBody =>
+      'Gönderiniz kalıcı olarak silinecek. Bu geri alınamaz.';
+
+  @override
+  String get deleteCommentQuestion => 'Bu yorum silinsin mi?';
+
+  @override
+  String get deleteCommentBody =>
+      'Yorumunuz kalıcı olarak silinecek. Bu geri alınamaz.';
+
+  @override
+  String get removedByModerator => 'Bir moderatör tarafından kaldırıldı';
+
+  @override
+  String get postRemovedBanner =>
+      'Bu gönderi bir moderatör tarafından kaldırıldı.';
+
+  @override
+  String get postDeletedBanner => 'Bu gönderi yazarı tarafından silindi.';
+
+  @override
+  String get deletedLabel => '[silindi]';
+
+  @override
+  String get removedLabel => '[bir moderatör tarafından kaldırıldı]';
+
+  @override
+  String get editAction => 'Düzenle';
+
+  @override
+  String get deleteAction => 'Sil';
+
+  @override
+  String get replyAction => 'Yanıtla';
+
+  @override
+  String get savedAction => 'Kaydedildi';
+
+  @override
+  String get saveAction => 'Kaydet';
+
+  @override
+  String get collapseComment => 'Yorumu daralt';
+
+  @override
+  String get expandComment => 'Yorumu genişlet';
+
+  @override
+  String get commentHiddenTap => 'Yorum gizlendi · genişletmek için dokun';
+
+  @override
+  String repliesHiddenTap(int count) {
+    return '$count yanıt gizlendi · genişletmek için dokun';
+  }
+
+  @override
+  String get postTitle => 'Gönderi';
+
+  @override
+  String get postOptions => 'Gönderi seçenekleri';
+
+  @override
+  String get refreshAction => 'Yenile';
+
+  @override
+  String get imageUnavailable => 'Görsel kullanılamıyor';
+
+  @override
+  String get imageNotLoaded => 'Görsel yüklenmedi';
+
+  @override
+  String get tapToLoad => 'Yüklemek için dokunun';
+
+  @override
+  String get postImageSemantic => 'Gönderi görseli';
+
+  @override
+  String get tapToReveal => 'Göstermek için dokunun';
+
+  @override
+  String get sensitivePost => 'Hassas gönderi';
+
+  @override
+  String get sensitiveMedia => 'Hassas medya';
+
+  @override
+  String get sensitiveContentLabel => 'Hassas içerik';
+
+  @override
+  String get playAction => 'Oynat';
+
+  @override
+  String get pauseAction => 'Duraklat';
+
+  @override
+  String get muteAction => 'Sustur';
+
+  @override
+  String get unmuteAction => 'Sesi aç';
+
+  @override
+  String get fullscreenAction => 'Tam ekran';
+
+  @override
+  String get videoUnavailable => 'Video kullanılamıyor';
+
+  @override
+  String get autoplayVideos => 'Videoları otomatik oynat';
+
+  @override
+  String get autoplayVideosSubtitle =>
+      'Bir gönderi açıldığında videoları otomatik başlat';
+
+  @override
+  String get downloadImageAction => 'Görseli indir';
+
+  @override
+  String get copyImageLink => 'Görsel bağlantısını kopyala';
+
+  @override
+  String get imageLinkCopied => 'Görsel bağlantısı kopyalandı';
+
+  @override
+  String get downloadFailed => 'İndirme başarısız. Bağlantınızı kontrol edin.';
+
+  @override
+  String get savedToGallery => 'Galerinize kaydedildi';
+
+  @override
+  String savedToPath(String path) {
+    return '$path konumuna kaydedildi';
+  }
+
+  @override
+  String get imageTitle => 'Görsel';
+
+  @override
+  String get couldNotOpenLink => 'Bağlantı açılamadı.';
+
+  @override
+  String get linkTypeUnsupported => 'Bu bağlantı türü desteklenmiyor.';
+
+  @override
+  String imageOnHost(String host) {
+    return '$host üzerindeki görsel';
+  }
+
+  @override
+  String imageAlt(String alt) {
+    return 'Görsel: $alt';
+  }
+
+  @override
+  String get retryAction => 'Tekrar dene';
+
+  @override
+  String get loadingComments => 'Yorumlar yükleniyor…';
+
+  @override
+  String get loadingPost => 'Gönderi yükleniyor…';
+
+  @override
+  String get postNotAvailable => 'Bu gönderi kullanılamıyor.';
+
+  @override
+  String get postHiddenTitle => 'Gönderi gizlendi';
+
+  @override
+  String get postHiddenSensitive =>
+      'Bu hassas bir içerik. Ayarlar → İçerik\'ten gösterim şeklini değiştirebilirsiniz.';
+
+  @override
+  String get postLocked => 'Bu gönderi kilitlendi.';
+
+  @override
+  String get signInToCommentShare => 'Sohbete katılmak için giriş yapın.';
+
+  @override
+  String get communityHiddenTitle => 'Topluluk gizlendi';
+
+  @override
+  String get communityHiddenSensitive =>
+      'Bu hassas bir topluluk. Ayarlar → İçerik\'ten gösterim şeklini değiştirin.';
+
+  @override
+  String get communityUnavailable => 'Topluluk kullanılamıyor';
+
+  @override
+  String get loadingCommunity => 'Topluluk yükleniyor…';
+
+  @override
+  String get loadingPosts => 'Gönderiler yükleniyor…';
+
+  @override
+  String get noPostsYet => 'Henüz gönderi yok';
+
+  @override
+  String get noVisiblePostsCommunity =>
+      'Bu toplulukta şu an görünür gönderi yok.';
+
+  @override
+  String get searchInCommunity => 'Bu toplulukta ara';
+
+  @override
+  String searchCommunityHint(String name) {
+    return 'c/$name içinde ara…';
+  }
+
+  @override
+  String get searchThisCommunity => 'Bu topluluğu ara';
+
+  @override
+  String get resultsCommunityOnly =>
+      'Sonuçlar yalnızca bu toplulukla sınırlıdır.';
+
+  @override
+  String get noMatches => 'Eşleşme yok';
+
+  @override
+  String get tryDifferentPhrase => 'Farklı bir ifade deneyin.';
+
+  @override
+  String get searchingLabel => 'Aranıyor…';
+
+  @override
+  String get popularCommunities => 'Popüler topluluklar';
+
+  @override
+  String get popularCommunitiesSubtitle =>
+      'Bu sunucuda neler konuşulduğuna göz atın';
+
+  @override
+  String get noCommunitiesFound => 'Topluluk yok';
+
+  @override
+  String get noVisibleCommunities => 'Bu sunucu görünür topluluk döndürmedi.';
+
+  @override
+  String get endOfResults => 'Sonuçların sonu';
+
+  @override
+  String get tryDifferentSearch => 'Farklı bir ifade veya arama türü deneyin.';
+
+  @override
+  String get searchPostsCommunitiesPeople =>
+      'Gönderi, topluluk ve kullanıcı ara';
+
+  @override
+  String get loadingCommunities => 'Topluluklar yükleniyor…';
+
+  @override
+  String get createPostTitle => 'Gönderi oluştur';
+
+  @override
+  String get publishPost => 'Gönderiyi yayınla';
+
+  @override
+  String get postPublishedTitle => 'Gönderi yayınlandı';
+
+  @override
+  String postPublishedBody(String name) {
+    return 'Gönderiniz c/$name içinde yayında.';
+  }
+
+  @override
+  String get viewPostAction => 'Gönderiyi gör';
+
+  @override
+  String get doneAction => 'Bitti';
+
+  @override
+  String get chooseCommunityFirst => 'Önce bir topluluk seçin.';
+
+  @override
+  String get chooseCommunity => 'Topluluk seç';
+
+  @override
+  String get searchCommunitiesHint => 'Topluluk ara';
+
+  @override
+  String get giveTitle => 'Gönderinize bir başlık verin.';
+
+  @override
+  String get titleTooShort => 'Başlık çok kısa.';
+
+  @override
+  String get validHttpLink => 'Tam bir http veya https bağlantısı girin.';
+
+  @override
+  String get httpsLinkSecure =>
+      'Güvenli bağlantı için HTTPS bağlantısı kullanın.';
+
+  @override
+  String get wherePostGo => 'Bu gönderi nereye gidecek?';
+
+  @override
+  String get whatSharing => 'Ne paylaşıyorsunuz?';
+
+  @override
+  String get markdownSupported => 'Markdown desteklenir.';
+
+  @override
+  String get urlOptionalLabel => 'URL (isteğe bağlı)';
+
+  @override
+  String get titleLabel => 'Başlık';
+
+  @override
+  String get bodyMarkdownOptional => 'İçerik (Markdown, isteğe bağlı)';
+
+  @override
+  String get whatPostAbout => 'Bu gönderi ne hakkında?';
+
+  @override
+  String get communityCannotChange => 'Topluluk değiştirilemez';
+
+  @override
+  String get markAsNsfw => 'NSFW olarak işaretle';
+
+  @override
+  String get sensitiveContentSubtitle => 'Hassas içerik';
+
+  @override
+  String get aTitleRequired => 'Başlık zorunludur.';
+
+  @override
+  String get editPostTitle => 'Gönderiyi düzenle';
+
+  @override
+  String get loginWelcomeBack => 'Tekrar hoş geldiniz';
+
+  @override
+  String get loginUsernameLabel => 'Kullanıcı adı veya e-posta';
+
+  @override
+  String get loginPasswordLabel => 'Parola';
+
+  @override
+  String get loginEnterUsername => 'Kullanıcı adınızı veya e-postanızı girin.';
+
+  @override
+  String get loginEnterPassword => 'Parolanızı girin.';
+
+  @override
+  String get showPassword => 'Parolayı göster';
+
+  @override
+  String get hidePassword => 'Parolayı gizle';
+
+  @override
+  String get twoFactorCode => 'İki faktörlü kod';
+
+  @override
+  String get useTwoFactor => 'İki faktörlü kodu kullan';
+
+  @override
+  String get hideTwoFactor => 'İki faktörlü kodu gizle';
+
+  @override
+  String get loginTokenNote =>
+      'Oturum belirteciniz Android güvenli deposunda saklanır. Parolalar asla kaydedilmez.';
+
+  @override
+  String authSheetTitle(String action) {
+    return '$action için giriş yapın';
+  }
+
+  @override
+  String authSheetBody(String host) {
+    return '$host üzerinde anonim gezinmeye devam edebilirsiniz ancak bu işlem için bir hesap gerekir.';
+  }
+
+  @override
+  String get onboardingChooseInstance => 'Sunucunuzu seçin';
+
+  @override
+  String get onboardingTagline => 'Android için yerel Lemmy istemcisi';
+
+  @override
+  String get onboardingFederated =>
+      'Lemmy federasyondur. Her sunucu ağdaki toplulukları takip edebilir.';
+
+  @override
+  String get onboardingPopular => 'Popüler sunucular';
+
+  @override
+  String get onboardingAddress => 'Sunucu adresi';
+
+  @override
+  String get onboardingConnect => 'Bağlan';
+
+  @override
+  String get onboardingCurrent => 'Mevcut sunucu';
+
+  @override
+  String get onboardingUseDifferent => 'Farklı bir sunucu kullan';
+
+  @override
+  String get onboardingHttpsOnly =>
+      'Yalnızca HTTPS. Analitik veya telemetri yok.';
+
+  @override
+  String get browseAnonymously => 'Anonim gezin';
+
+  @override
+  String get recommendationLargeFederated =>
+      'Genel amaçlı, büyük ve iyi federasyonlu';
+
+  @override
+  String get recommendationGeneralCommunity => 'Genel amaçlı topluluk';
+
+  @override
+  String get recommendationGeneralInstance => 'Genel amaçlı sunucu';
+
+  @override
+  String get recommendationSoftware => 'Yazılım geliştirme ve teknoloji';
+
+  @override
+  String get urlErrEmpty => 'Bir sunucu adresi girin.';
+
+  @override
+  String get urlErrSpaces => 'Sunucu adresleri boşluk içeremez.';
+
+  @override
+  String get urlErrInvalid => 'Geçerli bir sunucu adresi girin.';
+
+  @override
+  String get urlErrHttpsOnly =>
+      'Güvenli bağlantı için yalnızca HTTPS sunucuları desteklenir.';
+
+  @override
+  String get urlErrCredentials => 'Sunucu adresleri kimlik bilgisi içeremez.';
+
+  @override
+  String get urlErrPathQuery =>
+      'Yalnızca sunucu adresini girin; yol veya sorgu olmadan.';
+
+  @override
+  String get urlErrPath => 'Yalnızca sunucu adresini girin; yol olmadan.';
+
+  @override
+  String get urlErrDomain => 'Geçerli bir sunucu alan adı girin.';
+
+  @override
+  String get chatFindSomeone => 'Birini bul';
+
+  @override
+  String get chatFindToMessage => 'Mesajlaşacak birini bul';
+
+  @override
+  String get chatEmptyTitle => 'Henüz mesaj yok';
+
+  @override
+  String get chatEmptyBody =>
+      'Diğer Lemmy hesaplarıyla özel mesajlar burada görünür.';
+
+  @override
+  String get chatSignInBody =>
+      'Özel mesajları okumak ve göndermek için giriş yapın.';
+
+  @override
+  String get conversationRefresh => 'Yenile';
+
+  @override
+  String get noMessagesYet => 'Henüz mesaj yok';
+
+  @override
+  String get inboxNoReplies => 'Henüz yanıt yok';
+
+  @override
+  String get inboxNoMentions => 'Henüz bahsetme yok';
+
+  @override
+  String get inboxEmptyBody => 'Birisi size yanıt verdiğinde burada görünür.';
+
+  @override
+  String get inboxDeletedMsg => 'Bildirim silindi';
+
+  @override
+  String inboxDeletedMany(int count) {
+    return '$count bildirim silindi';
+  }
+
+  @override
+  String get inboxDeleteQuestionOne => 'Bu bildirim silinsin mi?';
+
+  @override
+  String inboxDeleteQuestionMany(int count) {
+    return '$count bildirim silinsin mi?';
+  }
+
+  @override
+  String get inboxDeleteBody =>
+      'Bu cihazdan kaldırılacak ve okundu işaretlenecek. Lemmy sunucu tarafında bildirim silme sunmaz.';
+
+  @override
+  String get inboxCancelSelection => 'Seçimi iptal et';
+
+  @override
+  String get inboxDeleteSelected => 'Seçilenleri sil';
+
+  @override
+  String inboxSelectedCount(int count) {
+    return '$count seçildi';
+  }
+
+  @override
+  String get inboxMarkAllRead => 'Tümünü okundu işaretle';
+
+  @override
+  String get inboxSignInBody =>
+      'Yanıtları ve bahsetmeleri görmek için giriş yapın.';
+
+  @override
+  String get profileViewPublic => 'Herkese açık profilimi gör';
+
+  @override
+  String get profileViewPublicSubtitle =>
+      'Diğerlerinin gördüğü gönderi ve yorumlarınız';
+
+  @override
+  String get profileSavedSubtitle =>
+      'Daha sonra için sakladığınız gönderi ve tartışmalar';
+
+  @override
+  String get profileInstancePrivacy => 'Sunucu, hesap ve gizlilik';
+
+  @override
+  String get profileRefresh => 'Profili yenile';
+
+  @override
+  String get profilePrivacyNote =>
+      'remmy yalnızca oturum belirtecinizi Android güvenli deposunda saklar. Parolalar asla kaydedilmez ve hassas içerik varsayılan olarak gizlidir (Ayarlar → İçerik\'ten değiştirin).';
+
+  @override
+  String get profileKeepBrowsing => 'Anonim gezinmeye devam edebilirsiniz.';
+
+  @override
+  String get savedEmptyTitle => 'Kaydedilen gönderi yok';
+
+  @override
+  String get savedEmptyBody =>
+      'Bir gönderiyi burada tutmak için yer işaretine dokunun.';
+
+  @override
+  String get savedSignInTitle =>
+      'Kaydedilen gönderileri görmek için giriş yapın.';
+
+  @override
+  String get userNoPosts => 'Gönderi yok';
+
+  @override
+  String get userNoPostsBody => 'Bu hesabın görünür gönderisi yok.';
+
+  @override
+  String get userNoComments => 'Yorum yok';
+
+  @override
+  String get userNoCommentsBody => 'Bu hesabın görünür yorumu yok.';
+
+  @override
+  String get userSendMessage => 'Mesaj gönder';
+
+  @override
+  String get userMessageAction => 'Mesaj';
+
+  @override
+  String get communitySearchPostsHint => 'Gönderi, topluluk ve kullanıcı ara';
+
+  @override
+  String get joinAction => 'Katıl';
+
+  @override
+  String get joinedAction => 'Katıldınız';
+
+  @override
+  String get leaveAction => 'Ayrıl';
+
+  @override
+  String get pendingAction => 'Bekliyor';
+
+  @override
+  String get favoriteAction => 'Favori';
+
+  @override
+  String get unfavoriteAction => 'Favorilerden çıkar';
+
+  @override
+  String get searchInCommunityTooltip => 'Bu toplulukta ara';
+
+  @override
+  String get addFavoriteTooltip => 'Favorilere ekle';
+
+  @override
+  String get removeFavoriteTooltip => 'Favorilerden çıkar';
+
+  @override
+  String get signInToCommunityAction =>
+      'Bu toplulukta aramak için giriş yapın.';
+
+  @override
+  String get watchExternally => 'Harici izle';
+
+  @override
+  String get postMetaMembers => 'üye';
+
+  @override
+  String get commentCountLabel => 'yorum';
+
+  @override
+  String get postsCountLabel => 'gönderi';
+
+  @override
+  String sortButtonLabel(String sort) {
+    return 'Sırala: $sort';
+  }
+
+  @override
+  String get errSignInRequired => 'Giriş gerekli';
+
+  @override
+  String get errNoToken => 'Sunucu bir oturum belirteci döndürmedi.';
+
+  @override
+  String get loadingProfile => 'Profil yükleniyor…';
+
+  @override
+  String get loadingInbox => 'Gelen kutunuz yükleniyor…';
+
+  @override
+  String get loadingSaved => 'Kaydedilen gönderiler yükleniyor…';
+
+  @override
+  String get loadingConversation => 'Konuşma yükleniyor…';
+
+  @override
+  String get loadingMessages => 'Mesajlar yükleniyor…';
+
+  @override
+  String get signInPromptProfile =>
+      'Oy vermek, yorum yapmak, gönderi oluşturmak, topluluk takip etmek ve gelen kutusunu kullanmak için giriş yapın.';
+
+  @override
+  String get signInSendMessages => 'Özel mesaj göndermek için giriş yapın.';
+
+  @override
+  String get signInCreatePosts =>
+      'Gönderi oluşturmak ve yeni tartışmalar başlatmak için giriş yapın.';
 }

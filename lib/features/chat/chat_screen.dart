@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
@@ -99,6 +101,7 @@ class _ChatScreenState extends State<ChatScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     super.build(context);
     final session = context.watch<SessionController>();
     if (session.isAuthenticated && !_started) {
@@ -114,7 +117,7 @@ class _ChatScreenState extends State<ChatScreen>
     return Scaffold(
       appBar: RemmyAppBar(
         title: Text(
-          'Chat',
+          l.chat,
           style: TextStyle(
             color: context.colors.textPrimary,
             fontSize: 20,
@@ -125,7 +128,7 @@ class _ChatScreenState extends State<ChatScreen>
         actions: [
           if (session.isAuthenticated)
             IconButton(
-              tooltip: 'Find someone to message',
+              tooltip: l.chatFindToMessage,
               onPressed: _findPeople,
               icon: const Icon(Icons.person_search_outlined, size: 21),
             ),
@@ -145,19 +148,21 @@ class _ChatScreenState extends State<ChatScreen>
   }
 
   Widget _buildChat(SessionController session) {
+    final l = AppLocalizations.of(context);
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 760),
+        constraints: BoxConstraints(maxWidth: 760),
         child: AnimatedBuilder(
           animation: _controller,
           builder: (context, _) {
             if (_controller.loading && _controller.conversations.isEmpty) {
-              return const LoadingView(message: 'Loading messages…');
+              return LoadingView(message: l.loadingMessages);
             }
             if (_controller.error != null &&
                 _controller.conversations.isEmpty) {
               return ErrorView(
-                message: ApiException.friendly(_controller.error!),
+                message: friendlyLocalized(
+                    AppLocalizations.of(context), _controller.error!),
                 onRetry: _controller.load,
               );
             }
@@ -165,12 +170,11 @@ class _ChatScreenState extends State<ChatScreen>
             if (conversations.isEmpty) {
               return EmptyView(
                 icon: Icons.chat_bubble_outline_rounded,
-                title: 'No messages yet',
-                message:
-                    'Private messages with other Lemmy accounts will appear here.',
+                title: l.noMessagesYet,
+                message: l.chatEmptyBody,
                 action: OutlinedButton(
                   onPressed: _findPeople,
-                  child: const Text('Find someone'),
+                  child: Text(l.chatFindSomeone),
                 ),
               );
             }
@@ -189,7 +193,8 @@ class _ChatScreenState extends State<ChatScreen>
                     }
                     if (_controller.loadMoreError != null) {
                       return LoadMoreError(
-                        message: ApiException.friendly(
+                        message: friendlyLocalized(
+                          AppLocalizations.of(context),
                           _controller.loadMoreError!,
                         ),
                         onRetry: _controller.loadMore,
@@ -353,6 +358,7 @@ class _SignedOutChat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(28),
@@ -373,22 +379,22 @@ class _SignedOutChat extends StatelessWidget {
                 color: context.colors.accent,
               ),
             ),
-            const SizedBox(height: 18),
+            SizedBox(height: 18),
             Text(
               'Private messages on $host',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
-              'Sign in to read and send private messages.',
+              l.chatSignInBody,
               textAlign: TextAlign.center,
               style: TextStyle(color: context.colors.textMuted, fontSize: 12),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             FilledButton(
               onPressed: onSignIn,
-              child: const Text('Sign in'),
+              child: Text(l.signIn),
             ),
           ],
         ),

@@ -1012,6 +1012,1920 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System default'**
   String get systemLanguage;
+
+  /// No description provided for @errNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'A network error occurred. Check your connection and try again.'**
+  String get errNetwork;
+
+  /// No description provided for @errTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The instance took too long to respond. Check your connection and try again.'**
+  String get errTimeout;
+
+  /// No description provided for @errConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection to the instance failed. Try again.'**
+  String get errConnection;
+
+  /// No description provided for @errSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Please sign in again.'**
+  String get errSessionExpired;
+
+  /// No description provided for @errForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'This instance did not allow that action.'**
+  String get errForbidden;
+
+  /// No description provided for @errEndpointNotSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'The instance does not expose this Lemmy API endpoint. It may be running an unsupported version.'**
+  String get errEndpointNotSupported;
+
+  /// No description provided for @errRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'The instance is rate limiting requests. Wait a moment and try again.'**
+  String get errRateLimited;
+
+  /// No description provided for @errServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The Lemmy instance had a server error. Try again later.'**
+  String get errServer;
+
+  /// No description provided for @errGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errGeneric;
+
+  /// No description provided for @errNoInstance.
+  ///
+  /// In en, this message translates to:
+  /// **'No Lemmy instance is configured yet.'**
+  String get errNoInstance;
+
+  /// No description provided for @errSecureConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'A secure connection to the instance could not be established.'**
+  String get errSecureConnection;
+
+  /// No description provided for @errRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The instance rejected the request.'**
+  String get errRejected;
+
+  /// No description provided for @timeJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get timeJustNow;
+
+  /// No description provided for @timeMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min ago'**
+  String timeMinutesAgo(int count);
+
+  /// No description provided for @timeHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}h ago'**
+  String timeHoursAgo(int count);
+
+  /// No description provided for @timeDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}d ago'**
+  String timeDaysAgo(int count);
+
+  /// No description provided for @timeMonthsAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}mo ago'**
+  String timeMonthsAgo(int count);
+
+  /// No description provided for @timeYearsAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}y ago'**
+  String timeYearsAgo(int count);
+
+  /// No description provided for @postedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'posted by'**
+  String get postedBy;
+
+  /// No description provided for @joinedAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined {when}'**
+  String joinedAgo(String when);
+
+  /// No description provided for @themeEmber.
+  ///
+  /// In en, this message translates to:
+  /// **'Ember'**
+  String get themeEmber;
+
+  /// No description provided for @themeEmberDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm dark, tuned to the original design'**
+  String get themeEmberDesc;
+
+  /// No description provided for @themeMidnight.
+  ///
+  /// In en, this message translates to:
+  /// **'Midnight'**
+  String get themeMidnight;
+
+  /// No description provided for @themeMidnightDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep blue dark theme'**
+  String get themeMidnightDesc;
+
+  /// No description provided for @themeAmoled.
+  ///
+  /// In en, this message translates to:
+  /// **'AMOLED'**
+  String get themeAmoled;
+
+  /// No description provided for @themeAmoledDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'True black for OLED panels'**
+  String get themeAmoledDesc;
+
+  /// No description provided for @themeForest.
+  ///
+  /// In en, this message translates to:
+  /// **'Forest'**
+  String get themeForest;
+
+  /// No description provided for @themeForestDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted green dark theme'**
+  String get themeForestDesc;
+
+  /// No description provided for @themeRose.
+  ///
+  /// In en, this message translates to:
+  /// **'Rosé'**
+  String get themeRose;
+
+  /// No description provided for @themeRoseDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft pink dark theme'**
+  String get themeRoseDesc;
+
+  /// No description provided for @themePaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get themePaper;
+
+  /// No description provided for @themePaperDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm light theme'**
+  String get themePaperDesc;
+
+  /// No description provided for @themeMaterialLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Material Light'**
+  String get themeMaterialLight;
+
+  /// No description provided for @themeMaterialLightDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Material 3 light scheme from your accent'**
+  String get themeMaterialLightDesc;
+
+  /// No description provided for @themeMaterialDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Material Dark'**
+  String get themeMaterialDark;
+
+  /// No description provided for @themeMaterialDarkDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Material 3 dark scheme from your accent'**
+  String get themeMaterialDarkDesc;
+
+  /// No description provided for @themeDynamicSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Material You'**
+  String get themeDynamicSystem;
+
+  /// No description provided for @themeDynamicSystemDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors from your wallpaper (Android 12+)'**
+  String get themeDynamicSystemDesc;
+
+  /// No description provided for @accentThemeDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get accentThemeDefault;
+
+  /// No description provided for @accentOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get accentOrange;
+
+  /// No description provided for @accentBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get accentBlue;
+
+  /// No description provided for @accentGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get accentGreen;
+
+  /// No description provided for @accentViolet.
+  ///
+  /// In en, this message translates to:
+  /// **'Violet'**
+  String get accentViolet;
+
+  /// No description provided for @accentPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get accentPink;
+
+  /// No description provided for @accentAmber.
+  ///
+  /// In en, this message translates to:
+  /// **'Amber'**
+  String get accentAmber;
+
+  /// No description provided for @accentTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get accentTeal;
+
+  /// No description provided for @accentRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get accentRed;
+
+  /// No description provided for @listingAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get listingAll;
+
+  /// No description provided for @listingLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local'**
+  String get listingLocal;
+
+  /// No description provided for @listingSubscribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribed'**
+  String get listingSubscribed;
+
+  /// No description provided for @sortActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get sortActive;
+
+  /// No description provided for @sortHot.
+  ///
+  /// In en, this message translates to:
+  /// **'Hot'**
+  String get sortHot;
+
+  /// No description provided for @sortNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get sortNew;
+
+  /// No description provided for @sortTopDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Top today'**
+  String get sortTopDay;
+
+  /// No description provided for @sortTopWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Top this week'**
+  String get sortTopWeek;
+
+  /// No description provided for @sortTopMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Top this month'**
+  String get sortTopMonth;
+
+  /// No description provided for @sortTopYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Top this year'**
+  String get sortTopYear;
+
+  /// No description provided for @sortTopAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Top all time'**
+  String get sortTopAll;
+
+  /// No description provided for @sortMostComments.
+  ///
+  /// In en, this message translates to:
+  /// **'Most comments'**
+  String get sortMostComments;
+
+  /// No description provided for @sortNewComments.
+  ///
+  /// In en, this message translates to:
+  /// **'New comments'**
+  String get sortNewComments;
+
+  /// No description provided for @commentSortBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best'**
+  String get commentSortBest;
+
+  /// No description provided for @sortTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get sortTop;
+
+  /// No description provided for @sortOld.
+  ///
+  /// In en, this message translates to:
+  /// **'Old'**
+  String get sortOld;
+
+  /// No description provided for @sortControversial.
+  ///
+  /// In en, this message translates to:
+  /// **'Controversial'**
+  String get sortControversial;
+
+  /// No description provided for @searchAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get searchAll;
+
+  /// No description provided for @searchPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Posts'**
+  String get searchPosts;
+
+  /// No description provided for @searchComments.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get searchComments;
+
+  /// No description provided for @searchCommunities.
+  ///
+  /// In en, this message translates to:
+  /// **'Communities'**
+  String get searchCommunities;
+
+  /// No description provided for @searchUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get searchUsers;
+
+  /// No description provided for @nsfwHideLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get nsfwHideLabel;
+
+  /// No description provided for @nsfwHideDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Never show sensitive posts or communities'**
+  String get nsfwHideDesc;
+
+  /// No description provided for @nsfwBlurLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Blur'**
+  String get nsfwBlurLabel;
+
+  /// No description provided for @nsfwBlurDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Show sensitive posts behind a tap-to-reveal blur'**
+  String get nsfwBlurDesc;
+
+  /// No description provided for @nsfwShowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get nsfwShowLabel;
+
+  /// No description provided for @nsfwShowDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Show sensitive posts normally'**
+  String get nsfwShowDesc;
+
+  /// No description provided for @feedAlwaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get feedAlwaysLabel;
+
+  /// No description provided for @feedAlwaysDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Load images on any connection'**
+  String get feedAlwaysDesc;
+
+  /// No description provided for @feedWifiLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi only'**
+  String get feedWifiLabel;
+
+  /// No description provided for @feedWifiDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Load images only while on Wi-Fi'**
+  String get feedWifiDesc;
+
+  /// No description provided for @feedDataSaverLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Data saver'**
+  String get feedDataSaverLabel;
+
+  /// No description provided for @feedDataSaverDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Load small thumbnails only to save data'**
+  String get feedDataSaverDesc;
+
+  /// No description provided for @feedNeverLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get feedNeverLabel;
+
+  /// No description provided for @feedNeverDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Never load feed images automatically'**
+  String get feedNeverDesc;
+
+  /// No description provided for @imgCroppedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cropped'**
+  String get imgCroppedLabel;
+
+  /// No description provided for @imgCroppedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Uniform height — images are center-cropped'**
+  String get imgCroppedDesc;
+
+  /// No description provided for @imgNaturalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Natural'**
+  String get imgNaturalLabel;
+
+  /// No description provided for @imgNaturalDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact image height — nothing is cropped'**
+  String get imgNaturalDesc;
+
+  /// No description provided for @swipeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get swipeNone;
+
+  /// No description provided for @swipeUpvote.
+  ///
+  /// In en, this message translates to:
+  /// **'Upvote'**
+  String get swipeUpvote;
+
+  /// No description provided for @swipeDownvote.
+  ///
+  /// In en, this message translates to:
+  /// **'Downvote'**
+  String get swipeDownvote;
+
+  /// No description provided for @swipeSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get swipeSave;
+
+  /// No description provided for @swipeReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get swipeReply;
+
+  /// No description provided for @feedChooseFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose feed'**
+  String get feedChooseFeed;
+
+  /// No description provided for @nothingHereYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get nothingHereYet;
+
+  /// No description provided for @noPostsReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'No posts were returned. Try another listing or refresh.'**
+  String get noPostsReturned;
+
+  /// No description provided for @onlySensitiveReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Only sensitive posts were returned, and they are currently hidden. Change this in Settings → Content.'**
+  String get onlySensitiveReturned;
+
+  /// No description provided for @subscribePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe to communities from Discover to build your feed.'**
+  String get subscribePrompt;
+
+  /// No description provided for @loadingFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your feed…'**
+  String get loadingFeed;
+
+  /// No description provided for @commentsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get commentsHeader;
+
+  /// No description provided for @commentAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get commentAction;
+
+  /// No description provided for @sortComments.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort comments'**
+  String get sortComments;
+
+  /// No description provided for @jumpToComments.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to comments'**
+  String get jumpToComments;
+
+  /// No description provided for @loadMoreComments.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more comments'**
+  String get loadMoreComments;
+
+  /// No description provided for @noCommentsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No comments yet'**
+  String get noCommentsYet;
+
+  /// No description provided for @startConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the conversation below.'**
+  String get startConversation;
+
+  /// No description provided for @addCommentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a comment…'**
+  String get addCommentHint;
+
+  /// No description provided for @writeReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reply…'**
+  String get writeReplyHint;
+
+  /// No description provided for @replyingTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Replying to @{name}'**
+  String replyingTo(String name);
+
+  /// No description provided for @editingComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing your comment'**
+  String get editingComment;
+
+  /// No description provided for @signInToJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to join the conversation.'**
+  String get signInToJoin;
+
+  /// No description provided for @postSavedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Post saved'**
+  String get postSavedMsg;
+
+  /// No description provided for @postUnsavedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Post removed from saved'**
+  String get postUnsavedMsg;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get linkCopied;
+
+  /// No description provided for @copyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get copyLink;
+
+  /// No description provided for @openLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Open link'**
+  String get openLink;
+
+  /// No description provided for @savePostMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Save post'**
+  String get savePostMenu;
+
+  /// No description provided for @unsavePostMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsave post'**
+  String get unsavePostMenu;
+
+  /// No description provided for @editPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit post'**
+  String get editPost;
+
+  /// No description provided for @deletePost.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete post'**
+  String get deletePost;
+
+  /// No description provided for @deletePostQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this post?'**
+  String get deletePostQuestion;
+
+  /// No description provided for @deletePostBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your post will be permanently deleted. This cannot be undone.'**
+  String get deletePostBody;
+
+  /// No description provided for @deleteCommentQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this comment?'**
+  String get deleteCommentQuestion;
+
+  /// No description provided for @deleteCommentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your comment will be permanently deleted. This cannot be undone.'**
+  String get deleteCommentBody;
+
+  /// No description provided for @removedByModerator.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed by a moderator'**
+  String get removedByModerator;
+
+  /// No description provided for @postRemovedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'This post was removed by a moderator.'**
+  String get postRemovedBanner;
+
+  /// No description provided for @postDeletedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'This post was deleted by its author.'**
+  String get postDeletedBanner;
+
+  /// No description provided for @deletedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'[deleted]'**
+  String get deletedLabel;
+
+  /// No description provided for @removedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'[removed by a moderator]'**
+  String get removedLabel;
+
+  /// No description provided for @editAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editAction;
+
+  /// No description provided for @deleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteAction;
+
+  /// No description provided for @replyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get replyAction;
+
+  /// No description provided for @savedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get savedAction;
+
+  /// No description provided for @saveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveAction;
+
+  /// No description provided for @collapseComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse comment'**
+  String get collapseComment;
+
+  /// No description provided for @expandComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand comment'**
+  String get expandComment;
+
+  /// No description provided for @commentHiddenTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment hidden · tap to expand'**
+  String get commentHiddenTap;
+
+  /// No description provided for @repliesHiddenTap.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} replies hidden · tap to expand'**
+  String repliesHiddenTap(int count);
+
+  /// No description provided for @postTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get postTitle;
+
+  /// No description provided for @postOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Post options'**
+  String get postOptions;
+
+  /// No description provided for @refreshAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refreshAction;
+
+  /// No description provided for @imageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Image unavailable'**
+  String get imageUnavailable;
+
+  /// No description provided for @imageNotLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Image not loaded'**
+  String get imageNotLoaded;
+
+  /// No description provided for @tapToLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to load'**
+  String get tapToLoad;
+
+  /// No description provided for @postImageSemantic.
+  ///
+  /// In en, this message translates to:
+  /// **'Post image'**
+  String get postImageSemantic;
+
+  /// No description provided for @tapToReveal.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to reveal'**
+  String get tapToReveal;
+
+  /// No description provided for @sensitivePost.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensitive post'**
+  String get sensitivePost;
+
+  /// No description provided for @sensitiveMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensitive media'**
+  String get sensitiveMedia;
+
+  /// No description provided for @sensitiveContentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensitive content'**
+  String get sensitiveContentLabel;
+
+  /// No description provided for @playAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get playAction;
+
+  /// No description provided for @pauseAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pauseAction;
+
+  /// No description provided for @muteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get muteAction;
+
+  /// No description provided for @unmuteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get unmuteAction;
+
+  /// No description provided for @fullscreenAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Fullscreen'**
+  String get fullscreenAction;
+
+  /// No description provided for @videoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Video unavailable'**
+  String get videoUnavailable;
+
+  /// No description provided for @autoplayVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Autoplay videos'**
+  String get autoplayVideos;
+
+  /// No description provided for @autoplayVideosSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start videos automatically when opening a post'**
+  String get autoplayVideosSubtitle;
+
+  /// No description provided for @downloadImageAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Download image'**
+  String get downloadImageAction;
+
+  /// No description provided for @copyImageLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy image link'**
+  String get copyImageLink;
+
+  /// No description provided for @imageLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Image link copied'**
+  String get imageLinkCopied;
+
+  /// No description provided for @downloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed. Check your connection.'**
+  String get downloadFailed;
+
+  /// No description provided for @savedToGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your gallery'**
+  String get savedToGallery;
+
+  /// No description provided for @savedToPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to {path}'**
+  String savedToPath(String path);
+
+  /// No description provided for @imageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get imageTitle;
+
+  /// No description provided for @couldNotOpenLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link.'**
+  String get couldNotOpenLink;
+
+  /// No description provided for @linkTypeUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This link type is not supported.'**
+  String get linkTypeUnsupported;
+
+  /// No description provided for @imageOnHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Image on {host}'**
+  String imageOnHost(String host);
+
+  /// No description provided for @imageAlt.
+  ///
+  /// In en, this message translates to:
+  /// **'Image: {alt}'**
+  String imageAlt(String alt);
+
+  /// No description provided for @retryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retryAction;
+
+  /// No description provided for @loadingComments.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading comments…'**
+  String get loadingComments;
+
+  /// No description provided for @loadingPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading post…'**
+  String get loadingPost;
+
+  /// No description provided for @postNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This post is not available.'**
+  String get postNotAvailable;
+
+  /// No description provided for @postHiddenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post hidden'**
+  String get postHiddenTitle;
+
+  /// No description provided for @postHiddenSensitive.
+  ///
+  /// In en, this message translates to:
+  /// **'This is sensitive content. You can change how it is shown in Settings → Content.'**
+  String get postHiddenSensitive;
+
+  /// No description provided for @postLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This post is locked.'**
+  String get postLocked;
+
+  /// No description provided for @signInToCommentShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to join the conversation.'**
+  String get signInToCommentShare;
+
+  /// No description provided for @communityHiddenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Community hidden'**
+  String get communityHiddenTitle;
+
+  /// No description provided for @communityHiddenSensitive.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a sensitive community. Change how sensitive content is shown in Settings → Content.'**
+  String get communityHiddenSensitive;
+
+  /// No description provided for @communityUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Community unavailable'**
+  String get communityUnavailable;
+
+  /// No description provided for @loadingCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading community…'**
+  String get loadingCommunity;
+
+  /// No description provided for @loadingPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading posts…'**
+  String get loadingPosts;
+
+  /// No description provided for @noPostsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No posts yet'**
+  String get noPostsYet;
+
+  /// No description provided for @noVisiblePostsCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'This community has no visible posts right now.'**
+  String get noVisiblePostsCommunity;
+
+  /// No description provided for @searchInCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in this community'**
+  String get searchInCommunity;
+
+  /// No description provided for @searchCommunityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in c/{name}…'**
+  String searchCommunityHint(String name);
+
+  /// No description provided for @searchThisCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Search this community'**
+  String get searchThisCommunity;
+
+  /// No description provided for @resultsCommunityOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Results are limited to this community only.'**
+  String get resultsCommunityOnly;
+
+  /// No description provided for @noMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get noMatches;
+
+  /// No description provided for @tryDifferentPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different phrase.'**
+  String get tryDifferentPhrase;
+
+  /// No description provided for @searchingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching…'**
+  String get searchingLabel;
+
+  /// No description provided for @popularCommunities.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular communities'**
+  String get popularCommunities;
+
+  /// No description provided for @popularCommunitiesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse what this instance is talking about'**
+  String get popularCommunitiesSubtitle;
+
+  /// No description provided for @noCommunitiesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No communities'**
+  String get noCommunitiesFound;
+
+  /// No description provided for @noVisibleCommunities.
+  ///
+  /// In en, this message translates to:
+  /// **'This instance did not return any visible communities.'**
+  String get noVisibleCommunities;
+
+  /// No description provided for @endOfResults.
+  ///
+  /// In en, this message translates to:
+  /// **'End of results'**
+  String get endOfResults;
+
+  /// No description provided for @tryDifferentSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different phrase or search type.'**
+  String get tryDifferentSearch;
+
+  /// No description provided for @searchPostsCommunitiesPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Search posts, communities and people'**
+  String get searchPostsCommunitiesPeople;
+
+  /// No description provided for @loadingCommunities.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading communities…'**
+  String get loadingCommunities;
+
+  /// No description provided for @createPostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create post'**
+  String get createPostTitle;
+
+  /// No description provided for @publishPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish post'**
+  String get publishPost;
+
+  /// No description provided for @postPublishedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post published'**
+  String get postPublishedTitle;
+
+  /// No description provided for @postPublishedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your post is live in c/{name}.'**
+  String postPublishedBody(String name);
+
+  /// No description provided for @viewPostAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View post'**
+  String get viewPostAction;
+
+  /// No description provided for @doneAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get doneAction;
+
+  /// No description provided for @chooseCommunityFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a community first.'**
+  String get chooseCommunityFirst;
+
+  /// No description provided for @chooseCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a community'**
+  String get chooseCommunity;
+
+  /// No description provided for @searchCommunitiesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search communities'**
+  String get searchCommunitiesHint;
+
+  /// No description provided for @giveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Give your post a title.'**
+  String get giveTitle;
+
+  /// No description provided for @titleTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'The title is too short.'**
+  String get titleTooShort;
+
+  /// No description provided for @validHttpLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a complete http or https link.'**
+  String get validHttpLink;
+
+  /// No description provided for @httpsLinkSecure.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an HTTPS link for a secure connection.'**
+  String get httpsLinkSecure;
+
+  /// No description provided for @wherePostGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Where should this post go?'**
+  String get wherePostGo;
+
+  /// No description provided for @whatSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you sharing?'**
+  String get whatSharing;
+
+  /// No description provided for @markdownSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Markdown is supported.'**
+  String get markdownSupported;
+
+  /// No description provided for @urlOptionalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'URL (optional)'**
+  String get urlOptionalLabel;
+
+  /// No description provided for @titleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get titleLabel;
+
+  /// No description provided for @bodyMarkdownOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Body (Markdown, optional)'**
+  String get bodyMarkdownOptional;
+
+  /// No description provided for @whatPostAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'What is this post about?'**
+  String get whatPostAbout;
+
+  /// No description provided for @communityCannotChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Community cannot be changed'**
+  String get communityCannotChange;
+
+  /// No description provided for @markAsNsfw.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as NSFW'**
+  String get markAsNsfw;
+
+  /// No description provided for @sensitiveContentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensitive content'**
+  String get sensitiveContentSubtitle;
+
+  /// No description provided for @aTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'A title is required.'**
+  String get aTitleRequired;
+
+  /// No description provided for @editPostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit post'**
+  String get editPostTitle;
+
+  /// No description provided for @loginWelcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get loginWelcomeBack;
+
+  /// No description provided for @loginUsernameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Username or email'**
+  String get loginUsernameLabel;
+
+  /// No description provided for @loginPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get loginPasswordLabel;
+
+  /// No description provided for @loginEnterUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your username or email.'**
+  String get loginEnterUsername;
+
+  /// No description provided for @loginEnterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get loginEnterPassword;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// No description provided for @twoFactorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor code'**
+  String get twoFactorCode;
+
+  /// No description provided for @useTwoFactor.
+  ///
+  /// In en, this message translates to:
+  /// **'Use two-factor code'**
+  String get useTwoFactor;
+
+  /// No description provided for @hideTwoFactor.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide two-factor code'**
+  String get hideTwoFactor;
+
+  /// No description provided for @loginTokenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session token is stored in Android secure storage. Passwords are never saved.'**
+  String get loginTokenNote;
+
+  /// No description provided for @authSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to {action}'**
+  String authSheetTitle(String action);
+
+  /// No description provided for @authSheetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can keep browsing {host} anonymously, but this action needs an account.'**
+  String authSheetBody(String host);
+
+  /// No description provided for @onboardingChooseInstance.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your instance'**
+  String get onboardingChooseInstance;
+
+  /// No description provided for @onboardingTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'A native Lemmy client for Android'**
+  String get onboardingTagline;
+
+  /// No description provided for @onboardingFederated.
+  ///
+  /// In en, this message translates to:
+  /// **'Lemmy is federated. Any instance can follow communities across the network.'**
+  String get onboardingFederated;
+
+  /// No description provided for @onboardingPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular instances'**
+  String get onboardingPopular;
+
+  /// No description provided for @onboardingAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Instance address'**
+  String get onboardingAddress;
+
+  /// No description provided for @onboardingConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get onboardingConnect;
+
+  /// No description provided for @onboardingCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current instance'**
+  String get onboardingCurrent;
+
+  /// No description provided for @onboardingUseDifferent.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a different instance'**
+  String get onboardingUseDifferent;
+
+  /// No description provided for @onboardingHttpsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTPS only. No analytics or telemetry.'**
+  String get onboardingHttpsOnly;
+
+  /// No description provided for @browseAnonymously.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse anonymously'**
+  String get browseAnonymously;
+
+  /// No description provided for @recommendationLargeFederated.
+  ///
+  /// In en, this message translates to:
+  /// **'General-purpose, large and well federated'**
+  String get recommendationLargeFederated;
+
+  /// No description provided for @recommendationGeneralCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'General-purpose community'**
+  String get recommendationGeneralCommunity;
+
+  /// No description provided for @recommendationGeneralInstance.
+  ///
+  /// In en, this message translates to:
+  /// **'General-purpose instance'**
+  String get recommendationGeneralInstance;
+
+  /// No description provided for @recommendationSoftware.
+  ///
+  /// In en, this message translates to:
+  /// **'Software development and technology'**
+  String get recommendationSoftware;
+
+  /// No description provided for @urlErrEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an instance address.'**
+  String get urlErrEmpty;
+
+  /// No description provided for @urlErrSpaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Instance addresses cannot contain spaces.'**
+  String get urlErrSpaces;
+
+  /// No description provided for @urlErrInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid instance address.'**
+  String get urlErrInvalid;
+
+  /// No description provided for @urlErrHttpsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only HTTPS instances are supported to keep your connection secure.'**
+  String get urlErrHttpsOnly;
+
+  /// No description provided for @urlErrCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Instance addresses cannot include credentials.'**
+  String get urlErrCredentials;
+
+  /// No description provided for @urlErrPathQuery.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter only the instance address, without a path or query.'**
+  String get urlErrPathQuery;
+
+  /// No description provided for @urlErrPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter only the instance address, without a path.'**
+  String get urlErrPath;
+
+  /// No description provided for @urlErrDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid instance domain name.'**
+  String get urlErrDomain;
+
+  /// No description provided for @chatFindSomeone.
+  ///
+  /// In en, this message translates to:
+  /// **'Find someone'**
+  String get chatFindSomeone;
+
+  /// No description provided for @chatFindToMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Find someone to message'**
+  String get chatFindToMessage;
+
+  /// No description provided for @chatEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet'**
+  String get chatEmptyTitle;
+
+  /// No description provided for @chatEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Private messages with other Lemmy accounts will appear here.'**
+  String get chatEmptyBody;
+
+  /// No description provided for @chatSignInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to read and send private messages.'**
+  String get chatSignInBody;
+
+  /// No description provided for @conversationRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get conversationRefresh;
+
+  /// No description provided for @noMessagesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet'**
+  String get noMessagesYet;
+
+  /// No description provided for @inboxNoReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'No replies yet'**
+  String get inboxNoReplies;
+
+  /// No description provided for @inboxNoMentions.
+  ///
+  /// In en, this message translates to:
+  /// **'No mentions yet'**
+  String get inboxNoMentions;
+
+  /// No description provided for @inboxEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When someone responds to you, it will show up here.'**
+  String get inboxEmptyBody;
+
+  /// No description provided for @inboxDeletedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification deleted'**
+  String get inboxDeletedMsg;
+
+  /// No description provided for @inboxDeletedMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} notifications deleted'**
+  String inboxDeletedMany(int count);
+
+  /// No description provided for @inboxDeleteQuestionOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this notification?'**
+  String get inboxDeleteQuestionOne;
+
+  /// No description provided for @inboxDeleteQuestionMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {count} notifications?'**
+  String inboxDeleteQuestionMany(int count);
+
+  /// No description provided for @inboxDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They will be removed from this device and marked as read. Lemmy does not offer server-side notification deletion.'**
+  String get inboxDeleteBody;
+
+  /// No description provided for @inboxCancelSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel selection'**
+  String get inboxCancelSelection;
+
+  /// No description provided for @inboxDeleteSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete selected'**
+  String get inboxDeleteSelected;
+
+  /// No description provided for @inboxSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String inboxSelectedCount(int count);
+
+  /// No description provided for @inboxMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get inboxMarkAllRead;
+
+  /// No description provided for @inboxSignInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see replies and mentions.'**
+  String get inboxSignInBody;
+
+  /// No description provided for @profileViewPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'View my public profile'**
+  String get profileViewPublic;
+
+  /// No description provided for @profileViewPublicSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your posts and comments as others see them'**
+  String get profileViewPublicSubtitle;
+
+  /// No description provided for @profileSavedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Posts and discussions you kept for later'**
+  String get profileSavedSubtitle;
+
+  /// No description provided for @profileInstancePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Instance, account and privacy'**
+  String get profileInstancePrivacy;
+
+  /// No description provided for @profileRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh profile'**
+  String get profileRefresh;
+
+  /// No description provided for @profilePrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'remmy stores only your session token, in Android secure storage. Passwords are never saved, and sensitive content is hidden by default (change it in Settings → Content).'**
+  String get profilePrivacyNote;
+
+  /// No description provided for @profileKeepBrowsing.
+  ///
+  /// In en, this message translates to:
+  /// **'You can keep browsing anonymously.'**
+  String get profileKeepBrowsing;
+
+  /// No description provided for @savedEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved posts'**
+  String get savedEmptyTitle;
+
+  /// No description provided for @savedEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the bookmark button on a post to keep it here.'**
+  String get savedEmptyBody;
+
+  /// No description provided for @savedSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see saved posts'**
+  String get savedSignInTitle;
+
+  /// No description provided for @userNoPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'No posts'**
+  String get userNoPosts;
+
+  /// No description provided for @userNoPostsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has no visible posts.'**
+  String get userNoPostsBody;
+
+  /// No description provided for @userNoComments.
+  ///
+  /// In en, this message translates to:
+  /// **'No comments'**
+  String get userNoComments;
+
+  /// No description provided for @userNoCommentsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has no visible comments.'**
+  String get userNoCommentsBody;
+
+  /// No description provided for @userSendMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Send message'**
+  String get userSendMessage;
+
+  /// No description provided for @userMessageAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get userMessageAction;
+
+  /// No description provided for @communitySearchPostsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search posts, communities and people'**
+  String get communitySearchPostsHint;
+
+  /// No description provided for @joinAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get joinAction;
+
+  /// No description provided for @joinedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined'**
+  String get joinedAction;
+
+  /// No description provided for @leaveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leaveAction;
+
+  /// No description provided for @pendingAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get pendingAction;
+
+  /// No description provided for @favoriteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite'**
+  String get favoriteAction;
+
+  /// No description provided for @unfavoriteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfavorite'**
+  String get unfavoriteAction;
+
+  /// No description provided for @searchInCommunityTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in this community'**
+  String get searchInCommunityTooltip;
+
+  /// No description provided for @addFavoriteTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
+  String get addFavoriteTooltip;
+
+  /// No description provided for @removeFavoriteTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get removeFavoriteTooltip;
+
+  /// No description provided for @signInToCommunityAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to search this community.'**
+  String get signInToCommunityAction;
+
+  /// No description provided for @watchExternally.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch externally'**
+  String get watchExternally;
+
+  /// No description provided for @postMetaMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'members'**
+  String get postMetaMembers;
+
+  /// No description provided for @commentCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'comments'**
+  String get commentCountLabel;
+
+  /// No description provided for @postsCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'posts'**
+  String get postsCountLabel;
+
+  /// No description provided for @sortButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: {sort}'**
+  String sortButtonLabel(String sort);
+
+  /// No description provided for @errSignInRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in required'**
+  String get errSignInRequired;
+
+  /// No description provided for @errNoToken.
+  ///
+  /// In en, this message translates to:
+  /// **'The instance did not return a session token.'**
+  String get errNoToken;
+
+  /// No description provided for @loadingProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading profile…'**
+  String get loadingProfile;
+
+  /// No description provided for @loadingInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your inbox…'**
+  String get loadingInbox;
+
+  /// No description provided for @loadingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading saved posts…'**
+  String get loadingSaved;
+
+  /// No description provided for @loadingConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading conversation…'**
+  String get loadingConversation;
+
+  /// No description provided for @loadingMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading messages…'**
+  String get loadingMessages;
+
+  /// No description provided for @signInPromptProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to vote, comment, create posts, follow communities and use the inbox.'**
+  String get signInPromptProfile;
+
+  /// No description provided for @signInSendMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to send private messages.'**
+  String get signInSendMessages;
+
+  /// No description provided for @signInCreatePosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to create posts and start new discussions.'**
+  String get signInCreatePosts;
 }
 
 class _AppLocalizationsDelegate

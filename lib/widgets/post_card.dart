@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -48,7 +50,8 @@ class PostCard extends StatelessWidget {
   final ValueChanged<PostView>? onPostChanged;
   final ValueChanged<int>? onPostDeleted;
 
-  SwipeActionSpec? _specFor(SwipeAction action) {
+  SwipeActionSpec? _specFor(BuildContext context, SwipeAction action) {
+    final l = AppLocalizations.of(context);
     switch (action) {
       case SwipeAction.none:
         return null;
@@ -56,14 +59,14 @@ class PostCard extends StatelessWidget {
         if (onVote == null) return null;
         return SwipeActionSpec(
           icon: Icons.arrow_upward_rounded,
-          label: 'Upvote',
+          label: l.swipeUpvote,
           onTrigger: () => onVote!(1),
         );
       case SwipeAction.downvote:
         if (onVote == null) return null;
         return SwipeActionSpec(
           icon: Icons.arrow_downward_rounded,
-          label: 'Downvote',
+          label: l.swipeDownvote,
           onTrigger: () => onVote!(-1),
         );
       case SwipeAction.save:
@@ -72,13 +75,13 @@ class PostCard extends StatelessWidget {
           icon: post.saved
               ? Icons.bookmark_remove_rounded
               : Icons.bookmark_add_rounded,
-          label: post.saved ? 'Unsave' : 'Save',
+          label: post.saved ? 'Unsave' : l.saveAction,
           onTrigger: onSave!,
         );
       case SwipeAction.reply:
         return SwipeActionSpec(
           icon: Icons.mode_comment_outlined,
-          label: 'Comments',
+          label: l.commentsHeader,
           onTrigger: onComments,
         );
     }
@@ -86,18 +89,23 @@ class PostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     var content = _content(context);
     final settings = maybeSettings(context);
     if (!sensitiveBlur && (settings?.swipeEnabled ?? true)) {
       content = SwipeActions(
         lightFactor: settings?.swipeLightFactor ?? 0.25,
         heavyFactor: settings?.swipeHeavyFactor ?? 0.5,
-        startToEnd: _specFor(settings?.postSwipeRight ?? SwipeAction.upvote),
+        startToEnd:
+            _specFor(context, settings?.postSwipeRight ?? SwipeAction.upvote),
         startToEndHeavy: _specFor(
+          context,
           settings?.postSwipeRightHeavy ?? SwipeAction.downvote,
         ),
-        endToStart: _specFor(settings?.postSwipeLeft ?? SwipeAction.save),
+        endToStart:
+            _specFor(context, settings?.postSwipeLeft ?? SwipeAction.save),
         endToStartHeavy: _specFor(
+          context,
           settings?.postSwipeLeftHeavy ?? SwipeAction.reply,
         ),
         child: content,
@@ -105,7 +113,7 @@ class PostCard extends StatelessWidget {
     }
     if (!sensitiveBlur) return content;
     return SensitiveReveal(
-      label: 'Sensitive post',
+      label: l.sensitivePost,
       borderRadius: 0,
       child: content,
     );
@@ -138,6 +146,7 @@ class PostCard extends StatelessWidget {
   }
 
   Widget _content(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final settings = maybeSettings(context);
     final compact = settings?.compactCards ?? false;
     final instanceBase =
@@ -367,40 +376,40 @@ class PostCard extends StatelessWidget {
                   enabled: onVote != null,
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Expanded(
                 flex: 102,
                 child: CountPill(
                   icon: Icons.mode_comment_outlined,
                   count: post.counts.comments,
                   onTap: onComments,
-                  semanticLabel: 'Comments',
+                  semanticLabel: l.commentsHeader,
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Expanded(
                 flex: 62,
                 child: IconActionPill(
                   icon: Icons.ios_share_rounded,
-                  tooltip: 'Copy link',
+                  tooltip: l.copyLink,
                   onTap: post.link.isEmpty
                       ? null
                       : () {
                           Clipboard.setData(ClipboardData(text: post.link));
                           ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-                            const SnackBar(content: Text('Link copied')),
+                            SnackBar(content: Text(l.linkCopied)),
                           );
                         },
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Expanded(
                 flex: 62,
                 child: IconActionPill(
                   icon: post.saved
                       ? Icons.bookmark_rounded
                       : Icons.bookmark_border_rounded,
-                  tooltip: post.saved ? 'Unsave' : 'Save',
+                  tooltip: post.saved ? 'Unsave' : l.saveAction,
                   active: post.saved,
                   onTap: onSave,
                 ),
@@ -439,21 +448,22 @@ class _PostMenu extends StatelessWidget {
   }
 
   Future<void> _delete(BuildContext context) async {
+    final l = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete this post?'),
-        content: const Text(
-          'Your post will be permanently deleted. This cannot be undone.',
+        title: Text(l.deletePostQuestion),
+        content: Text(
+          l.deletePostBody,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(l.deleteAction),
           ),
         ],
       ),
@@ -466,19 +476,22 @@ class _PostMenu extends StatelessWidget {
     } on Object catch (error) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(ApiException.friendly(error))),
+        SnackBar(
+            content:
+                Text(friendlyLocalized(AppLocalizations.of(context), error))),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return PopupMenuButton<String>(
-      tooltip: 'Post options',
+      tooltip: l.postOptions,
       padding: EdgeInsets.zero,
       iconSize: 20,
       icon: Icon(Icons.more_horiz_rounded, color: context.colors.textFaint),
-      constraints: const BoxConstraints(minWidth: 190),
+      constraints: BoxConstraints(minWidth: 190),
       onSelected: (value) {
         switch (value) {
           case 'edit':
@@ -491,7 +504,7 @@ class _PostMenu extends StatelessWidget {
             if (post.link.isNotEmpty) {
               Clipboard.setData(ClipboardData(text: post.link));
               ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-                const SnackBar(content: Text('Link copied')),
+                SnackBar(content: Text(l.linkCopied)),
               );
             }
           case 'open':
@@ -503,18 +516,18 @@ class _PostMenu extends StatelessWidget {
       },
       itemBuilder: (context) => [
         if (isOwn) ...[
-          const PopupMenuItem(
+          PopupMenuItem(
             value: 'edit',
             child: _MenuRow(
               icon: Icons.edit_outlined,
-              label: 'Edit post',
+              label: l.editPostTitle,
             ),
           ),
-          const PopupMenuItem(
+          PopupMenuItem(
             value: 'delete',
             child: _MenuRow(
               icon: Icons.delete_outline_rounded,
-              label: 'Delete post',
+              label: l.deletePost,
             ),
           ),
         ],
@@ -525,23 +538,23 @@ class _PostMenu extends StatelessWidget {
             icon: post.saved
                 ? Icons.bookmark_remove_outlined
                 : Icons.bookmark_add_outlined,
-            label: post.saved ? 'Unsave post' : 'Save post',
+            label: post.saved ? l.unsavePostMenu : l.savePostMenu,
           ),
         ),
         PopupMenuItem(
           value: 'copy',
           enabled: post.link.isNotEmpty,
-          child: const _MenuRow(
+          child: _MenuRow(
             icon: Icons.link_rounded,
-            label: 'Copy link',
+            label: l.copyLink,
           ),
         ),
         if (post.post.url != null)
-          const PopupMenuItem(
+          PopupMenuItem(
             value: 'open',
             child: _MenuRow(
               icon: Icons.open_in_new_rounded,
-              label: 'Open link',
+              label: l.openLink,
             ),
           ),
       ],

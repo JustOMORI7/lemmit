@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import '../../l10n/app_localizations.dart';
+
 /// A user-presentable failure from the Lemmy API or the network layer.
 class ApiException implements Exception {
   const ApiException(
@@ -51,4 +53,29 @@ class ApiException implements Exception {
     if (error is ApiException) return error.message;
     return 'Something went wrong. Please try again.';
   }
+}
+
+/// Localized variant of [ApiException.friendly]: maps status codes and
+/// error kinds to localized messages, falling back to the server's message
+/// for unclassified API errors.
+String friendlyLocalized(AppLocalizations l, Object error) {
+  if (error is ApiException) {
+    if (error.isUnauthorized) return l.errSessionExpired;
+    if (error.isNetworkError) return l.errNetwork;
+    final status = error.statusCode;
+    if (status == 401) return l.errSessionExpired;
+    if (status == 403) return l.errForbidden;
+    if (status == 404) return l.errEndpointNotSupported;
+    if (status == 429) return l.errRateLimited;
+    if (status != null && status >= 500) return l.errServer;
+    if (error.message.startsWith('Sign in to ')) {
+      return l.errSignInRequired;
+    }
+    if (error.message == 'The instance did not return a session token.') {
+      return l.errNoToken;
+    }
+    if (error.message.isNotEmpty) return error.message;
+    return l.errGeneric;
+  }
+  return l.errGeneric;
 }

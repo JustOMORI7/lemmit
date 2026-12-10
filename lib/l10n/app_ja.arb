@@ -165,5 +165,457 @@
       }
     }
   },
-  "systemLanguage": "システムデフォルト"
+  "systemLanguage": "システムデフォルト",
+  "errNetwork": "ネットワークエラーです。接続を確認してください。",
+  "errTimeout": "インスタンスの応答が遅すぎます。接続を確認してください。",
+  "errConnection": "インスタンスへの接続に失敗しました。再試行してください。",
+  "errSessionExpired": "セッションの期限が切れました。再度サインインしてください。",
+  "errForbidden": "このインスタンスではその操作は許可されませんでした。",
+  "errEndpointNotSupported": "このインスタンスはこのLemmy APIエンドポイントを提供していません。未対応のバージョンかもしれません。",
+  "errRateLimited": "インスタンスがリクエストを制限しています。少し待ってください。",
+  "errServer": "Lemmyインスタンスでサーバーエラーが発生しました。後でもう一度お試しください。",
+  "errGeneric": "問題が発生しました。再試行してください。",
+  "errNoInstance": "Lemmyインスタンスがまだ設定されていません。",
+  "errSecureConnection": "インスタンスへの安全な接続を確立できませんでした。",
+  "errRejected": "インスタンスがリクエストを拒否しました。",
+  "timeJustNow": "たった今",
+  "timeMinutesAgo": "{count}分前",
+  "timeHoursAgo": "{count}時間前",
+  "timeDaysAgo": "{count}日前",
+  "timeMonthsAgo": "{count}か月前",
+  "timeYearsAgo": "{count}年前",
+  "postedBy": "投稿者",
+  "joinedAgo": "{when}に参加",
+  "themeEmber": "Ember",
+  "themeEmberDesc": "元のデザインに合わせた温かみのあるダーク",
+  "themeMidnight": "ミッドナイト",
+  "themeMidnightDesc": "深い青のダークテーマ",
+  "themeAmoled": "AMOLED",
+  "themeAmoledDesc": "OLED向けの完全な黒",
+  "themeForest": "フォレスト",
+  "themeForestDesc": "落ち着いた緑のダークテーマ",
+  "themeRose": "ロゼ",
+  "themeRoseDesc": "柔らかなピンクのダークテーマ",
+  "themePaper": "ペーパー",
+  "themePaperDesc": "温かみのあるライトテーマ",
+  "themeMaterialLight": "Material ライト",
+  "themeMaterialLightDesc": "アクセントカラーからのMaterial 3ライトスキーム",
+  "themeMaterialDark": "Material ダーク",
+  "themeMaterialDarkDesc": "アクセントカラーからのMaterial 3ダークスキーム",
+  "themeDynamicSystem": "Material You",
+  "themeDynamicSystemDesc": "壁紙の色を使用 (Android 12+)",
+  "accentThemeDefault": "テーマ",
+  "accentOrange": "オレンジ",
+  "accentBlue": "ブルー",
+  "accentGreen": "グリーン",
+  "accentViolet": "バイオレット",
+  "accentPink": "ピンク",
+  "accentAmber": "アンバー",
+  "accentTeal": "ティール",
+  "accentRed": "レッド",
+  "listingAll": "すべて",
+  "listingLocal": "ローカル",
+  "listingSubscribed": "フォロー中",
+  "sortActive": "アクティブ",
+  "sortHot": "人気",
+  "sortNew": "新着",
+  "sortTopDay": "今日のトップ",
+  "sortTopWeek": "今週のトップ",
+  "sortTopMonth": "今月のトップ",
+  "sortTopYear": "今年のトップ",
+  "sortTopAll": "歴代トップ",
+  "sortMostComments": "コメントが多い順",
+  "sortNewComments": "新しいコメント",
+  "commentSortBest": "ベスト",
+  "sortTop": "トップ",
+  "sortOld": "古い順",
+  "sortControversial": "議論の的",
+  "searchAll": "すべて",
+  "searchPosts": "投稿",
+  "searchComments": "コメント",
+  "searchCommunities": "コミュニティ",
+  "searchUsers": "ユーザー",
+  "nsfwHideLabel": "非表示",
+  "nsfwHideDesc": "センシティブな投稿やコミュニティを一切表示しない",
+  "nsfwBlurLabel": "ぼかす",
+  "nsfwBlurDesc": "センシティブな投稿をぼかして表示し、タップで表示",
+  "nsfwShowLabel": "表示",
+  "nsfwShowDesc": "センシティブな投稿を通常どおり表示",
+  "feedAlwaysLabel": "常に",
+  "feedAlwaysDesc": "どの接続でも画像を読み込む",
+  "feedWifiLabel": "Wi-Fiのみ",
+  "feedWifiDesc": "Wi-Fi接続時のみ画像を読み込む",
+  "feedDataSaverLabel": "データセーバー",
+  "feedDataSaverDesc": "データを節約するため小さなサムネイルのみ読み込む",
+  "feedNeverLabel": "読み込まない",
+  "feedNeverDesc": "フィード画像を自動で読み込まない",
+  "imgCroppedLabel": "切り抜き",
+  "imgCroppedDesc": "均一な高さ — 画像は中央で切り抜かれます",
+  "imgNaturalLabel": "自然な高さ",
+  "imgNaturalDesc": "正確な画像の高さ — 切り抜きなし",
+  "swipeNone": "なし",
+  "swipeUpvote": "アップボート",
+  "swipeDownvote": "ダウンボート",
+  "swipeSave": "保存",
+  "swipeReply": "コメント",
+  "feedChooseFeed": "フィードを選択",
+  "nothingHereYet": "まだ何もありません",
+  "noPostsReturned": "投稿が返されませんでした。別のフィードを試すか更新してください。",
+  "onlySensitiveReturned": "センシティブな投稿のみが返され、現在非表示です。設定 → コンテンツで変更できます。",
+  "subscribePrompt": "フィードを作るには「見つける」からコミュニティをフォローしてください。",
+  "loadingFeed": "フィードを読み込み中…",
+  "commentsHeader": "コメント",
+  "commentAction": "コメント",
+  "sortComments": "コメントを並び替え",
+  "jumpToComments": "コメントへジャンプ",
+  "loadMoreComments": "コメントをもっと読み込む",
+  "noCommentsYet": "コメントはまだありません",
+  "startConversation": "下から会話を始めましょう。",
+  "addCommentHint": "コメントを追加…",
+  "writeReplyHint": "返信を書く…",
+  "replyingTo": "@{name} への返信",
+  "editingComment": "コメントを編集中",
+  "signInToJoin": "会話に参加するにはサインインしてください。",
+  "postSavedMsg": "投稿を保存しました",
+  "postUnsavedMsg": "保存から削除しました",
+  "linkCopied": "リンクをコピーしました",
+  "copyLink": "リンクをコピー",
+  "openLink": "リンクを開く",
+  "savePostMenu": "投稿を保存",
+  "unsavePostMenu": "保存を解除",
+  "editPost": "投稿を編集",
+  "deletePost": "投稿を削除",
+  "deletePostQuestion": "この投稿を削除しますか？",
+  "deletePostBody": "投稿は完全に削除されます。元に戻せません。",
+  "deleteCommentQuestion": "このコメントを削除しますか？",
+  "deleteCommentBody": "コメントは完全に削除されます。元に戻せません。",
+  "removedByModerator": "モデレーターにより削除されました",
+  "postRemovedBanner": "この投稿はモデレーターにより削除されました。",
+  "postDeletedBanner": "この投稿は作成者により削除されました。",
+  "deletedLabel": "[削除済み]",
+  "removedLabel": "[モデレーターにより削除]",
+  "editAction": "編集",
+  "deleteAction": "削除",
+  "replyAction": "返信",
+  "savedAction": "保存済み",
+  "saveAction": "保存",
+  "collapseComment": "コメントを折りたたむ",
+  "expandComment": "コメントを展開",
+  "commentHiddenTap": "コメントを非表示中 · タップで展開",
+  "repliesHiddenTap": "{count}件の返信を非表示中 · タップで展開",
+  "postTitle": "投稿",
+  "postOptions": "投稿オプション",
+  "refreshAction": "更新",
+  "imageUnavailable": "画像を利用できません",
+  "imageNotLoaded": "画像が読み込まれていません",
+  "tapToLoad": "タップして読み込む",
+  "postImageSemantic": "投稿画像",
+  "tapToReveal": "タップして表示",
+  "sensitivePost": "センシティブな投稿",
+  "sensitiveMedia": "センシティブなメディア",
+  "sensitiveContentLabel": "センシティブなコンテンツ",
+  "playAction": "再生",
+  "pauseAction": "一時停止",
+  "muteAction": "ミュート",
+  "unmuteAction": "ミュート解除",
+  "fullscreenAction": "全画面",
+  "videoUnavailable": "動画を利用できません",
+  "autoplayVideos": "動画を自動再生",
+  "autoplayVideosSubtitle": "投稿を開いたときに動画を自動再生",
+  "downloadImageAction": "画像をダウンロード",
+  "copyImageLink": "画像リンクをコピー",
+  "imageLinkCopied": "画像リンクをコピーしました",
+  "downloadFailed": "ダウンロードに失敗しました。接続を確認してください。",
+  "savedToGallery": "ギャラリーに保存しました",
+  "savedToPath": "{path} に保存しました",
+  "imageTitle": "画像",
+  "couldNotOpenLink": "リンクを開けませんでした。",
+  "linkTypeUnsupported": "このリンク形式は対応していません。",
+  "imageOnHost": "{host} の画像",
+  "imageAlt": "画像：{alt}",
+  "retryAction": "再試行",
+  "loadingComments": "コメントを読み込み中…",
+  "loadingPost": "投稿を読み込み中…",
+  "postNotAvailable": "この投稿は利用できません。",
+  "postHiddenTitle": "投稿を非表示中",
+  "postHiddenSensitive": "これはセンシティブなコンテンツです。表示方法は設定 → コンテンツで変更できます。",
+  "postLocked": "この投稿はロックされています。",
+  "signInToCommentShare": "会話に参加するにはサインインしてください。",
+  "communityHiddenTitle": "コミュニティを非表示中",
+  "communityHiddenSensitive": "これはセンシティブなコミュニティです。表示方法は設定 → コンテンツで変更できます。",
+  "communityUnavailable": "コミュニティを利用できません",
+  "loadingCommunity": "コミュニティを読み込み中…",
+  "loadingPosts": "投稿を読み込み中…",
+  "noPostsYet": "投稿はまだありません",
+  "noVisiblePostsCommunity": "このコミュニティには現在表示できる投稿がありません。",
+  "searchInCommunity": "このコミュニティ内を検索",
+  "searchCommunityHint": "c/{name} 内を検索…",
+  "searchThisCommunity": "このコミュニティを検索",
+  "resultsCommunityOnly": "結果はこのコミュニティのみに限定されます。",
+  "noMatches": "一致なし",
+  "tryDifferentPhrase": "別のキーワードを試してください。",
+  "searchingLabel": "検索中…",
+  "popularCommunities": "人気のコミュニティ",
+  "popularCommunitiesSubtitle": "このインスタンスで話題のものを探す",
+  "noCommunitiesFound": "コミュニティがありません",
+  "noVisibleCommunities": "このインスタンスから表示できるコミュニティが返されませんでした。",
+  "endOfResults": "結果の終わり",
+  "tryDifferentSearch": "別のキーワードや検索タイプを試してください。",
+  "searchPostsCommunitiesPeople": "投稿、コミュニティ、ユーザーを検索",
+  "loadingCommunities": "コミュニティを読み込み中…",
+  "createPostTitle": "投稿を作成",
+  "publishPost": "投稿を公開",
+  "postPublishedTitle": "投稿を公開しました",
+  "postPublishedBody": "投稿が c/{name} に公開されました。",
+  "viewPostAction": "投稿を見る",
+  "doneAction": "完了",
+  "chooseCommunityFirst": "まずコミュニティを選んでください。",
+  "chooseCommunity": "コミュニティを選択",
+  "searchCommunitiesHint": "コミュニティを検索",
+  "giveTitle": "投稿にタイトルをつけてください。",
+  "titleTooShort": "タイトルが短すぎます。",
+  "validHttpLink": "完全なhttpまたはhttpsリンクを入力してください。",
+  "httpsLinkSecure": "安全な接続にはHTTPSリンクを使用してください。",
+  "wherePostGo": "この投稿の投稿先はどこですか？",
+  "whatSharing": "何をシェアしますか？",
+  "markdownSupported": "Markdownに対応しています。",
+  "urlOptionalLabel": "URL（任意）",
+  "titleLabel": "タイトル",
+  "bodyMarkdownOptional": "本文（Markdown、任意）",
+  "whatPostAbout": "この投稿について教えてください。",
+  "communityCannotChange": "コミュニティは変更できません",
+  "markAsNsfw": "NSFWとしてマーク",
+  "sensitiveContentSubtitle": "センシティブなコンテンツ",
+  "aTitleRequired": "タイトルが必要です。",
+  "editPostTitle": "投稿を編集",
+  "loginWelcomeBack": "おかえりなさい",
+  "loginUsernameLabel": "ユーザー名またはメール",
+  "loginPasswordLabel": "パスワード",
+  "loginEnterUsername": "ユーザー名またはメールを入力してください。",
+  "loginEnterPassword": "パスワードを入力してください。",
+  "showPassword": "パスワードを表示",
+  "hidePassword": "パスワードを非表示",
+  "twoFactorCode": "2要素認証コード",
+  "useTwoFactor": "2要素認証コードを使用",
+  "hideTwoFactor": "2要素認証コードを非表示",
+  "loginTokenNote": "セッショントークンはAndroidの安全なストレージに保存されます。パスワードが保存されることはありません。",
+  "authSheetTitle": "{action}するにはサインインしてください",
+  "authSheetBody": "{host} を匿名で閲覧し続けることはできますが、この操作にはアカウントが必要です。",
+  "onboardingChooseInstance": "インスタンスを選択",
+  "onboardingTagline": "Android向けネイティブLemmyクライアント",
+  "onboardingFederated": "Lemmyはフェデレーテッドです。どのインスタンスからでもネットワーク全体のコミュニティをフォローできます。",
+  "onboardingPopular": "人気のインスタンス",
+  "onboardingAddress": "インスタンスのアドレス",
+  "onboardingConnect": "接続",
+  "onboardingCurrent": "現在のインスタンス",
+  "onboardingUseDifferent": "別のインスタンスを使用",
+  "onboardingHttpsOnly": "HTTPSのみ。アナリティクスやテレメトリはありません。",
+  "browseAnonymously": "匿名で閲覧",
+  "recommendationLargeFederated": "汎用・大規模でフェデレーション良好",
+  "recommendationGeneralCommunity": "汎用コミュニティ",
+  "recommendationGeneralInstance": "汎用インスタンス",
+  "recommendationSoftware": "ソフトウェア開発とテクノロジー",
+  "urlErrEmpty": "インスタンスのアドレスを入力してください。",
+  "urlErrSpaces": "インスタンスのアドレスにスペースは使えません。",
+  "urlErrInvalid": "有効なインスタンスのアドレスを入力してください。",
+  "urlErrHttpsOnly": "安全な接続のため、HTTPSインスタンスのみ対応しています。",
+  "urlErrCredentials": "インスタンスのアドレスに認証情報は含められません。",
+  "urlErrPathQuery": "パスやクエリなしでインスタンスのアドレスのみを入力してください。",
+  "urlErrPath": "パスなしでインスタンスのアドレスのみを入力してください。",
+  "urlErrDomain": "有効なインスタンスのドメイン名を入力してください。",
+  "chatFindSomeone": "誰かを探す",
+  "chatFindToMessage": "メッセージする相手を探す",
+  "chatEmptyTitle": "メッセージはまだありません",
+  "chatEmptyBody": "他のLemmyアカウントとのプライベートメッセージがここに表示されます。",
+  "chatSignInBody": "プライベートメッセージの読み書きにはサインインしてください。",
+  "conversationRefresh": "更新",
+  "noMessagesYet": "メッセージはまだありません",
+  "inboxNoReplies": "返信はまだありません",
+  "inboxNoMentions": "メンションはまだありません",
+  "inboxEmptyBody": "誰かがあなたに返信すると、ここに表示されます。",
+  "inboxDeletedMsg": "通知を削除しました",
+  "inboxDeletedMany": "{count}件の通知を削除しました",
+  "inboxDeleteQuestionOne": "この通知を削除しますか？",
+  "inboxDeleteQuestionMany": "{count}件の通知を削除しますか？",
+  "inboxDeleteBody": "この端末から削除され、既読になります。Lemmyにはサーバー側の通知削除機能がありません。",
+  "inboxCancelSelection": "選択をキャンセル",
+  "inboxDeleteSelected": "選択したものを削除",
+  "inboxSelectedCount": "{count}件選択中",
+  "inboxMarkAllRead": "すべて既読にする",
+  "inboxSignInBody": "返信とメンションを見るにはサインインしてください。",
+  "profileViewPublic": "自分の公開プロフィールを見る",
+  "profileViewPublicSubtitle": "他の人から見える自分の投稿とコメント",
+  "profileSavedSubtitle": "後で見るために保存した投稿とディスカッション",
+  "profileInstancePrivacy": "インスタンス、アカウント、プライバシー",
+  "profileRefresh": "プロフィールを更新",
+  "profilePrivacyNote": "remmyはAndroidの安全なストレージにセッショントークンのみを保存します。パスワードが保存されることは決してなく、センシティブなコンテンツはデフォルトで非表示です（設定 → コンテンツで変更可能）。",
+  "profileKeepBrowsing": "匿名で閲覧し続けることができます。",
+  "savedEmptyTitle": "保存した投稿はありません",
+  "savedEmptyBody": "投稿のブックマークをタップするとここに保存されます。",
+  "savedSignInTitle": "保存した投稿を見るにはサインインしてください",
+  "userNoPosts": "投稿なし",
+  "userNoPostsBody": "このアカウントには表示できる投稿がありません。",
+  "userNoComments": "コメントなし",
+  "userNoCommentsBody": "このアカウントには表示できるコメントがありません。",
+  "userSendMessage": "メッセージを送信",
+  "userMessageAction": "メッセージ",
+  "communitySearchPostsHint": "投稿、コミュニティ、ユーザーを検索",
+  "joinAction": "参加",
+  "joinedAction": "参加中",
+  "leaveAction": "退出",
+  "pendingAction": "承認待ち",
+  "favoriteAction": "お気に入り",
+  "unfavoriteAction": "お気に入り解除",
+  "searchInCommunityTooltip": "このコミュニティ内を検索",
+  "addFavoriteTooltip": "お気に入りに追加",
+  "removeFavoriteTooltip": "お気に入りから削除",
+  "signInToCommunityAction": "このコミュニティを検索するにはサインインしてください。",
+  "watchExternally": "外部で視聴",
+  "postMetaMembers": "メンバー",
+  "commentCountLabel": "コメント",
+  "postsCountLabel": "投稿",
+  "sortButtonLabel": "並び替え：{sort}",
+  "@replyingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@joinedAgo": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "@postPublishedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@imageOnHost": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@imageAlt": {
+    "placeholders": {
+      "alt": {
+        "type": "String"
+      }
+    }
+  },
+  "@savedToPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "@inboxDeletedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@inboxDeleteQuestionMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@inboxSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@repliesHiddenTap": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@sortButtonLabel": {
+    "placeholders": {
+      "sort": {
+        "type": "String"
+      }
+    }
+  },
+  "@searchCommunityHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@authSheetTitle": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "@authSheetBody": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@timeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@timeMonthsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@timeYearsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errSignInRequired": "サインインが必要です",
+  "errNoToken": "インスタンスからセッショントークンが返されませんでした。",
+  "loadingProfile": "プロフィールを読み込み中…",
+  "loadingInbox": "受信トレイを読み込み中…",
+  "loadingSaved": "保存した投稿を読み込み中…",
+  "loadingConversation": "会話を読み込み中…",
+  "loadingMessages": "メッセージを読み込み中…",
+  "signInPromptProfile": "投票・コメント・投稿・コミュニティのフォロー・受信トレイの利用にはサインインしてください。",
+  "signInSendMessages": "プライベートメッセージを送信するにはサインインしてください。",
+  "signInCreatePosts": "投稿を作成し新しいディスカッションを始めるにはサインインしてください。"
 }

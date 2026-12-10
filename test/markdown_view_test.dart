@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:remmy/l10n/app_localizations.dart';
 import 'package:remmy/core/theme/app_theme.dart';
 import 'package:remmy/widgets/markdown_view.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,6 +34,8 @@ code block
 
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: AppTheme.dark(),
         home: const Scaffold(
           body: SingleChildScrollView(

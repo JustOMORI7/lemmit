@@ -530,7 +530,7 @@ class _DrawerCommunity extends StatelessWidget {
                 imageUrl: community.icon,
                 size: 26,
               ),
-              const SizedBox(width: 11),
+              SizedBox(width: 11),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

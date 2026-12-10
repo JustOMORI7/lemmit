@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../../l10n/enum_labels.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -139,7 +142,9 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   void _showError(Object error) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(ApiException.friendly(error))),
+      SnackBar(
+          content:
+              Text(friendlyLocalized(AppLocalizations.of(context), error))),
     );
   }
 
@@ -174,6 +179,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   }
 
   Future<void> _savePost() async {
+    final l = AppLocalizations.of(context);
     final post = _post;
     if (post == null) return;
     if (!await _ensureSignedIn('save posts') || !mounted) return;
@@ -186,8 +192,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       _applyPost(updated);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text(target ? 'Post saved' : 'Post removed from saved')),
+        SnackBar(content: Text(target ? l.postSavedMsg : l.postUnsavedMsg)),
       );
     } on Object catch (error) {
       _applyPost(post);
@@ -250,21 +255,22 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   }
 
   Future<void> _deleteComment(CommentView comment) async {
+    final l = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete this comment?'),
-        content: const Text(
-          'Your comment will be permanently deleted. This cannot be undone.',
+        title: Text(l.deleteCommentQuestion),
+        content: Text(
+          l.deleteCommentBody,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(l.deleteAction),
           ),
         ],
       ),
@@ -299,23 +305,24 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   }
 
   Future<void> _deleteOwnPost() async {
+    final l = AppLocalizations.of(context);
     final post = _post;
     if (post == null) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete this post?'),
-        content: const Text(
-          'Your post will be permanently deleted. This cannot be undone.',
+        title: Text(l.deletePostQuestion),
+        content: Text(
+          l.deletePostBody,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(l.deleteAction),
           ),
         ],
       ),
@@ -406,7 +413,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     if (context == null) return;
     Scrollable.ensureVisible(
       context,
-      duration: const Duration(milliseconds: 320),
+      duration: Duration(milliseconds: 320),
       curve: Curves.easeOutCubic,
       alignment: 0,
     );
@@ -429,18 +436,19 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final session = context.watch<SessionController>();
 
     return Scaffold(
       appBar: DetailAppBar(
-        title: 'Post',
+        title: l.postTitle,
         session: session,
         onProfile: _openProfile,
         actions: [
           if (_post != null && session.myUser?.person.id == _post!.creator.id)
             PopupMenuButton<String>(
-              tooltip: 'Post options',
-              icon: const Icon(Icons.more_horiz_rounded, size: 21),
+              tooltip: l.postOptions,
+              icon: Icon(Icons.more_horiz_rounded, size: 21),
               onSelected: (value) {
                 if (value == 'edit') {
                   _editOwnPost();
@@ -448,24 +456,24 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                   _deleteOwnPost();
                 }
               },
-              itemBuilder: (context) => const [
+              itemBuilder: (context) => [
                 PopupMenuItem(
                   value: 'edit',
-                  child: Text('Edit post'),
+                  child: Text(l.editPostTitle),
                 ),
                 PopupMenuItem(
                   value: 'delete',
-                  child: Text('Delete post'),
+                  child: Text(l.deletePost),
                 ),
               ],
             ),
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: l.conversationRefresh,
             onPressed: () {
               _loadPost();
               _comments.refresh();
             },
-            icon: const Icon(Icons.refresh_rounded, size: 21),
+            icon: Icon(Icons.refresh_rounded, size: 21),
           ),
         ],
       ),
@@ -484,26 +492,27 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   }
 
   Widget _buildBody(PostView? post, SessionController session) {
+    final l = AppLocalizations.of(context);
     if (_loadingPost && post == null) {
-      return const LoadingView(message: 'Loading post…');
+      return LoadingView(message: l.loadingPost);
     }
     if (_postError != null && post == null) {
       return ErrorView(
-        message: ApiException.friendly(_postError!),
+        message: friendlyLocalized(AppLocalizations.of(context), _postError!),
         onRetry: _loadPost,
       );
     }
     if (post == null) {
-      return const EmptyView(
+      return EmptyView(
         icon: Icons.article_outlined,
-        message: 'This post is not available.',
+        message: l.postNotAvailable,
       );
     }
     final policy = ContentPolicy.of(context);
     if (post.isNsfw && policy.hidesSensitive) {
-      return const EmptyView(
+      return EmptyView(
         icon: Icons.visibility_off_outlined,
-        title: 'Post hidden',
+        title: l.postHiddenTitle,
         message: 'This is sensitive content. You can change how it is shown in '
             'Settings → Content.',
       );
@@ -556,25 +565,26 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                 ),
               ),
               if (_comments.loading && rows.isEmpty)
-                const SliverToBoxAdapter(
-                  child: LoadingView(message: 'Loading comments…'),
+                SliverToBoxAdapter(
+                  child: LoadingView(message: l.loadingComments),
                 )
               else if (_comments.error != null && rows.isEmpty)
                 SliverToBoxAdapter(
                   child: ErrorView(
                     compact: true,
-                    message: ApiException.friendly(_comments.error!),
+                    message: friendlyLocalized(
+                        AppLocalizations.of(context), _comments.error!),
                     onRetry: _comments.load,
                   ),
                 )
               else if (rows.isEmpty)
-                const SliverToBoxAdapter(
+                SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 34),
                     child: EmptyView(
                       icon: Icons.mode_comment_outlined,
-                      title: 'No comments yet',
-                      message: 'Start the conversation below.',
+                      title: l.noCommentsYet,
+                      message: l.startConversation,
                     ),
                   ),
                 )
@@ -616,7 +626,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                 SliverToBoxAdapter(
                   child: _CommentsFooter(controller: _comments),
                 ),
-              const SliverToBoxAdapter(child: SizedBox(height: 22)),
+              SliverToBoxAdapter(child: SizedBox(height: 22)),
             ],
           ),
         ),
@@ -624,7 +634,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     );
     if (post.isNsfw && policy.blursSensitive) {
       return SensitiveReveal(
-        label: 'Sensitive post',
+        label: l.sensitivePost,
         borderRadius: 0,
         child: content,
       );
@@ -633,6 +643,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   }
 
   Widget _buildComposer(SessionController session) {
+    final l = AppLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
         color: context.colors.surface,
@@ -657,10 +668,10 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                               size: 15,
                               color: context.colors.accent,
                             ),
-                            const SizedBox(width: 6),
+                            SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                'Editing your comment',
+                                l.editingComment,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -694,7 +705,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                'Replying to @$_replyToName',
+                                l.replyingTo(_replyToName!),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -733,8 +744,8 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                             ),
                             decoration: InputDecoration(
                               hintText: _replyToId == null
-                                  ? 'Add a comment…'
-                                  : 'Write a reply…',
+                                  ? l.addCommentHint
+                                  : l.writeReplyHint,
                               isDense: true,
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 14,
@@ -783,21 +794,21 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Sign in to join the conversation.',
+                        l.signInToCommentShare,
                         style: TextStyle(
                           color: context.colors.textMuted,
                           fontSize: 12,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: 10),
                     FilledButton(
                       onPressed: () => _ensureSignedIn('comment'),
                       style: FilledButton.styleFrom(
-                        minimumSize: const Size(48, 38),
+                        minimumSize: Size(48, 38),
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                       ),
-                      child: const Text('Sign in'),
+                      child: Text(l.signIn),
                     ),
                   ],
                 ),
@@ -832,6 +843,7 @@ class _PostHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final body = post.post.body.trim();
     final image = post.detailImageUrl;
     final host = post.externalHost;
@@ -869,7 +881,7 @@ class _PostHeader extends StatelessWidget {
                       GestureDetector(
                         onTap: onUser,
                         child: Text(
-                          'posted by u/${post.creator.name} · ${RelativeTime.long(post.counts.published ?? post.post.published)}',
+                          'posted by u/${post.creator.name} · ${RelativeTime.longLocalized(l, post.counts.published ?? post.post.published)}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -901,8 +913,8 @@ class _PostHeader extends StatelessWidget {
                 ),
               ),
               if (post.isNsfw) ...[
-                const SizedBox(width: 8),
-                const Padding(
+                SizedBox(width: 8),
+                Padding(
                   padding: EdgeInsets.only(top: 5),
                   child: NsfwBadge(),
                 ),
@@ -910,7 +922,7 @@ class _PostHeader extends StatelessWidget {
             ],
           ),
           if (post.isRemoved || post.isAuthorDeleted) ...[
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             Row(
               children: [
                 Icon(
@@ -918,11 +930,9 @@ class _PostHeader extends StatelessWidget {
                   size: 15,
                   color: context.colors.textMuted,
                 ),
-                const SizedBox(width: 7),
+                SizedBox(width: 7),
                 Text(
-                  post.isRemoved
-                      ? 'This post was removed by a moderator.'
-                      : 'This post was deleted by its author.',
+                  post.isRemoved ? l.postRemovedBanner : l.postDeletedBanner,
                   style: TextStyle(
                     color: context.colors.textMuted,
                     fontSize: 12.5,
@@ -1013,21 +1023,21 @@ class _PostHeader extends StatelessWidget {
             ),
           ],
           if (post.post.isLocked) ...[
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             Row(
               children: [
                 Icon(Icons.lock_outline_rounded,
                     size: 14, color: context.colors.textMuted),
                 SizedBox(width: 6),
                 Text(
-                  'This post is locked.',
+                  l.postLocked,
                   style: TextStyle(
                       color: context.colors.textMuted, fontSize: 11.5),
                 ),
               ],
             ),
           ],
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           Row(
             children: [
               Expanded(
@@ -1038,40 +1048,40 @@ class _PostHeader extends StatelessWidget {
                   onVote: onVote,
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Expanded(
                 flex: 92,
                 child: CountPill(
                   icon: Icons.mode_comment_outlined,
                   count: post.counts.comments,
-                  semanticLabel: 'Jump to comments',
+                  semanticLabel: l.jumpToComments,
                   onTap: onComments,
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Expanded(
                 flex: 56,
                 child: IconActionPill(
                   icon: Icons.ios_share_rounded,
-                  tooltip: 'Copy link',
+                  tooltip: l.copyLink,
                   onTap: post.link.isEmpty
                       ? null
                       : () {
                           Clipboard.setData(ClipboardData(text: post.link));
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Link copied')),
+                            SnackBar(content: Text(l.linkCopied)),
                           );
                         },
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Expanded(
                 flex: 56,
                 child: IconActionPill(
                   icon: post.saved
                       ? Icons.bookmark_rounded
                       : Icons.bookmark_border_rounded,
-                  tooltip: post.saved ? 'Unsave' : 'Save',
+                  tooltip: post.saved ? 'Unsave' : l.saveAction,
                   active: post.saved,
                   onTap: onSave,
                 ),
@@ -1093,8 +1103,9 @@ class _CommentsFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     if (controller.loadingMore) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 18),
         child: Center(
           child: SizedBox(
@@ -1112,7 +1123,8 @@ class _CommentsFooter extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                ApiException.friendly(controller.loadMoreError!),
+                friendlyLocalized(
+                    AppLocalizations.of(context), controller.loadMoreError!),
                 style: TextStyle(
                   color: context.colors.textMuted,
                   fontSize: 11,
@@ -1121,23 +1133,23 @@ class _CommentsFooter extends StatelessWidget {
             ),
             TextButton(
               onPressed: controller.loadMore,
-              child: const Text('Retry'),
+              child: Text(l.retryAction),
             ),
           ],
         ),
       );
     }
     if (!controller.hasMore) {
-      return const SizedBox(height: 8);
+      return SizedBox(height: 8);
     }
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: OutlinedButton.icon(
         onPressed: controller.loadMore,
-        icon: const Icon(Icons.expand_more_rounded, size: 18),
-        label: const Text('Load more comments'),
+        icon: Icon(Icons.expand_more_rounded, size: 18),
+        label: Text(l.loadMoreComments),
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(48, 42),
+          minimumSize: Size(48, 42),
         ),
       ),
     );
@@ -1160,15 +1172,16 @@ class _CommentsHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 8, 2),
       child: Row(
         children: [
           Text(
-            'Comments',
+            l.commentsHeader,
             style: Theme.of(context).textTheme.titleSmall,
           ),
-          const SizedBox(width: 7),
+          SizedBox(width: 7),
           Text(
             '${math.max(controller.loadedCount, fallbackCount)}',
             style: TextStyle(
@@ -1176,18 +1189,18 @@ class _CommentsHeader extends StatelessWidget {
               fontSize: 12,
             ),
           ),
-          const Spacer(),
+          Spacer(),
           TextButton.icon(
             onPressed: onReply,
-            icon: const Icon(Icons.reply_rounded, size: 16),
-            label: const Text('Comment'),
+            icon: Icon(Icons.reply_rounded, size: 16),
+            label: Text(l.commentAction),
             style: TextButton.styleFrom(
               foregroundColor: context.colors.textSecondary,
               padding: const EdgeInsets.symmetric(horizontal: 10),
             ),
           ),
           PopupMenuButton<CommentSortType>(
-            tooltip: 'Sort comments',
+            tooltip: l.sortComments,
             initialValue: controller.sort,
             color: context.colors.surfaceRaised,
             onSelected: onSort,
@@ -1196,7 +1209,7 @@ class _CommentsHeader extends StatelessWidget {
                 PopupMenuItem(
                   value: sort,
                   child: Text(
-                    sort.label,
+                    commentSortLabel(l, sort),
                     style: TextStyle(
                       color: sort == controller.sort
                           ? context.colors.accent
@@ -1255,10 +1268,12 @@ class _CommentTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final view = node.view;
     final comment = view.comment;
     final removed = comment.isRemoved;
     final deletionText = deletionNotice(
+      l,
       removed: comment.isRemoved,
       deleted: comment.isDeleted,
     );
@@ -1277,18 +1292,18 @@ class _CommentTile extends StatelessWidget {
       heavyFactor: swipeSettings?.swipeHeavyFactor ?? 0.5,
       startToEnd: SwipeActionSpec(
         icon: Icons.reply_rounded,
-        label: 'Reply',
+        label: l.replyAction,
         onTrigger: onReply,
       ),
       startToEndHeavy: SwipeActionSpec(
         icon: Icons.arrow_upward_rounded,
-        label: 'Upvote',
+        label: l.swipeUpvote,
         color: context.colors.accent,
         onTrigger: () => onVote(1),
       ),
       endToStartHeavy: SwipeActionSpec(
         icon: Icons.arrow_downward_rounded,
-        label: 'Downvote',
+        label: l.swipeDownvote,
         color: context.colors.downvote,
         onTrigger: () => onVote(-1),
       ),
@@ -1296,7 +1311,7 @@ class _CommentTile extends StatelessWidget {
         icon: view.saved
             ? Icons.bookmark_remove_rounded
             : Icons.bookmark_add_rounded,
-        label: view.saved ? 'Unsave' : 'Save',
+        label: view.saved ? 'Unsave' : l.saveAction,
         onTrigger: onSave,
       ),
       child: Stack(
@@ -1346,20 +1361,20 @@ class _CommentTile extends StatelessWidget {
                               ),
                               if (view.creatorIsModerator ||
                                   view.creatorIsAdmin) ...[
-                                const SizedBox(width: 5),
-                                const _Badge(
+                                SizedBox(width: 5),
+                                _Badge(
                                   label: 'MOD',
                                   color: Color(0xFF57A773),
                                 ),
                               ],
                               if (isPostAuthor) ...[
-                                const SizedBox(width: 5),
+                                SizedBox(width: 5),
                                 _Badge(
                                   label: 'OP',
                                   color: context.colors.accent,
                                 ),
                               ],
-                              const SizedBox(width: 5),
+                              SizedBox(width: 5),
                               Text(
                                 '· ${RelativeTime.short(comment.published)}',
                                 style: TextStyle(
@@ -1373,8 +1388,7 @@ class _CommentTile extends StatelessWidget {
                       ),
                       Semantics(
                         button: true,
-                        label:
-                            collapsed ? 'Expand comment' : 'Collapse comment',
+                        label: collapsed ? l.expandComment : l.collapseComment,
                         child: InkResponse(
                           onTap: onToggle,
                           radius: 17,
@@ -1407,12 +1421,12 @@ class _CommentTile extends StatelessWidget {
                     ],
                   ),
                   AnimatedSize(
-                    duration: const Duration(milliseconds: 220),
+                    duration: Duration(milliseconds: 220),
                     curve: Curves.easeInOutCubic,
                     alignment: Alignment.topCenter,
                     child: collapsed
                         ? Padding(
-                            key: const ValueKey('collapsed'),
+                            key: ValueKey('collapsed'),
                             padding: const EdgeInsets.only(
                               left: 31,
                               top: 6,
@@ -1420,7 +1434,7 @@ class _CommentTile extends StatelessWidget {
                             ),
                             child: Text(
                               node.children.isEmpty
-                                  ? 'Comment hidden · tap to expand'
+                                  ? l.commentHiddenTap
                                   : '${node.children.length} ${node.children.length == 1 ? 'reply' : 'replies'} hidden · tap to expand',
                               style: TextStyle(
                                 color: context.colors.textFaint,
@@ -1484,17 +1498,19 @@ class _CommentTile extends StatelessWidget {
                                           : context.colors.textSecondary,
                                       onTap: () => onVote(-1),
                                     ),
-                                    const SizedBox(width: 8),
+                                    SizedBox(width: 8),
                                     _CommentAction(
                                       icon: Icons.reply_rounded,
-                                      label: 'Reply',
+                                      label: l.replyAction,
                                       onTap: onReply,
                                     ),
                                     _CommentAction(
                                       icon: view.saved
                                           ? Icons.bookmark_rounded
                                           : Icons.bookmark_border_rounded,
-                                      label: view.saved ? 'Saved' : 'Save',
+                                      label: view.saved
+                                          ? l.savedAction
+                                          : l.saveAction,
                                       active: view.saved,
                                       onTap: onSave,
                                     ),

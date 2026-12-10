@@ -488,4 +488,1036 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get systemLanguage => 'System default';
+
+  @override
+  String get errNetwork =>
+      'A network error occurred. Check your connection and try again.';
+
+  @override
+  String get errTimeout =>
+      'The instance took too long to respond. Check your connection and try again.';
+
+  @override
+  String get errConnection =>
+      'The connection to the instance failed. Try again.';
+
+  @override
+  String get errSessionExpired =>
+      'Your session has expired. Please sign in again.';
+
+  @override
+  String get errForbidden => 'This instance did not allow that action.';
+
+  @override
+  String get errEndpointNotSupported =>
+      'The instance does not expose this Lemmy API endpoint. It may be running an unsupported version.';
+
+  @override
+  String get errRateLimited =>
+      'The instance is rate limiting requests. Wait a moment and try again.';
+
+  @override
+  String get errServer =>
+      'The Lemmy instance had a server error. Try again later.';
+
+  @override
+  String get errGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String get errNoInstance => 'No Lemmy instance is configured yet.';
+
+  @override
+  String get errSecureConnection =>
+      'A secure connection to the instance could not be established.';
+
+  @override
+  String get errRejected => 'The instance rejected the request.';
+
+  @override
+  String get timeJustNow => 'just now';
+
+  @override
+  String timeMinutesAgo(int count) {
+    return '$count min ago';
+  }
+
+  @override
+  String timeHoursAgo(int count) {
+    return '${count}h ago';
+  }
+
+  @override
+  String timeDaysAgo(int count) {
+    return '${count}d ago';
+  }
+
+  @override
+  String timeMonthsAgo(int count) {
+    return '${count}mo ago';
+  }
+
+  @override
+  String timeYearsAgo(int count) {
+    return '${count}y ago';
+  }
+
+  @override
+  String get postedBy => 'posted by';
+
+  @override
+  String joinedAgo(String when) {
+    return 'Joined $when';
+  }
+
+  @override
+  String get themeEmber => 'Ember';
+
+  @override
+  String get themeEmberDesc => 'Warm dark, tuned to the original design';
+
+  @override
+  String get themeMidnight => 'Midnight';
+
+  @override
+  String get themeMidnightDesc => 'Deep blue dark theme';
+
+  @override
+  String get themeAmoled => 'AMOLED';
+
+  @override
+  String get themeAmoledDesc => 'True black for OLED panels';
+
+  @override
+  String get themeForest => 'Forest';
+
+  @override
+  String get themeForestDesc => 'Muted green dark theme';
+
+  @override
+  String get themeRose => 'Rosé';
+
+  @override
+  String get themeRoseDesc => 'Soft pink dark theme';
+
+  @override
+  String get themePaper => 'Paper';
+
+  @override
+  String get themePaperDesc => 'Warm light theme';
+
+  @override
+  String get themeMaterialLight => 'Material Light';
+
+  @override
+  String get themeMaterialLightDesc =>
+      'Material 3 light scheme from your accent';
+
+  @override
+  String get themeMaterialDark => 'Material Dark';
+
+  @override
+  String get themeMaterialDarkDesc => 'Material 3 dark scheme from your accent';
+
+  @override
+  String get themeDynamicSystem => 'Material You';
+
+  @override
+  String get themeDynamicSystemDesc =>
+      'Colors from your wallpaper (Android 12+)';
+
+  @override
+  String get accentThemeDefault => 'Theme';
+
+  @override
+  String get accentOrange => 'Orange';
+
+  @override
+  String get accentBlue => 'Blue';
+
+  @override
+  String get accentGreen => 'Green';
+
+  @override
+  String get accentViolet => 'Violet';
+
+  @override
+  String get accentPink => 'Pink';
+
+  @override
+  String get accentAmber => 'Amber';
+
+  @override
+  String get accentTeal => 'Teal';
+
+  @override
+  String get accentRed => 'Red';
+
+  @override
+  String get listingAll => 'All';
+
+  @override
+  String get listingLocal => 'Local';
+
+  @override
+  String get listingSubscribed => 'Subscribed';
+
+  @override
+  String get sortActive => 'Active';
+
+  @override
+  String get sortHot => 'Hot';
+
+  @override
+  String get sortNew => 'New';
+
+  @override
+  String get sortTopDay => 'Top today';
+
+  @override
+  String get sortTopWeek => 'Top this week';
+
+  @override
+  String get sortTopMonth => 'Top this month';
+
+  @override
+  String get sortTopYear => 'Top this year';
+
+  @override
+  String get sortTopAll => 'Top all time';
+
+  @override
+  String get sortMostComments => 'Most comments';
+
+  @override
+  String get sortNewComments => 'New comments';
+
+  @override
+  String get commentSortBest => 'Best';
+
+  @override
+  String get sortTop => 'Top';
+
+  @override
+  String get sortOld => 'Old';
+
+  @override
+  String get sortControversial => 'Controversial';
+
+  @override
+  String get searchAll => 'All';
+
+  @override
+  String get searchPosts => 'Posts';
+
+  @override
+  String get searchComments => 'Comments';
+
+  @override
+  String get searchCommunities => 'Communities';
+
+  @override
+  String get searchUsers => 'Users';
+
+  @override
+  String get nsfwHideLabel => 'Hide';
+
+  @override
+  String get nsfwHideDesc => 'Never show sensitive posts or communities';
+
+  @override
+  String get nsfwBlurLabel => 'Blur';
+
+  @override
+  String get nsfwBlurDesc => 'Show sensitive posts behind a tap-to-reveal blur';
+
+  @override
+  String get nsfwShowLabel => 'Show';
+
+  @override
+  String get nsfwShowDesc => 'Show sensitive posts normally';
+
+  @override
+  String get feedAlwaysLabel => 'Always';
+
+  @override
+  String get feedAlwaysDesc => 'Load images on any connection';
+
+  @override
+  String get feedWifiLabel => 'Wi-Fi only';
+
+  @override
+  String get feedWifiDesc => 'Load images only while on Wi-Fi';
+
+  @override
+  String get feedDataSaverLabel => 'Data saver';
+
+  @override
+  String get feedDataSaverDesc => 'Load small thumbnails only to save data';
+
+  @override
+  String get feedNeverLabel => 'Never';
+
+  @override
+  String get feedNeverDesc => 'Never load feed images automatically';
+
+  @override
+  String get imgCroppedLabel => 'Cropped';
+
+  @override
+  String get imgCroppedDesc => 'Uniform height — images are center-cropped';
+
+  @override
+  String get imgNaturalLabel => 'Natural';
+
+  @override
+  String get imgNaturalDesc => 'Exact image height — nothing is cropped';
+
+  @override
+  String get swipeNone => 'None';
+
+  @override
+  String get swipeUpvote => 'Upvote';
+
+  @override
+  String get swipeDownvote => 'Downvote';
+
+  @override
+  String get swipeSave => 'Save';
+
+  @override
+  String get swipeReply => 'Comments';
+
+  @override
+  String get feedChooseFeed => 'Choose feed';
+
+  @override
+  String get nothingHereYet => 'Nothing here yet';
+
+  @override
+  String get noPostsReturned =>
+      'No posts were returned. Try another listing or refresh.';
+
+  @override
+  String get onlySensitiveReturned =>
+      'Only sensitive posts were returned, and they are currently hidden. Change this in Settings → Content.';
+
+  @override
+  String get subscribePrompt =>
+      'Subscribe to communities from Discover to build your feed.';
+
+  @override
+  String get loadingFeed => 'Loading your feed…';
+
+  @override
+  String get commentsHeader => 'Comments';
+
+  @override
+  String get commentAction => 'Comment';
+
+  @override
+  String get sortComments => 'Sort comments';
+
+  @override
+  String get jumpToComments => 'Jump to comments';
+
+  @override
+  String get loadMoreComments => 'Load more comments';
+
+  @override
+  String get noCommentsYet => 'No comments yet';
+
+  @override
+  String get startConversation => 'Start the conversation below.';
+
+  @override
+  String get addCommentHint => 'Add a comment…';
+
+  @override
+  String get writeReplyHint => 'Write a reply…';
+
+  @override
+  String replyingTo(String name) {
+    return 'Replying to @$name';
+  }
+
+  @override
+  String get editingComment => 'Editing your comment';
+
+  @override
+  String get signInToJoin => 'Sign in to join the conversation.';
+
+  @override
+  String get postSavedMsg => 'Post saved';
+
+  @override
+  String get postUnsavedMsg => 'Post removed from saved';
+
+  @override
+  String get linkCopied => 'Link copied';
+
+  @override
+  String get copyLink => 'Copy link';
+
+  @override
+  String get openLink => 'Open link';
+
+  @override
+  String get savePostMenu => 'Save post';
+
+  @override
+  String get unsavePostMenu => 'Unsave post';
+
+  @override
+  String get editPost => 'Edit post';
+
+  @override
+  String get deletePost => 'Delete post';
+
+  @override
+  String get deletePostQuestion => 'Delete this post?';
+
+  @override
+  String get deletePostBody =>
+      'Your post will be permanently deleted. This cannot be undone.';
+
+  @override
+  String get deleteCommentQuestion => 'Delete this comment?';
+
+  @override
+  String get deleteCommentBody =>
+      'Your comment will be permanently deleted. This cannot be undone.';
+
+  @override
+  String get removedByModerator => 'Removed by a moderator';
+
+  @override
+  String get postRemovedBanner => 'This post was removed by a moderator.';
+
+  @override
+  String get postDeletedBanner => 'This post was deleted by its author.';
+
+  @override
+  String get deletedLabel => '[deleted]';
+
+  @override
+  String get removedLabel => '[removed by a moderator]';
+
+  @override
+  String get editAction => 'Edit';
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String get replyAction => 'Reply';
+
+  @override
+  String get savedAction => 'Saved';
+
+  @override
+  String get saveAction => 'Save';
+
+  @override
+  String get collapseComment => 'Collapse comment';
+
+  @override
+  String get expandComment => 'Expand comment';
+
+  @override
+  String get commentHiddenTap => 'Comment hidden · tap to expand';
+
+  @override
+  String repliesHiddenTap(int count) {
+    return '$count replies hidden · tap to expand';
+  }
+
+  @override
+  String get postTitle => 'Post';
+
+  @override
+  String get postOptions => 'Post options';
+
+  @override
+  String get refreshAction => 'Refresh';
+
+  @override
+  String get imageUnavailable => 'Image unavailable';
+
+  @override
+  String get imageNotLoaded => 'Image not loaded';
+
+  @override
+  String get tapToLoad => 'Tap to load';
+
+  @override
+  String get postImageSemantic => 'Post image';
+
+  @override
+  String get tapToReveal => 'Tap to reveal';
+
+  @override
+  String get sensitivePost => 'Sensitive post';
+
+  @override
+  String get sensitiveMedia => 'Sensitive media';
+
+  @override
+  String get sensitiveContentLabel => 'Sensitive content';
+
+  @override
+  String get playAction => 'Play';
+
+  @override
+  String get pauseAction => 'Pause';
+
+  @override
+  String get muteAction => 'Mute';
+
+  @override
+  String get unmuteAction => 'Unmute';
+
+  @override
+  String get fullscreenAction => 'Fullscreen';
+
+  @override
+  String get videoUnavailable => 'Video unavailable';
+
+  @override
+  String get autoplayVideos => 'Autoplay videos';
+
+  @override
+  String get autoplayVideosSubtitle =>
+      'Start videos automatically when opening a post';
+
+  @override
+  String get downloadImageAction => 'Download image';
+
+  @override
+  String get copyImageLink => 'Copy image link';
+
+  @override
+  String get imageLinkCopied => 'Image link copied';
+
+  @override
+  String get downloadFailed => 'Download failed. Check your connection.';
+
+  @override
+  String get savedToGallery => 'Saved to your gallery';
+
+  @override
+  String savedToPath(String path) {
+    return 'Saved to $path';
+  }
+
+  @override
+  String get imageTitle => 'Image';
+
+  @override
+  String get couldNotOpenLink => 'Could not open the link.';
+
+  @override
+  String get linkTypeUnsupported => 'This link type is not supported.';
+
+  @override
+  String imageOnHost(String host) {
+    return 'Image on $host';
+  }
+
+  @override
+  String imageAlt(String alt) {
+    return 'Image: $alt';
+  }
+
+  @override
+  String get retryAction => 'Retry';
+
+  @override
+  String get loadingComments => 'Loading comments…';
+
+  @override
+  String get loadingPost => 'Loading post…';
+
+  @override
+  String get postNotAvailable => 'This post is not available.';
+
+  @override
+  String get postHiddenTitle => 'Post hidden';
+
+  @override
+  String get postHiddenSensitive =>
+      'This is sensitive content. You can change how it is shown in Settings → Content.';
+
+  @override
+  String get postLocked => 'This post is locked.';
+
+  @override
+  String get signInToCommentShare => 'Sign in to join the conversation.';
+
+  @override
+  String get communityHiddenTitle => 'Community hidden';
+
+  @override
+  String get communityHiddenSensitive =>
+      'This is a sensitive community. Change how sensitive content is shown in Settings → Content.';
+
+  @override
+  String get communityUnavailable => 'Community unavailable';
+
+  @override
+  String get loadingCommunity => 'Loading community…';
+
+  @override
+  String get loadingPosts => 'Loading posts…';
+
+  @override
+  String get noPostsYet => 'No posts yet';
+
+  @override
+  String get noVisiblePostsCommunity =>
+      'This community has no visible posts right now.';
+
+  @override
+  String get searchInCommunity => 'Search in this community';
+
+  @override
+  String searchCommunityHint(String name) {
+    return 'Search in c/$name…';
+  }
+
+  @override
+  String get searchThisCommunity => 'Search this community';
+
+  @override
+  String get resultsCommunityOnly =>
+      'Results are limited to this community only.';
+
+  @override
+  String get noMatches => 'No matches';
+
+  @override
+  String get tryDifferentPhrase => 'Try a different phrase.';
+
+  @override
+  String get searchingLabel => 'Searching…';
+
+  @override
+  String get popularCommunities => 'Popular communities';
+
+  @override
+  String get popularCommunitiesSubtitle =>
+      'Browse what this instance is talking about';
+
+  @override
+  String get noCommunitiesFound => 'No communities';
+
+  @override
+  String get noVisibleCommunities =>
+      'This instance did not return any visible communities.';
+
+  @override
+  String get endOfResults => 'End of results';
+
+  @override
+  String get tryDifferentSearch => 'Try a different phrase or search type.';
+
+  @override
+  String get searchPostsCommunitiesPeople =>
+      'Search posts, communities and people';
+
+  @override
+  String get loadingCommunities => 'Loading communities…';
+
+  @override
+  String get createPostTitle => 'Create post';
+
+  @override
+  String get publishPost => 'Publish post';
+
+  @override
+  String get postPublishedTitle => 'Post published';
+
+  @override
+  String postPublishedBody(String name) {
+    return 'Your post is live in c/$name.';
+  }
+
+  @override
+  String get viewPostAction => 'View post';
+
+  @override
+  String get doneAction => 'Done';
+
+  @override
+  String get chooseCommunityFirst => 'Choose a community first.';
+
+  @override
+  String get chooseCommunity => 'Choose a community';
+
+  @override
+  String get searchCommunitiesHint => 'Search communities';
+
+  @override
+  String get giveTitle => 'Give your post a title.';
+
+  @override
+  String get titleTooShort => 'The title is too short.';
+
+  @override
+  String get validHttpLink => 'Enter a complete http or https link.';
+
+  @override
+  String get httpsLinkSecure => 'Use an HTTPS link for a secure connection.';
+
+  @override
+  String get wherePostGo => 'Where should this post go?';
+
+  @override
+  String get whatSharing => 'What are you sharing?';
+
+  @override
+  String get markdownSupported => 'Markdown is supported.';
+
+  @override
+  String get urlOptionalLabel => 'URL (optional)';
+
+  @override
+  String get titleLabel => 'Title';
+
+  @override
+  String get bodyMarkdownOptional => 'Body (Markdown, optional)';
+
+  @override
+  String get whatPostAbout => 'What is this post about?';
+
+  @override
+  String get communityCannotChange => 'Community cannot be changed';
+
+  @override
+  String get markAsNsfw => 'Mark as NSFW';
+
+  @override
+  String get sensitiveContentSubtitle => 'Sensitive content';
+
+  @override
+  String get aTitleRequired => 'A title is required.';
+
+  @override
+  String get editPostTitle => 'Edit post';
+
+  @override
+  String get loginWelcomeBack => 'Welcome back';
+
+  @override
+  String get loginUsernameLabel => 'Username or email';
+
+  @override
+  String get loginPasswordLabel => 'Password';
+
+  @override
+  String get loginEnterUsername => 'Enter your username or email.';
+
+  @override
+  String get loginEnterPassword => 'Enter your password.';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get twoFactorCode => 'Two-factor code';
+
+  @override
+  String get useTwoFactor => 'Use two-factor code';
+
+  @override
+  String get hideTwoFactor => 'Hide two-factor code';
+
+  @override
+  String get loginTokenNote =>
+      'Your session token is stored in Android secure storage. Passwords are never saved.';
+
+  @override
+  String authSheetTitle(String action) {
+    return 'Sign in to $action';
+  }
+
+  @override
+  String authSheetBody(String host) {
+    return 'You can keep browsing $host anonymously, but this action needs an account.';
+  }
+
+  @override
+  String get onboardingChooseInstance => 'Choose your instance';
+
+  @override
+  String get onboardingTagline => 'A native Lemmy client for Android';
+
+  @override
+  String get onboardingFederated =>
+      'Lemmy is federated. Any instance can follow communities across the network.';
+
+  @override
+  String get onboardingPopular => 'Popular instances';
+
+  @override
+  String get onboardingAddress => 'Instance address';
+
+  @override
+  String get onboardingConnect => 'Connect';
+
+  @override
+  String get onboardingCurrent => 'Current instance';
+
+  @override
+  String get onboardingUseDifferent => 'Use a different instance';
+
+  @override
+  String get onboardingHttpsOnly => 'HTTPS only. No analytics or telemetry.';
+
+  @override
+  String get browseAnonymously => 'Browse anonymously';
+
+  @override
+  String get recommendationLargeFederated =>
+      'General-purpose, large and well federated';
+
+  @override
+  String get recommendationGeneralCommunity => 'General-purpose community';
+
+  @override
+  String get recommendationGeneralInstance => 'General-purpose instance';
+
+  @override
+  String get recommendationSoftware => 'Software development and technology';
+
+  @override
+  String get urlErrEmpty => 'Enter an instance address.';
+
+  @override
+  String get urlErrSpaces => 'Instance addresses cannot contain spaces.';
+
+  @override
+  String get urlErrInvalid => 'Enter a valid instance address.';
+
+  @override
+  String get urlErrHttpsOnly =>
+      'Only HTTPS instances are supported to keep your connection secure.';
+
+  @override
+  String get urlErrCredentials =>
+      'Instance addresses cannot include credentials.';
+
+  @override
+  String get urlErrPathQuery =>
+      'Enter only the instance address, without a path or query.';
+
+  @override
+  String get urlErrPath => 'Enter only the instance address, without a path.';
+
+  @override
+  String get urlErrDomain => 'Enter a valid instance domain name.';
+
+  @override
+  String get chatFindSomeone => 'Find someone';
+
+  @override
+  String get chatFindToMessage => 'Find someone to message';
+
+  @override
+  String get chatEmptyTitle => 'No messages yet';
+
+  @override
+  String get chatEmptyBody =>
+      'Private messages with other Lemmy accounts will appear here.';
+
+  @override
+  String get chatSignInBody => 'Sign in to read and send private messages.';
+
+  @override
+  String get conversationRefresh => 'Refresh';
+
+  @override
+  String get noMessagesYet => 'No messages yet';
+
+  @override
+  String get inboxNoReplies => 'No replies yet';
+
+  @override
+  String get inboxNoMentions => 'No mentions yet';
+
+  @override
+  String get inboxEmptyBody =>
+      'When someone responds to you, it will show up here.';
+
+  @override
+  String get inboxDeletedMsg => 'Notification deleted';
+
+  @override
+  String inboxDeletedMany(int count) {
+    return '$count notifications deleted';
+  }
+
+  @override
+  String get inboxDeleteQuestionOne => 'Delete this notification?';
+
+  @override
+  String inboxDeleteQuestionMany(int count) {
+    return 'Delete $count notifications?';
+  }
+
+  @override
+  String get inboxDeleteBody =>
+      'They will be removed from this device and marked as read. Lemmy does not offer server-side notification deletion.';
+
+  @override
+  String get inboxCancelSelection => 'Cancel selection';
+
+  @override
+  String get inboxDeleteSelected => 'Delete selected';
+
+  @override
+  String inboxSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get inboxMarkAllRead => 'Mark all read';
+
+  @override
+  String get inboxSignInBody => 'Sign in to see replies and mentions.';
+
+  @override
+  String get profileViewPublic => 'View my public profile';
+
+  @override
+  String get profileViewPublicSubtitle =>
+      'Your posts and comments as others see them';
+
+  @override
+  String get profileSavedSubtitle => 'Posts and discussions you kept for later';
+
+  @override
+  String get profileInstancePrivacy => 'Instance, account and privacy';
+
+  @override
+  String get profileRefresh => 'Refresh profile';
+
+  @override
+  String get profilePrivacyNote =>
+      'remmy stores only your session token, in Android secure storage. Passwords are never saved, and sensitive content is hidden by default (change it in Settings → Content).';
+
+  @override
+  String get profileKeepBrowsing => 'You can keep browsing anonymously.';
+
+  @override
+  String get savedEmptyTitle => 'No saved posts';
+
+  @override
+  String get savedEmptyBody =>
+      'Tap the bookmark button on a post to keep it here.';
+
+  @override
+  String get savedSignInTitle => 'Sign in to see saved posts';
+
+  @override
+  String get userNoPosts => 'No posts';
+
+  @override
+  String get userNoPostsBody => 'This account has no visible posts.';
+
+  @override
+  String get userNoComments => 'No comments';
+
+  @override
+  String get userNoCommentsBody => 'This account has no visible comments.';
+
+  @override
+  String get userSendMessage => 'Send message';
+
+  @override
+  String get userMessageAction => 'Message';
+
+  @override
+  String get communitySearchPostsHint => 'Search posts, communities and people';
+
+  @override
+  String get joinAction => 'Join';
+
+  @override
+  String get joinedAction => 'Joined';
+
+  @override
+  String get leaveAction => 'Leave';
+
+  @override
+  String get pendingAction => 'Pending';
+
+  @override
+  String get favoriteAction => 'Favorite';
+
+  @override
+  String get unfavoriteAction => 'Unfavorite';
+
+  @override
+  String get searchInCommunityTooltip => 'Search in this community';
+
+  @override
+  String get addFavoriteTooltip => 'Add to favorites';
+
+  @override
+  String get removeFavoriteTooltip => 'Remove from favorites';
+
+  @override
+  String get signInToCommunityAction => 'Sign in to search this community.';
+
+  @override
+  String get watchExternally => 'Watch externally';
+
+  @override
+  String get postMetaMembers => 'members';
+
+  @override
+  String get commentCountLabel => 'comments';
+
+  @override
+  String get postsCountLabel => 'posts';
+
+  @override
+  String sortButtonLabel(String sort) {
+    return 'Sort: $sort';
+  }
+
+  @override
+  String get errSignInRequired => 'Sign in required';
+
+  @override
+  String get errNoToken => 'The instance did not return a session token.';
+
+  @override
+  String get loadingProfile => 'Loading profile…';
+
+  @override
+  String get loadingInbox => 'Loading your inbox…';
+
+  @override
+  String get loadingSaved => 'Loading saved posts…';
+
+  @override
+  String get loadingConversation => 'Loading conversation…';
+
+  @override
+  String get loadingMessages => 'Loading messages…';
+
+  @override
+  String get signInPromptProfile =>
+      'Sign in to vote, comment, create posts, follow communities and use the inbox.';
+
+  @override
+  String get signInSendMessages => 'Sign in to send private messages.';
+
+  @override
+  String get signInCreatePosts =>
+      'Sign in to create posts and start new discussions.';
 }

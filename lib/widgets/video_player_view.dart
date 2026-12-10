@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_localizations.dart';
 import 'package:video_player/video_player.dart';
 
 import '../core/theme/app_colors.dart';
@@ -226,6 +228,7 @@ class _VideoPlayerViewState extends State<VideoPlayerView>
   }
 
   Widget _controls(VideoPlayerController c, RemmyColors colors) {
+    final l = AppLocalizations.of(context);
     final value = c.value;
     final duration = value.duration;
     final position = value.position;
@@ -259,7 +262,7 @@ class _VideoPlayerViewState extends State<VideoPlayerView>
             Row(
               children: [
                 IconButton(
-                  tooltip: value.isPlaying ? 'Pause' : 'Play',
+                  tooltip: value.isPlaying ? l.pauseAction : l.playAction,
                   icon: Icon(
                     value.isPlaying
                         ? Icons.pause_rounded
@@ -270,11 +273,11 @@ class _VideoPlayerViewState extends State<VideoPlayerView>
                 ),
                 Text(
                   '${_format(position)} / ${_format(duration)}',
-                  style: const TextStyle(color: Colors.white, fontSize: 11),
+                  style: TextStyle(color: Colors.white, fontSize: 11),
                 ),
-                const Spacer(),
+                Spacer(),
                 IconButton(
-                  tooltip: value.volume == 0 ? 'Unmute' : 'Mute',
+                  tooltip: value.volume == 0 ? l.unmuteAction : l.muteAction,
                   icon: Icon(
                     value.volume == 0
                         ? Icons.volume_off_rounded
@@ -286,7 +289,7 @@ class _VideoPlayerViewState extends State<VideoPlayerView>
                   },
                 ),
                 IconButton(
-                  tooltip: 'Fullscreen',
+                  tooltip: l.fullscreenAction,
                   icon: const Icon(
                     Icons.fullscreen_rounded,
                     color: Colors.white,
@@ -309,6 +312,7 @@ class _VideoError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return ColoredBox(
       color: colors.surfaceRaised,
       child: Center(
@@ -320,9 +324,9 @@ class _VideoError extends StatelessWidget {
               size: 30,
               color: colors.textMuted,
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
-              'Video unavailable',
+              l.videoUnavailable,
               style: TextStyle(color: colors.textSecondary, fontSize: 12),
             ),
           ],

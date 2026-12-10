@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
@@ -62,7 +64,7 @@ class _InstanceSetupScreenState extends State<InstanceSetupScreen> {
       if (!mounted) return;
       setState(() {
         _connecting = false;
-        _error = ApiException.friendly(error);
+        _error = friendlyLocalized(AppLocalizations.of(context), error);
       });
     }
   }
@@ -158,35 +160,36 @@ class _ConnectView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Center(
+        Center(
           child: RemmyWordmark(fontSize: 38),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: 12),
         Text(
-          'A native Lemmy client for Android',
+          l.onboardingTagline,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: context.colors.textMuted,
                 fontSize: 13,
               ),
         ),
-        const SizedBox(height: 44),
+        SizedBox(height: 44),
         Text(
-          'Choose your instance',
+          l.onboardingChooseInstance,
           style: Theme.of(context).textTheme.titleSmall,
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: 4),
         Text(
-          'Lemmy is federated. Any instance can follow communities across the network.',
+          l.onboardingFederated,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: context.colors.textMuted,
                 height: 1.45,
               ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: 16),
         TextField(
           controller: urlController,
           enabled: !connecting,
@@ -197,11 +200,11 @@ class _ConnectView extends StatelessWidget {
           onSubmitted: (_) => onConnect(),
           decoration: InputDecoration(
             hintText: 'https://lemmy.world',
-            labelText: 'Instance address',
-            prefixIcon: const Icon(Icons.public_rounded, size: 20),
+            labelText: l.onboardingAddress,
+            prefixIcon: Icon(Icons.public_rounded, size: 20),
             suffixIcon: hasExistingInstance
                 ? Tooltip(
-                    message: 'Current instance',
+                    message: l.onboardingCurrent,
                     child: Icon(
                       Icons.check_circle_rounded,
                       size: 18,
@@ -212,21 +215,21 @@ class _ConnectView extends StatelessWidget {
           ),
         ),
         if (error != null) ...[
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           Text(
             error!,
-            style: const TextStyle(
+            style: TextStyle(
               color: Color(0xFFFF9B9B),
               fontSize: 12,
               height: 1.4,
             ),
           ),
         ],
-        const SizedBox(height: 12),
+        SizedBox(height: 12),
         FilledButton(
           onPressed: connecting ? null : onConnect,
           child: connecting
-              ? const SizedBox(
+              ? SizedBox(
                   width: 20,
                   height: 20,
                   child: CircularProgressIndicator(
@@ -234,30 +237,30 @@ class _ConnectView extends StatelessWidget {
                     color: Colors.white,
                   ),
                 )
-              : const Text('Connect'),
+              : Text(l.onboardingConnect),
         ),
-        const SizedBox(height: 30),
+        SizedBox(height: 30),
         Row(
           children: [
             Text(
-              'Popular instances',
+              l.onboardingPopular,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: context.colors.textMuted,
                     letterSpacing: 0.2,
                   ),
             ),
-            const SizedBox(width: 12),
-            const Expanded(child: Divider()),
+            SizedBox(width: 12),
+            Expanded(child: Divider()),
           ],
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         for (final instance in recommendedInstances)
           _InstanceTile(
             instance: instance,
             selected: urlController.text.trim() == instance.url,
             onTap: connecting ? null : () => onSelect(instance),
           ),
-        const SizedBox(height: 20),
+        SizedBox(height: 20),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -266,10 +269,10 @@ class _ConnectView extends StatelessWidget {
               size: 14,
               color: context.colors.textFaint,
             ),
-            const SizedBox(width: 6),
+            SizedBox(width: 6),
             Flexible(
               child: Text(
-                'HTTPS only. No analytics or telemetry.',
+                l.onboardingHttpsOnly,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: context.colors.textFaint,
                       fontSize: 10.5,
@@ -301,6 +304,7 @@ class _ConnectedView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final site = session.site;
     if (site == null) return const SizedBox.shrink();
 
@@ -361,9 +365,9 @@ class _ConnectedView extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
-              const Divider(),
-              const SizedBox(height: 14),
+              SizedBox(height: 18),
+              Divider(),
+              SizedBox(height: 14),
               Wrap(
                 spacing: 22,
                 runSpacing: 12,
@@ -378,12 +382,12 @@ class _ConnectedView extends StatelessWidget {
                   ),
                   _Stat(
                     value: RelativeTime.compactCount(site.counts.posts),
-                    label: 'posts',
+                    label: l.postsCountLabel,
                   ),
                 ],
               ),
               if (site.version.isNotEmpty) ...[
-                const SizedBox(height: 14),
+                SizedBox(height: 14),
                 Text(
                   'Lemmy ${site.version}',
                   style: TextStyle(
@@ -395,20 +399,20 @@ class _ConnectedView extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 25),
+        SizedBox(height: 25),
         FilledButton(
           onPressed: finishing ? null : onAnonymous,
-          child: const Text('Browse anonymously'),
+          child: Text(l.browseAnonymously),
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: 10),
         OutlinedButton(
           onPressed: finishing ? null : onSignIn,
-          child: const Text('Sign in'),
+          child: Text(l.signIn),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         TextButton(
           onPressed: finishing ? null : onChange,
-          child: const Text('Use a different instance'),
+          child: Text(l.onboardingUseDifferent),
         ),
       ],
     );
@@ -510,7 +514,7 @@ class _InstanceTile extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      SizedBox(height: 2),
                       Text(
                         instance.description,
                         maxLines: 1,

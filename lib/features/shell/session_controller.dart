@@ -38,7 +38,7 @@ class SessionController extends ChangeNotifier {
   SiteInfo? _site;
   MyUser? _myUser;
   String? _token;
-  UnreadCount _unread = const UnreadCount();
+  UnreadCount _unread = UnreadCount();
   bool _sessionExpired = false;
 
   bool get isInitializing => _initializing;

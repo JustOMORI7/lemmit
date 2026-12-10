@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:remmy/l10n/app_localizations.dart';
 import 'package:remmy/core/theme/app_theme.dart';
 import 'package:remmy/core/theme/remmy_colors.dart';
 import 'package:remmy/widgets/sensitive_reveal.dart';
@@ -10,6 +11,8 @@ void main() {
   testWidgets('renders an empty state inside a themed app', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: AppTheme.build(RemmyColors.base(RemmyThemeId.ember)),
         home: const Scaffold(
           body: EmptyView(
@@ -28,6 +31,8 @@ void main() {
   testWidgets('sensitive reveal blurs then reveals on tap', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: AppTheme.build(RemmyColors.base(RemmyThemeId.ember)),
         home: const Scaffold(
           body: SensitiveReveal(
@@ -52,6 +57,8 @@ void main() {
     var triggered = 0;
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: AppTheme.build(RemmyColors.base(RemmyThemeId.ember)),
         home: Scaffold(
           body: SwipeActions(
@@ -81,6 +88,8 @@ void main() {
     var heavy = 0;
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: AppTheme.build(RemmyColors.base(RemmyThemeId.ember)),
         home: Scaffold(
           body: SwipeActions(

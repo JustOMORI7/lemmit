@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
@@ -106,7 +108,9 @@ class _InboxScreenState extends State<InboxScreen>
     } on Object catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(ApiException.friendly(error))),
+        SnackBar(
+            content:
+                Text(friendlyLocalized(AppLocalizations.of(context), error))),
       );
     }
   }
@@ -137,12 +141,13 @@ class _InboxScreenState extends State<InboxScreen>
   }
 
   void _showUndo(List<(NotificationItem, int)> entries) {
+    final l = AppLocalizations.of(context);
     if (!mounted || entries.isEmpty) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           entries.length == 1
-              ? 'Notification deleted'
+              ? l.inboxDeletedMsg
               : '${entries.length} notifications deleted',
         ),
         action: SnackBarAction(
@@ -159,6 +164,7 @@ class _InboxScreenState extends State<InboxScreen>
   }
 
   Future<void> _deleteSelected() async {
+    final l = AppLocalizations.of(context);
     final items = _controller.items
         .where((item) => _selected.contains(item.key))
         .toList();
@@ -168,21 +174,21 @@ class _InboxScreenState extends State<InboxScreen>
       builder: (context) => AlertDialog(
         title: Text(
           items.length == 1
-              ? 'Delete this notification?'
+              ? l.inboxDeleteQuestionOne
               : 'Delete ${items.length} notifications?',
         ),
-        content: const Text(
+        content: Text(
           'They will be removed from this device and marked as read. '
           'Lemmy does not offer server-side notification deletion.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(l.deleteAction),
           ),
         ],
       ),
@@ -195,6 +201,7 @@ class _InboxScreenState extends State<InboxScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     super.build(context);
     final session = context.watch<SessionController>();
     if (session.isAuthenticated && !_started) {
@@ -211,12 +218,12 @@ class _InboxScreenState extends State<InboxScreen>
       appBar: _selecting
           ? RemmyAppBar(
               leading: IconButton(
-                tooltip: 'Cancel selection',
+                tooltip: l.inboxCancelSelection,
                 onPressed: _exitSelection,
-                icon: const Icon(Icons.close_rounded, size: 22),
+                icon: Icon(Icons.close_rounded, size: 22),
               ),
               title: Text(
-                '${_selected.length} selected',
+                l.inboxSelectedCount(_selected.length),
                 style: TextStyle(
                   color: context.colors.textPrimary,
                   fontSize: 17,
@@ -225,7 +232,7 @@ class _InboxScreenState extends State<InboxScreen>
               ),
               actions: [
                 IconButton(
-                  tooltip: 'Delete selected',
+                  tooltip: l.inboxDeleteSelected,
                   onPressed: _selected.isEmpty ? null : _deleteSelected,
                   icon: Icon(
                     Icons.delete_outline_rounded,
@@ -237,7 +244,7 @@ class _InboxScreenState extends State<InboxScreen>
             )
           : RemmyAppBar(
               title: Text(
-                'Inbox',
+                l.inbox,
                 style: TextStyle(
                   color: context.colors.textPrimary,
                   fontSize: 20,
@@ -248,7 +255,7 @@ class _InboxScreenState extends State<InboxScreen>
               actions: [
                 if (session.isAuthenticated)
                   IconButton(
-                    tooltip: 'Mark all read',
+                    tooltip: l.inboxMarkAllRead,
                     onPressed: _markAllRead,
                     icon: const Icon(Icons.done_all_rounded, size: 21),
                   ),
@@ -301,6 +308,7 @@ class _InboxScreenState extends State<InboxScreen>
   }
 
   Widget _buildList(SessionController session) {
+    final l = AppLocalizations.of(context);
     final policy = ContentPolicy.of(context);
     final items = _controller.items
         .where((item) => policy.allows(
@@ -308,11 +316,12 @@ class _InboxScreenState extends State<InboxScreen>
             ))
         .toList(growable: false);
     if (_controller.loading && items.isEmpty) {
-      return const LoadingView(message: 'Loading your inbox…');
+      return LoadingView(message: l.loadingInbox);
     }
     if (_controller.error != null && items.isEmpty) {
       return ErrorView(
-        message: ApiException.friendly(_controller.error!),
+        message:
+            friendlyLocalized(AppLocalizations.of(context), _controller.error!),
         onRetry: _controller.load,
       );
     }
@@ -322,7 +331,7 @@ class _InboxScreenState extends State<InboxScreen>
         backgroundColor: context.colors.surface,
         onRefresh: _controller.refresh,
         child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
+          physics: AlwaysScrollableScrollPhysics(),
           children: [
             SizedBox(
               height: MediaQuery.sizeOf(context).height * 0.5,
@@ -331,9 +340,9 @@ class _InboxScreenState extends State<InboxScreen>
                     ? Icons.reply_rounded
                     : Icons.alternate_email_rounded,
                 title: _controller.tab == InboxTab.replies
-                    ? 'No replies yet'
-                    : 'No mentions yet',
-                message: 'When someone responds to you, it will show up here.',
+                    ? l.inboxNoReplies
+                    : l.inboxNoMentions,
+                message: l.inboxEmptyBody,
               ),
             ),
           ],
@@ -354,11 +363,12 @@ class _InboxScreenState extends State<InboxScreen>
             if (_controller.loadingMore) return const ListFooterLoading();
             if (_controller.loadMoreError != null) {
               return LoadMoreError(
-                message: ApiException.friendly(_controller.loadMoreError!),
+                message: friendlyLocalized(
+                    AppLocalizations.of(context), _controller.loadMoreError!),
                 onRetry: _controller.loadMore,
               );
             }
-            return const SizedBox(height: 24);
+            return SizedBox(height: 24);
           }
           final item = items[index];
           final sensitive =
@@ -386,7 +396,7 @@ class _InboxScreenState extends State<InboxScreen>
           );
           if (policy.shouldBlur(sensitive)) {
             tile = SensitiveReveal(
-              label: 'Sensitive content',
+              label: l.sensitiveContentSubtitle,
               borderRadius: 0,
               child: tile,
             );
@@ -401,7 +411,7 @@ class _InboxScreenState extends State<InboxScreen>
             heavyFactor: swipeSettings?.swipeHeavyFactor ?? 0.5,
             endToStart: SwipeActionSpec(
               icon: Icons.delete_outline_rounded,
-              label: 'Delete',
+              label: l.deleteAction,
               color: context.colors.nsfw,
               onTrigger: () => _dismissOne(item),
             ),
@@ -428,6 +438,7 @@ class _InboxTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
@@ -438,13 +449,13 @@ class _InboxTabs extends StatelessWidget {
       child: Row(
         children: [
           _InboxTabButton(
-            label: 'Replies',
+            label: l.notifReplies,
             count: replies,
             selected: tab == InboxTab.replies,
             onTap: () => onChanged(InboxTab.replies),
           ),
           _InboxTabButton(
-            label: 'Mentions',
+            label: l.notifMentions,
             count: mentions,
             selected: tab == InboxTab.mentions,
             onTap: () => onChanged(InboxTab.mentions),
@@ -543,6 +554,7 @@ class _NotificationTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final view = item.commentView;
     final creator = view.creator;
     final action = item.isMention ? 'mentioned you' : 'replied to your comment';
@@ -635,12 +647,14 @@ class _NotificationTile extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 44),
                     child: deletionNotice(
+                              l,
                               removed: view.comment.isRemoved,
                               deleted: view.comment.isDeleted,
                             ) !=
                             null
                         ? Text(
                             deletionNotice(
+                              l,
                               removed: view.comment.isRemoved,
                               deleted: view.comment.isDeleted,
                             )!,
@@ -706,6 +720,7 @@ class _SignedOutView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(28),
@@ -726,22 +741,22 @@ class _SignedOutView extends StatelessWidget {
                 color: context.colors.accent,
               ),
             ),
-            const SizedBox(height: 18),
+            SizedBox(height: 18),
             Text(
               'Your inbox on $host',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
-              'Sign in to see replies and mentions.',
+              l.inboxSignInBody,
               textAlign: TextAlign.center,
               style: TextStyle(color: context.colors.textMuted, fontSize: 12),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             FilledButton(
               onPressed: onSignIn,
-              child: const Text('Sign in'),
+              child: Text(l.signIn),
             ),
           ],
         ),

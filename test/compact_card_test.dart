@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:remmy/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:remmy/core/settings/settings_controller.dart';
 import 'package:remmy/core/theme/app_theme.dart';
@@ -58,6 +59,8 @@ Future<double> _cardHeight(WidgetTester tester, bool compact) async {
     ChangeNotifierProvider<SettingsController>.value(
       value: settings,
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: AppTheme.build(RemmyColors.base(RemmyThemeId.ember)),
         home: Scaffold(
           body: SingleChildScrollView(

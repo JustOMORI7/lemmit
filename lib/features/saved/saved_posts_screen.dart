@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/haptics.dart';
@@ -122,7 +124,9 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
     } on Object catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(ApiException.friendly(error))),
+        SnackBar(
+            content:
+                Text(friendlyLocalized(AppLocalizations.of(context), error))),
       );
     }
   }
@@ -140,13 +144,16 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
     } on Object catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(ApiException.friendly(error))),
+        SnackBar(
+            content:
+                Text(friendlyLocalized(AppLocalizations.of(context), error))),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final session = context.watch<SessionController>();
     if (session.isAuthenticated && !_started) {
       _started = true;
@@ -158,7 +165,7 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
 
     return Scaffold(
       appBar: DetailAppBar(
-        title: 'Saved posts',
+        title: l.savedPosts,
         session: session,
         onProfile: _openProfile,
       ),
@@ -171,22 +178,24 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
   }
 
   Widget _buildSignedOut(SessionController session) {
+    final l = AppLocalizations.of(context);
     return EmptyView(
       icon: Icons.bookmark_border_rounded,
-      title: 'Sign in to see saved posts',
+      title: l.savedSignInTitle,
       message:
           'Saved discussions are linked to your account on ${session.instanceHost}.',
       action: FilledButton(
         onPressed: _signIn,
-        child: const Text('Sign in'),
+        child: Text(l.signIn),
       ),
     );
   }
 
   Widget _buildFeed() {
+    final l = AppLocalizations.of(context);
     final feed = _feed;
     if (feed == null) {
-      return const LoadingView(message: 'Loading saved posts…');
+      return LoadingView(message: l.loadingSaved);
     }
     return AnimatedBuilder(
       animation: feed,
@@ -194,11 +203,12 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
         final policy = ContentPolicy.of(context);
         final posts = policy.visiblePosts(feed.posts);
         if (feed.initialLoading && posts.isEmpty) {
-          return const LoadingView(message: 'Loading saved posts…');
+          return LoadingView(message: l.loadingSaved);
         }
         if (feed.error != null && posts.isEmpty) {
           return ErrorView(
-            message: ApiException.friendly(feed.error!),
+            message:
+                friendlyLocalized(AppLocalizations.of(context), feed.error!),
             onRetry: feed.loadInitial,
           );
         }
@@ -208,15 +218,14 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
             backgroundColor: context.colors.surface,
             onRefresh: feed.refresh,
             child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              children: const [
+              physics: AlwaysScrollableScrollPhysics(),
+              children: [
                 SizedBox(
                   height: 380,
                   child: EmptyView(
                     icon: Icons.bookmark_border_rounded,
-                    title: 'No saved posts',
-                    message:
-                        'Tap the bookmark button on a post to keep it here.',
+                    title: l.savedEmptyTitle,
+                    message: l.savedEmptyBody,
                   ),
                 ),
               ],
@@ -239,7 +248,8 @@ class _SavedPostsScreenState extends State<SavedPostsScreen> {
                     if (feed.loadingMore) return const ListFooterLoading();
                     if (feed.loadMoreError != null) {
                       return LoadMoreError(
-                        message: ApiException.friendly(feed.loadMoreError!),
+                        message: friendlyLocalized(
+                            AppLocalizations.of(context), feed.loadMoreError!),
                         onRetry: feed.loadMore,
                       );
                     }

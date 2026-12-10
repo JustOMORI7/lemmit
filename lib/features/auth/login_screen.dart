@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
@@ -62,19 +64,20 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = ApiException.friendly(error);
+        _error = friendlyLocalized(AppLocalizations.of(context), error);
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final session = context.watch<SessionController>();
     final host = session.instanceHost;
 
     return Scaffold(
       appBar: DetailAppBar(
-        title: 'Sign in',
+        title: l.signIn,
         session: session,
       ),
       body: GestureDetector(
@@ -90,17 +93,17 @@ class _LoginScreenState extends State<LoginScreen> {
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 children: [
                   Text(
-                    'Welcome back',
+                    l.loginWelcomeBack,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
-                  const SizedBox(height: 6),
+                  SizedBox(height: 6),
                   Text(
                     'Sign in with your account on $host.',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: context.colors.textMuted,
                         ),
                   ),
-                  const SizedBox(height: 28),
+                  SizedBox(height: 28),
                   TextFormField(
                     controller: _usernameController,
                     enabled: !_submitting,
@@ -111,20 +114,20 @@ class _LoginScreenState extends State<LoginScreen> {
                       AutofillHints.email,
                     ],
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Username or email',
+                    decoration: InputDecoration(
+                      labelText: l.loginUsernameLabel,
                       hintText: 'your_username',
                       prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
                     ),
                     onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Enter your username or email.';
+                        return l.loginEnterUsername;
                       }
                       return null;
                     },
                   ),
-                  const SizedBox(height: 14),
+                  SizedBox(height: 14),
                   TextFormField(
                     controller: _passwordController,
                     focusNode: _passwordFocus,
@@ -133,13 +136,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     textInputAction: TextInputAction.done,
                     autofillHints: const [AutofillHints.password],
                     decoration: InputDecoration(
-                      labelText: 'Password',
-                      prefixIcon:
-                          const Icon(Icons.lock_outline_rounded, size: 20),
+                      labelText: l.loginPasswordLabel,
+                      prefixIcon: Icon(Icons.lock_outline_rounded, size: 20),
                       suffixIcon: IconButton(
-                        tooltip: _obscurePassword
-                            ? 'Show password'
-                            : 'Hide password',
+                        tooltip:
+                            _obscurePassword ? l.showPassword : l.hidePassword,
                         icon: Icon(
                           _obscurePassword
                               ? Icons.visibility_outlined
@@ -160,13 +161,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     },
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Enter your password.';
+                        return l.loginEnterPassword;
                       }
                       return null;
                     },
                   ),
                   if (_showTotp) ...[
-                    const SizedBox(height: 14),
+                    SizedBox(height: 14),
                     TextFormField(
                       controller: _totpController,
                       focusNode: _totpFocus,
@@ -174,15 +175,15 @@ class _LoginScreenState extends State<LoginScreen> {
                       keyboardType: TextInputType.number,
                       textInputAction: TextInputAction.done,
                       autofillHints: const [AutofillHints.oneTimeCode],
-                      decoration: const InputDecoration(
-                        labelText: 'Two-factor code',
+                      decoration: InputDecoration(
+                        labelText: l.twoFactorCode,
                         hintText: '6-digit code',
                         prefixIcon: Icon(Icons.shield_outlined, size: 20),
                       ),
                       onFieldSubmitted: (_) => _submit(),
                     ),
                   ],
-                  const SizedBox(height: 6),
+                  SizedBox(height: 6),
                   Align(
                     alignment: Alignment.centerLeft,
                     child: TextButton(
@@ -190,9 +191,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ? null
                           : () => setState(() => _showTotp = !_showTotp),
                       child: Text(
-                        _showTotp
-                            ? 'Hide two-factor code'
-                            : 'Use two-factor code',
+                        _showTotp ? l.hideTwoFactor : l.useTwoFactor,
                       ),
                     ),
                   ),
@@ -213,11 +212,11 @@ class _LoginScreenState extends State<LoginScreen> {
                             size: 18,
                             color: Color(0xFFFF9B9B),
                           ),
-                          const SizedBox(width: 9),
+                          SizedBox(width: 9),
                           Expanded(
                             child: Text(
                               _error!,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: Color(0xFFFFC1C1),
                                 fontSize: 12.5,
                                 height: 1.4,
@@ -228,11 +227,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 22),
+                  SizedBox(height: 22),
                   FilledButton(
                     onPressed: _submitting ? null : _submit,
                     child: _submitting
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
@@ -240,11 +239,11 @@ class _LoginScreenState extends State<LoginScreen> {
                               color: Colors.white,
                             ),
                           )
-                        : const Text('Sign in'),
+                        : Text(l.signIn),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
                   Text(
-                    'Your session token is stored in Android secure storage. Passwords are never saved.',
+                    l.loginTokenNote,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: context.colors.textFaint,

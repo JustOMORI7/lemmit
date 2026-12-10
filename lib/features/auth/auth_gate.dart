@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -13,6 +15,7 @@ Future<bool> requireAuthentication(
   required String action,
 }) async {
   if (session.isAuthenticated) return true;
+  final l = AppLocalizations.of(context);
 
   final shouldSignIn = await showModalBottomSheet<bool>(
     context: context,
@@ -30,29 +33,29 @@ Future<bool> requireAuthentication(
               color: context.colors.accent,
               size: 30,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             Text(
-              'Sign in to $action',
+              l.authSheetTitle(action),
               textAlign: TextAlign.center,
               style: Theme.of(sheetContext).textTheme.titleMedium,
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: 6),
             Text(
-              'You can keep browsing ${session.instanceHost} anonymously, but this action needs an account.',
+              l.authSheetBody(session.instanceHost),
               textAlign: TextAlign.center,
               style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
                     color: context.colors.textMuted,
                   ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             FilledButton(
               onPressed: () => Navigator.pop(sheetContext, true),
-              child: const Text('Sign in'),
+              child: Text(l.signIn),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             TextButton(
               onPressed: () => Navigator.pop(sheetContext, false),
-              child: const Text('Not now'),
+              child: Text(l.notNowDlg),
             ),
           ],
         ),

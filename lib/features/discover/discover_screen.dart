@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../../l10n/enum_labels.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/haptics.dart';
@@ -136,7 +139,9 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   void _showError(Object error) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(ApiException.friendly(error))),
+      SnackBar(
+          content:
+              Text(friendlyLocalized(AppLocalizations.of(context), error))),
     );
   }
 
@@ -226,19 +231,20 @@ class _DiscoverScreenState extends State<DiscoverScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     super.build(context);
     final session = context.watch<SessionController>();
 
     return Scaffold(
       appBar: widget.showBackButton
           ? DetailAppBar(
-              title: 'Search',
+              title: l.search,
               session: session,
               onProfile: _openProfile,
             )
           : RemmyAppBar(
               title: Text(
-                'Discover',
+                l.discover,
                 style: TextStyle(
                   color: context.colors.textPrimary,
                   fontSize: 20,
@@ -260,7 +266,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
         top: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
+            constraints: BoxConstraints(maxWidth: 760),
             child: Column(
               children: [
                 Padding(
@@ -277,7 +283,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                       fontSize: 13.5,
                     ),
                     decoration: InputDecoration(
-                      hintText: 'Search posts, communities and people',
+                      hintText: l.communitySearchPostsHint,
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -291,7 +297,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                       suffixIcon: _controller.query.isEmpty
                           ? null
                           : IconButton(
-                              tooltip: 'Clear search',
+                              tooltip: l.clearSearch,
                               onPressed: _clearSearch,
                               icon: Icon(
                                 Icons.close_rounded,
@@ -321,14 +327,16 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   }
 
   Widget _buildBrowse(SessionController session) {
+    final l = AppLocalizations.of(context);
     final policy = ContentPolicy.of(context);
     final items = policy.visibleCommunities(_controller.browseCommunities);
     if (_controller.loadingBrowse && items.isEmpty) {
-      return const LoadingView(message: 'Loading communities…');
+      return LoadingView(message: l.loadingCommunities);
     }
     if (_controller.browseError != null && items.isEmpty) {
       return ErrorView(
-        message: ApiException.friendly(_controller.browseError!),
+        message: friendlyLocalized(
+            AppLocalizations.of(context), _controller.browseError!),
         onRetry: _controller.loadBrowse,
       );
     }
@@ -338,15 +346,14 @@ class _DiscoverScreenState extends State<DiscoverScreen>
         backgroundColor: context.colors.surface,
         onRefresh: _controller.refresh,
         child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          children: const [
+          physics: AlwaysScrollableScrollPhysics(),
+          children: [
             SizedBox(
               height: 280,
               child: EmptyView(
                 icon: Icons.travel_explore_rounded,
-                title: 'No communities',
-                message:
-                    'This instance did not return any visible communities.',
+                title: l.noCommunitiesFound,
+                message: l.noVisibleCommunities,
               ),
             ),
           ],
@@ -360,13 +367,13 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       onRefresh: _controller.refresh,
       child: ListView.builder(
         controller: _scroll,
-        physics: const AlwaysScrollableScrollPhysics(),
+        physics: AlwaysScrollableScrollPhysics(),
         itemCount: items.length + 2,
         itemBuilder: (context, index) {
           if (index == 0) {
-            return const _SectionLabel(
-              title: 'Popular communities',
-              subtitle: 'Browse what this instance is talking about',
+            return _SectionLabel(
+              title: l.popularCommunities,
+              subtitle: l.popularCommunitiesSubtitle,
             );
           }
           if (index == items.length + 1) {
@@ -389,6 +396,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   }
 
   Widget _buildSearch(SessionController session) {
+    final l = AppLocalizations.of(context);
     final policy = ContentPolicy.of(context);
     final posts = policy.visiblePosts(_controller.posts);
     final comments = _controller.comments
@@ -407,7 +415,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       onRefresh: _controller.refresh,
       child: CustomScrollView(
         controller: _scroll,
-        physics: const AlwaysScrollableScrollPhysics(),
+        physics: AlwaysScrollableScrollPhysics(),
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
@@ -431,31 +439,32 @@ class _DiscoverScreenState extends State<DiscoverScreen>
             ),
           ),
           if (_controller.loadingSearch)
-            const SliverToBoxAdapter(
-              child: LoadingView(message: 'Searching…'),
+            SliverToBoxAdapter(
+              child: LoadingView(message: l.searchingLabel),
             )
           else if (_controller.searchError != null && !hasResults)
             SliverToBoxAdapter(
               child: ErrorView(
-                message: ApiException.friendly(_controller.searchError!),
+                message: friendlyLocalized(
+                    AppLocalizations.of(context), _controller.searchError!),
                 onRetry: _controller.retry,
               ),
             )
           else if (!hasResults)
-            const SliverToBoxAdapter(
+            SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.only(top: 30),
                 child: EmptyView(
                   icon: Icons.search_off_rounded,
-                  title: 'No matches',
-                  message: 'Try a different phrase or search type.',
+                  title: l.noMatches,
+                  message: l.tryDifferentSearch,
                 ),
               ),
             )
           else ...[
             if (posts.isNotEmpty) ...[
-              const SliverToBoxAdapter(
-                child: _SectionLabel(title: 'Posts'),
+              SliverToBoxAdapter(
+                child: _SectionLabel(title: l.searchPosts),
               ),
               SliverList.builder(
                 itemCount: posts.length,
@@ -473,7 +482,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                     onCommunityTap: () => _openCommunity(
                       CommunityView(
                         community: post.community,
-                        counts: const CommunityCounts(),
+                        counts: CommunityCounts(),
                         subscription: post.subscription,
                       ),
                     ),
@@ -485,8 +494,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
               ),
             ],
             if (comments.isNotEmpty) ...[
-              const SliverToBoxAdapter(
-                child: _SectionLabel(title: 'Comments'),
+              SliverToBoxAdapter(
+                child: _SectionLabel(title: l.commentsHeader),
               ),
               SliverList.builder(
                 itemCount: comments.length,
@@ -514,8 +523,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
               ),
             ],
             if (communities.isNotEmpty) ...[
-              const SliverToBoxAdapter(
-                child: _SectionLabel(title: 'Communities'),
+              SliverToBoxAdapter(
+                child: _SectionLabel(title: l.searchCommunities),
               ),
               SliverList.builder(
                 itemCount: communities.length,
@@ -558,10 +567,12 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   }
 
   Widget _searchFooter() {
-    if (_controller.loadingMore) return const ListFooterLoading();
+    final l = AppLocalizations.of(context);
+    if (_controller.loadingMore) return ListFooterLoading();
     if (_controller.loadMoreError != null) {
       return LoadMoreError(
-        message: ApiException.friendly(_controller.loadMoreError!),
+        message: friendlyLocalized(
+            AppLocalizations.of(context), _controller.loadMoreError!),
         onRetry: _controller.loadMore,
       );
     }
@@ -570,7 +581,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
         padding: EdgeInsets.symmetric(vertical: 20),
         child: Center(
           child: Text(
-            'End of results',
+            l.endOfResults,
             style: TextStyle(color: context.colors.textFaint, fontSize: 10.5),
           ),
         ),
@@ -580,13 +591,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   }
 
   String _searchTypeLabel(SearchType type) {
-    return switch (type) {
-      SearchType.all => 'All',
-      SearchType.posts => 'Posts',
-      SearchType.comments => 'Comments',
-      SearchType.communities => 'Communities',
-      SearchType.users => 'People',
-    };
+    final l = AppLocalizations.of(context);
+    return searchTypeLabel(l, type);
   }
 }
 
@@ -689,6 +695,7 @@ class _CommunityTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final subscribed = community.isSubscribed;
     final pending = community.subscription == SubscriptionState.pending;
     final swipeEnabled = maybeSettings(context)?.swipeEnabled ?? true;
@@ -701,7 +708,7 @@ class _CommunityTile extends StatelessWidget {
           ? null
           : SwipeActionSpec(
               icon: favorite ? Icons.star_rounded : Icons.star_border_rounded,
-              label: favorite ? 'Unfavorite' : 'Favorite',
+              label: favorite ? l.unfavoriteAction : l.favoriteAction,
               onTrigger: onFavorite!,
             ),
       startToEnd: pending
@@ -710,14 +717,14 @@ class _CommunityTile extends StatelessWidget {
               icon: subscribed
                   ? Icons.person_remove_rounded
                   : Icons.person_add_rounded,
-              label: subscribed ? 'Leave' : 'Join',
+              label: subscribed ? l.leaveAction : l.joinAction,
               onTrigger: onToggle,
             ),
       endToStart: onFavorite == null
           ? null
           : SwipeActionSpec(
               icon: favorite ? Icons.star_rounded : Icons.star_border_rounded,
-              label: favorite ? 'Unfavorite' : 'Favorite',
+              label: favorite ? l.unfavoriteAction : l.favoriteAction,
               onTrigger: onFavorite!,
             ),
       child: InkWell(
@@ -776,7 +783,7 @@ class _CommunityTile extends StatelessWidget {
                         if ((community.community.description ?? '')
                             .trim()
                             .isNotEmpty) ...[
-                          const SizedBox(height: 4),
+                          SizedBox(height: 4),
                           Text(
                             community.community.description!.trim(),
                             maxLines: 2,
@@ -791,27 +798,27 @@ class _CommunityTile extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: 10),
                   SizedBox(
                     height: 32,
                     child: pending
                         ? OutlinedButton(
                             onPressed: null,
                             style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(48, 32),
+                              minimumSize: Size(48, 32),
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 12),
                               side: BorderSide(
                                 color: context.colors.borderStrong,
                               ),
                             ),
-                            child: const Text('Pending'),
+                            child: Text(l.pendingAction),
                           )
                         : subscribed
                             ? OutlinedButton(
                                 onPressed: busy ? null : onToggle,
                                 style: OutlinedButton.styleFrom(
-                                  minimumSize: const Size(48, 32),
+                                  minimumSize: Size(48, 32),
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 12),
                                   side: BorderSide(
@@ -819,27 +826,27 @@ class _CommunityTile extends StatelessWidget {
                                   ),
                                 ),
                                 child: busy
-                                    ? const SizedBox(
+                                    ? SizedBox(
                                         width: 13,
                                         height: 13,
                                         child: CircularProgressIndicator(
                                             strokeWidth: 2),
                                       )
-                                    : const Text('Joined'),
+                                    : Text(l.joinedAction),
                               )
                             : FilledButton(
                                 onPressed: busy ? null : onToggle,
                                 style: FilledButton.styleFrom(
-                                  minimumSize: const Size(48, 32),
+                                  minimumSize: Size(48, 32),
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 14),
-                                  textStyle: const TextStyle(
+                                  textStyle: TextStyle(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 child: busy
-                                    ? const SizedBox(
+                                    ? SizedBox(
                                         width: 13,
                                         height: 13,
                                         child: CircularProgressIndicator(
@@ -847,7 +854,7 @@ class _CommunityTile extends StatelessWidget {
                                           color: Colors.white,
                                         ),
                                       )
-                                    : const Text('Join'),
+                                    : Text(l.joinAction),
                               ),
                   ),
                 ],

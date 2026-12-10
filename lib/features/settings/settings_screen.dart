@@ -3,6 +3,7 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../l10n/enum_labels.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -236,7 +237,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 18),
+                SizedBox(height: 18),
                 _SectionTitle(l.preferences),
                 _Card(
                   children: [
@@ -244,7 +245,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       icon: Icons.palette_outlined,
                       title: l.appearance,
                       subtitle:
-                          '${settings.themeId.label} \u00b7 ${settings.accent.label} \u00b7 ${(settings.fontScale * 100).round()}% text',
+                          '${themeLabel(l, settings.themeId)} \u00b7 ${accentLabel(l, settings.accent)} \u00b7 ${(settings.fontScale * 100).round()}% text',
                       onTap: () => _openPage(
                         _AppearanceSettingsPage(
                           session: session,
@@ -257,7 +258,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       icon: Icons.dynamic_feed_outlined,
                       title: l.feedAndContent,
                       subtitle:
-                          '${settings.defaultListing.label} \u00b7 ${settings.defaultPostSort.label} \u00b7 Sensitive: ${settings.nsfwMode.label}',
+                          '${listingTypeLabel(l, settings.defaultListing)} \u00b7 ${postSortLabel(l, settings.defaultPostSort)} \u00b7 Sensitive: ${nsfwModeLabel(l, settings.nsfwMode)}',
                       onTap: () => _openPage(
                         _FeedSettingsPage(
                           session: session,
@@ -270,7 +271,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       icon: Icons.swipe_rounded,
                       title: l.gestures,
                       subtitle: settings.swipeEnabled
-                          ? 'Right ${settings.postSwipeRight.label} \u00b7 Left ${settings.postSwipeLeft.label}'
+                          ? 'Right ${swipeActionLabel(l, settings.postSwipeRight)} \u00b7 Left ${swipeActionLabel(l, settings.postSwipeLeft)}'
                           : l.off,
                       onTap: () => _openPage(
                         _GesturesSettingsPage(
@@ -658,7 +659,7 @@ void _showAbout(BuildContext context) {
   showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text('About remmy'),
+      title: Text(l.about),
       content: Text(
         'remmy is a native Android client for Lemmy, the federated link '
         'aggregator and discussion platform.\n\n'
@@ -914,7 +915,7 @@ class _SwitchInstanceDialogState extends State<_SwitchInstanceDialog> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = ApiException.friendly(error);
+        _error = friendlyLocalized(AppLocalizations.of(context), error);
       });
     }
   }
@@ -1273,6 +1274,7 @@ class _ThemeOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final palette = colors;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -1340,7 +1342,7 @@ class _ThemeOption extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        theme.label,
+                        themeLabel(l, theme),
                         style: TextStyle(
                           color: palette.textPrimary,
                           fontSize: 14,
@@ -1349,7 +1351,7 @@ class _ThemeOption extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        theme.description,
+                        themeDescription(l, theme),
                         style: TextStyle(
                           color: palette.textMuted,
                           fontSize: 11,
@@ -1431,7 +1433,7 @@ class _AccentSheet extends StatelessWidget {
                           ),
                           const SizedBox(height: 5),
                           Text(
-                            accent.label,
+                            accentLabel(l, accent),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -1483,7 +1485,7 @@ class _AppearanceSettingsPage extends StatelessWidget {
                       icon: Icons.palette_outlined,
                       title: l.theme,
                       subtitle:
-                          '${settings.themeId.label} · ${settings.themeId.description}',
+                          '${themeLabel(l, settings.themeId)} · ${themeDescription(l, settings.themeId)}',
                       trailing: _ThemeSwatch(colors: settings.colors),
                       onTap: () => _pickTheme(context, settings),
                     ),
@@ -1493,7 +1495,7 @@ class _AppearanceSettingsPage extends StatelessWidget {
                       title: l.accentColor,
                       subtitle: settings.accent == RemmyAccent.themeDefault
                           ? l.usesThemeAccent
-                          : settings.accent.label,
+                          : accentLabel(l, settings.accent),
                       trailing: Container(
                         width: 22,
                         height: 22,
@@ -1544,7 +1546,7 @@ class _AppearanceSettingsPage extends StatelessWidget {
                       value: settings.haptics,
                       onChanged: settings.setHaptics,
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.language_rounded,
                       title: l.language,
@@ -1606,8 +1608,8 @@ class _FeedSettingsPage extends StatelessWidget {
                       icon: Icons.dynamic_feed_outlined,
                       title: l.feedDefaultsListing,
                       subtitle: l.defaultListingSubtitle,
-                      trailing:
-                          _StaticBadge(label: settings.defaultListing.label),
+                      trailing: _StaticBadge(
+                          label: listingTypeLabel(l, settings.defaultListing)),
                       onTap: () => _pickListing(context, settings),
                     ),
                     Divider(height: 1),
@@ -1615,8 +1617,8 @@ class _FeedSettingsPage extends StatelessWidget {
                       icon: Icons.sort_rounded,
                       title: l.postSorting,
                       subtitle: l.defaultSortFeeds,
-                      trailing:
-                          _StaticBadge(label: settings.defaultPostSort.label),
+                      trailing: _StaticBadge(
+                          label: postSortLabel(l, settings.defaultPostSort)),
                       onTap: () => _pickPostSort(context, settings),
                     ),
                     Divider(height: 1),
@@ -1625,7 +1627,8 @@ class _FeedSettingsPage extends StatelessWidget {
                       title: l.commentSorting,
                       subtitle: l.defaultSortDiscussions,
                       trailing: _StaticBadge(
-                          label: settings.defaultCommentSort.label),
+                          label:
+                              commentSortLabel(l, settings.defaultCommentSort)),
                       onTap: () => _pickCommentSort(context, settings),
                     ),
                   ],
@@ -1635,7 +1638,7 @@ class _FeedSettingsPage extends StatelessWidget {
                     _SettingRow(
                       icon: Icons.visibility_outlined,
                       title: l.sensitiveContent,
-                      subtitle: settings.nsfwMode.description,
+                      subtitle: nsfwModeDescription(l, settings.nsfwMode),
                       trailing: _StaticBadge(label: settings.nsfwMode.label),
                       onTap: () => _pickNsfw(context, settings),
                     ),
@@ -1651,12 +1654,13 @@ class _FeedSettingsPage extends StatelessWidget {
                     _SettingRow(
                       icon: Icons.image_outlined,
                       title: l.loadFeedImages,
-                      subtitle: settings.feedImageMode.description,
-                      trailing:
-                          _StaticBadge(label: settings.feedImageMode.label),
+                      subtitle:
+                          feedImageModeDescription(l, settings.feedImageMode),
+                      trailing: _StaticBadge(
+                          label: feedImageModeLabel(l, settings.feedImageMode)),
                       onTap: () => _pickFeedImages(context, settings),
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SwitchRow(
                       icon: Icons.play_circle_outline_rounded,
                       title: 'Autoplay videos',
@@ -1665,20 +1669,23 @@ class _FeedSettingsPage extends StatelessWidget {
                       value: settings.videoAutoplay,
                       onChanged: settings.setVideoAutoplay,
                     ),
-                    const Divider(height: 1),
+                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.aspect_ratio_rounded,
                       title: l.postImageHeight,
-                      subtitle: settings.imageHeightMode.description,
-                      trailing:
-                          _StaticBadge(label: settings.imageHeightMode.label),
+                      subtitle:
+                          imageHeightDescription(l, settings.imageHeightMode),
+                      trailing: _StaticBadge(
+                          label: imageHeightLabel(l, settings.imageHeightMode)),
                       onTap: () => _pickOption<PostImageHeight>(
                         context,
                         title: l.postImageHeight,
                         values: PostImageHeight.values,
                         selected: settings.imageHeightMode,
-                        label: (v) => v.label,
-                        subtitle: (v) => v.description,
+                        label: (v) =>
+                            imageHeightLabel(AppLocalizations.of(context), v),
+                        subtitle: (v) => imageHeightDescription(
+                            AppLocalizations.of(context), v),
                         onSelected: settings.setImageHeightMode,
                       ),
                     ),
@@ -1740,14 +1747,15 @@ class _GesturesSettingsPage extends StatelessWidget {
                       icon: Icons.arrow_forward_rounded,
                       title: l.swipeRightPosts,
                       subtitle: l.swipeRightSubtitle,
-                      trailing:
-                          _StaticBadge(label: settings.postSwipeRight.label),
+                      trailing: _StaticBadge(
+                          label: swipeActionLabel(l, settings.postSwipeRight)),
                       onTap: () => _pickOption<SwipeAction>(
                         context,
                         title: l.swipeRightPosts,
                         values: SwipeAction.values,
                         selected: settings.postSwipeRight,
-                        label: (v) => v.label,
+                        label: (v) =>
+                            swipeActionLabel(AppLocalizations.of(context), v),
                         onSelected: settings.setPostSwipeRight,
                       ),
                     ),
@@ -1756,14 +1764,15 @@ class _GesturesSettingsPage extends StatelessWidget {
                       icon: Icons.arrow_back_rounded,
                       title: l.swipeLeftPosts,
                       subtitle: l.swipeLeftSubtitle,
-                      trailing:
-                          _StaticBadge(label: settings.postSwipeLeft.label),
+                      trailing: _StaticBadge(
+                          label: swipeActionLabel(l, settings.postSwipeLeft)),
                       onTap: () => _pickOption<SwipeAction>(
                         context,
                         title: l.swipeLeftPosts,
                         values: SwipeAction.values,
                         selected: settings.postSwipeLeft,
-                        label: (v) => v.label,
+                        label: (v) =>
+                            swipeActionLabel(AppLocalizations.of(context), v),
                         onSelected: settings.setPostSwipeLeft,
                       ),
                     ),
@@ -1773,14 +1782,16 @@ class _GesturesSettingsPage extends StatelessWidget {
                       title: l.longSwipeRight,
                       subtitle: l.longSwipeRightSubtitle,
                       trailing: _StaticBadge(
-                        label: settings.postSwipeRightHeavy.label,
+                        label:
+                            swipeActionLabel(l, settings.postSwipeRightHeavy),
                       ),
                       onTap: () => _pickOption<SwipeAction>(
                         context,
                         title: l.longSwipeRightPosts,
                         values: SwipeAction.values,
                         selected: settings.postSwipeRightHeavy,
-                        label: (v) => v.label,
+                        label: (v) =>
+                            swipeActionLabel(AppLocalizations.of(context), v),
                         onSelected: settings.setPostSwipeRightHeavy,
                       ),
                     ),
@@ -1790,14 +1801,15 @@ class _GesturesSettingsPage extends StatelessWidget {
                       title: l.longSwipeLeft,
                       subtitle: l.longSwipeLeftSubtitle,
                       trailing: _StaticBadge(
-                        label: settings.postSwipeLeftHeavy.label,
+                        label: swipeActionLabel(l, settings.postSwipeLeftHeavy),
                       ),
                       onTap: () => _pickOption<SwipeAction>(
                         context,
                         title: l.longSwipeLeftPosts,
                         values: SwipeAction.values,
                         selected: settings.postSwipeLeftHeavy,
-                        label: (v) => v.label,
+                        label: (v) =>
+                            swipeActionLabel(AppLocalizations.of(context), v),
                         onSelected: settings.setPostSwipeLeftHeavy,
                       ),
                     ),

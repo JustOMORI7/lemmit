@@ -4,6 +4,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_localizations.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -22,7 +24,7 @@ const _downloadChannel = MethodChannel('remmy/downloads');
 /// platform channel is unavailable (e.g. tests).
 Future<String> downloadImage(String url, {String folder = 'remmy'}) async {
   final uri = Uri.parse(url);
-  final response = await http.get(uri).timeout(const Duration(seconds: 60));
+  final response = await http.get(uri).timeout(Duration(seconds: 60));
   if (response.statusCode < 200 || response.statusCode >= 300) {
     throw HttpException('Download failed (${response.statusCode})');
   }
@@ -144,6 +146,7 @@ class _PostMediaState extends State<PostMedia> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final colors = context.colors;
     final settings = maybeSettings(context);
     final dataSaver = settings?.isDataSaver ?? false;
@@ -201,7 +204,7 @@ class _PostMediaState extends State<PostMedia> {
         return Semantics(
           image: true,
           label: widget.altText == null || widget.altText!.isEmpty
-              ? 'Post image'
+              ? l.postImageSemantic
               : widget.altText,
           child: AspectRatio(
             aspectRatio: widget.aspectRatio,
@@ -224,6 +227,7 @@ class _Unavailable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return ColoredBox(
       color: colors.surfaceRaised,
       child: Center(
@@ -235,9 +239,9 @@ class _Unavailable extends StatelessWidget {
               color: colors.textMuted,
               size: 30,
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: 6),
             Text(
-              'Image unavailable',
+              l.imageUnavailable,
               style: TextStyle(
                 color: colors.textMuted,
                 fontSize: 11,
@@ -258,6 +262,7 @@ class _ImagePaused extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return ColoredBox(
       color: colors.surfaceRaised,
       child: Center(
@@ -274,18 +279,18 @@ class _ImagePaused extends StatelessWidget {
                   size: 26,
                   color: colors.textMuted,
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 Text(
-                  'Image not loaded',
+                  l.imageNotLoaded,
                   style: TextStyle(
                     color: colors.textSecondary,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2),
                 Text(
-                  'Tap to load',
+                  l.tapToLoad,
                   style: TextStyle(
                     color: colors.textFaint,
                     fontSize: 10.5,
@@ -346,6 +351,7 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
   }
 
   Future<void> _download() async {
+    final l = AppLocalizations.of(context);
     if (_downloading) return;
     setState(() => _downloading = true);
     final messenger = ScaffoldMessenger.of(context);
@@ -356,15 +362,14 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
         SnackBar(
           content: Text(
             saved.startsWith('content://')
-                ? 'Saved to your gallery'
+                ? l.savedToGallery
                 : 'Saved to $saved',
           ),
         ),
       );
     } on Object {
       messenger.showSnackBar(
-        const SnackBar(
-            content: Text('Download failed. Check your connection.')),
+        SnackBar(content: Text(l.downloadFailed)),
       );
     } finally {
       if (mounted) setState(() => _downloading = false);
@@ -372,14 +377,16 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
   }
 
   void _copyLink() {
+    final l = AppLocalizations.of(context);
     Clipboard.setData(ClipboardData(text: widget.imageUrl));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Image link copied')),
+      SnackBar(content: Text(l.imageLinkCopied)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final alt = widget.altText;
     return Scaffold(
       backgroundColor: Colors.black,
@@ -388,22 +395,22 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
               backgroundColor: Colors.black,
               foregroundColor: Colors.white,
               title: Text(
-                alt == null || alt.isEmpty ? 'Image' : alt,
+                alt == null || alt.isEmpty ? l.imageTitle : alt,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
               ),
               actions: [
                 IconButton(
-                  tooltip: 'Copy image link',
+                  tooltip: l.copyImageLink,
                   onPressed: _copyLink,
-                  icon: const Icon(Icons.link_rounded),
+                  icon: Icon(Icons.link_rounded),
                 ),
                 IconButton(
-                  tooltip: 'Download image',
+                  tooltip: l.downloadImageAction,
                   onPressed: _downloading ? null : _download,
                   icon: _downloading
                       ? const SizedBox(
@@ -414,7 +421,7 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
                             color: Colors.white,
                           ),
                         )
-                      : const Icon(Icons.download_rounded),
+                      : Icon(Icons.download_rounded),
                 ),
               ],
             )
@@ -434,10 +441,9 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
                     imageUrl: widget.imageUrl,
                     fit: BoxFit.contain,
                     filterQuality: FilterQuality.high,
-                    placeholder: (context, url) =>
-                        const CircularProgressIndicator(),
-                    errorWidget: (context, url, error) => const Text(
-                      'Image unavailable',
+                    placeholder: (context, url) => CircularProgressIndicator(),
+                    errorWidget: (context, url, error) => Text(
+                      l.imageUnavailable,
                       style: TextStyle(color: Colors.white70),
                     ),
                   ),

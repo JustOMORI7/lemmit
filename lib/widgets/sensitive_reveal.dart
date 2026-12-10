@@ -2,6 +2,8 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_localizations.dart';
+
 import '../core/theme/app_colors.dart';
 
 /// Wraps sensitive content in a blurred, tap-to-reveal surface.
@@ -36,6 +38,7 @@ class _SensitiveRevealState extends State<SensitiveReveal> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     if (_revealed) return widget.child;
     final colors = context.colors;
     return ClipRRect(
@@ -66,7 +69,7 @@ class _SensitiveRevealState extends State<SensitiveReveal> {
                           color: colors.textPrimary,
                         ),
                         if (widget.label != null) ...[
-                          const SizedBox(height: 8),
+                          SizedBox(height: 8),
                           Text(
                             widget.label!,
                             textAlign: TextAlign.center,
@@ -76,9 +79,9 @@ class _SensitiveRevealState extends State<SensitiveReveal> {
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          const SizedBox(height: 3),
+                          SizedBox(height: 3),
                           Text(
-                            'Tap to reveal',
+                            l.tapToReveal,
                             style: TextStyle(
                               color: colors.textSecondary,
                               fontSize: 11,

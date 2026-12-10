@@ -82,11 +82,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   }
 
   void _onSessionChanged() {
-    final l = AppLocalizations.of(context);
     if (!mounted || !_session.consumeSessionExpired()) return;
     if (_showingExpiredDialog) return;
     _showingExpiredDialog = true;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final l = AppLocalizations.of(context);
       if (!mounted) return;
       final shouldSignIn = await showDialog<bool>(
         context: context,
@@ -203,18 +203,18 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                 onDestinationSelected: _selectTab,
                 destinations: [
                   NavigationDestination(
-                    icon: const Icon(Icons.home_outlined),
-                    selectedIcon: const Icon(Icons.home_rounded),
+                    icon: Icon(Icons.home_outlined),
+                    selectedIcon: Icon(Icons.home_rounded),
                     label: l.home,
                   ),
                   NavigationDestination(
-                    icon: const Icon(Icons.travel_explore_outlined),
-                    selectedIcon: const Icon(Icons.travel_explore_rounded),
+                    icon: Icon(Icons.travel_explore_outlined),
+                    selectedIcon: Icon(Icons.travel_explore_rounded),
                     label: l.discover,
                   ),
                   NavigationDestination(
-                    icon: const Icon(Icons.add_box_outlined),
-                    selectedIcon: const Icon(Icons.add_box_rounded),
+                    icon: Icon(Icons.add_box_outlined),
+                    selectedIcon: Icon(Icons.add_box_rounded),
                     label: l.create,
                   ),
                   NavigationDestination(
@@ -225,7 +225,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                             ? '99+'
                             : '${session.unread.privateMessages}',
                       ),
-                      child: const Icon(Icons.chat_bubble_outline_rounded),
+                      child: Icon(Icons.chat_bubble_outline_rounded),
                     ),
                     selectedIcon: Badge(
                       isLabelVisible: session.unread.privateMessages > 0,
@@ -234,7 +234,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                             ? '99+'
                             : '${session.unread.privateMessages}',
                       ),
-                      child: const Icon(Icons.chat_bubble_rounded),
+                      child: Icon(Icons.chat_bubble_rounded),
                     ),
                     label: l.chat,
                   ),
@@ -246,7 +246,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                             ? '99+'
                             : '${session.unread.inboxTotal}',
                       ),
-                      child: const Icon(Icons.inbox_outlined),
+                      child: Icon(Icons.inbox_outlined),
                     ),
                     selectedIcon: Badge(
                       isLabelVisible: session.unread.inboxTotal > 0,
@@ -255,7 +255,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                             ? '99+'
                             : '${session.unread.inboxTotal}',
                       ),
-                      child: const Icon(Icons.inbox_rounded),
+                      child: Icon(Icons.inbox_rounded),
                     ),
                     label: l.inbox,
                   ),

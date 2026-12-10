@@ -1,5 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_localizations.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -14,6 +16,7 @@ class LinkHandler {
     String? href, {
     required String instanceBase,
   }) async {
+    final l = AppLocalizations.of(context);
     if (href == null || href.trim().isEmpty) return;
     final resolved = _resolve(href.trim(), instanceBase);
     final uri = Uri.tryParse(resolved);
@@ -21,12 +24,12 @@ class LinkHandler {
         !(uri.scheme == 'https' ||
             uri.scheme == 'http' ||
             uri.scheme == 'mailto')) {
-      _notify(context, 'This link type is not supported.');
+      _notify(context, l.linkTypeUnsupported);
       return;
     }
     final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!launched && context.mounted) {
-      _notify(context, 'Could not open the link.');
+      _notify(context, l.couldNotOpenLink);
     }
   }
 

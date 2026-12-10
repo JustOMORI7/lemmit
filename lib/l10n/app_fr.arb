@@ -165,5 +165,457 @@
       }
     }
   },
-  "systemLanguage": "Système par défaut"
+  "systemLanguage": "Système par défaut",
+  "errNetwork": "Erreur réseau. Vérifiez votre connexion.",
+  "errTimeout": "L'instance met trop de temps à répondre. Vérifiez votre connexion.",
+  "errConnection": "La connexion à l'instance a échoué. Réessayez.",
+  "errSessionExpired": "Votre session a expiré. Reconnectez-vous.",
+  "errForbidden": "Cette instance n'a pas autorisé cette action.",
+  "errEndpointNotSupported": "L'instance n'expose pas cet endpoint Lemmy. Elle utilise peut-être une version incompatible.",
+  "errRateLimited": "L'instance limite les requêtes. Patientez un instant.",
+  "errServer": "Erreur serveur de l'instance Lemmy. Réessayez plus tard.",
+  "errGeneric": "Une erreur est survenue. Réessayez.",
+  "errNoInstance": "Aucune instance Lemmy n'est encore configurée.",
+  "errSecureConnection": "Connexion sécurisée à l'instance impossible.",
+  "errRejected": "L'instance a refusé la requête.",
+  "timeJustNow": "à l'instant",
+  "timeMinutesAgo": "il y a {count} min",
+  "timeHoursAgo": "il y a {count} h",
+  "timeDaysAgo": "il y a {count} j",
+  "timeMonthsAgo": "il y a {count} mois",
+  "timeYearsAgo": "il y a {count} ans",
+  "postedBy": "publié par",
+  "joinedAgo": "Rejoint {when}",
+  "themeEmber": "Ember",
+  "themeEmberDesc": "Sombre chaud, fidèle au design d'origine",
+  "themeMidnight": "Minuit",
+  "themeMidnightDesc": "Thème sombre bleu profond",
+  "themeAmoled": "AMOLED",
+  "themeAmoledDesc": "Noir pur pour écrans OLED",
+  "themeForest": "Forêt",
+  "themeForestDesc": "Thème sombre vert doux",
+  "themeRose": "Rosé",
+  "themeRoseDesc": "Thème sombre rose doux",
+  "themePaper": "Papier",
+  "themePaperDesc": "Thème clair chaud",
+  "themeMaterialLight": "Material Clair",
+  "themeMaterialLightDesc": "Schéma Material 3 clair depuis votre accent",
+  "themeMaterialDark": "Material Sombre",
+  "themeMaterialDarkDesc": "Schéma Material 3 sombre depuis votre accent",
+  "themeDynamicSystem": "Material You",
+  "themeDynamicSystemDesc": "Couleurs de votre fond d'écran (Android 12+)",
+  "accentThemeDefault": "Thème",
+  "accentOrange": "Orange",
+  "accentBlue": "Bleu",
+  "accentGreen": "Vert",
+  "accentViolet": "Violet",
+  "accentPink": "Rose",
+  "accentAmber": "Ambre",
+  "accentTeal": "Sarcelle",
+  "accentRed": "Rouge",
+  "listingAll": "Tous",
+  "listingLocal": "Local",
+  "listingSubscribed": "Abonnements",
+  "sortActive": "Actifs",
+  "sortHot": "Populaires",
+  "sortNew": "Nouveaux",
+  "sortTopDay": "Top du jour",
+  "sortTopWeek": "Top de la semaine",
+  "sortTopMonth": "Top du mois",
+  "sortTopYear": "Top de l'année",
+  "sortTopAll": "Top de tous les temps",
+  "sortMostComments": "Plus commentés",
+  "sortNewComments": "Nouveau(x) commentaire(s)",
+  "commentSortBest": "Meilleurs",
+  "sortTop": "Top",
+  "sortOld": "Anciens",
+  "sortControversial": "Controversés",
+  "searchAll": "Tout",
+  "searchPosts": "Posts",
+  "searchComments": "Commentaires",
+  "searchCommunities": "Communautés",
+  "searchUsers": "Utilisateurs",
+  "nsfwHideLabel": "Masquer",
+  "nsfwHideDesc": "Ne jamais afficher les posts ou communautés sensibles",
+  "nsfwBlurLabel": "Flouter",
+  "nsfwBlurDesc": "Afficher les posts sensibles flous, révélés au toucher",
+  "nsfwShowLabel": "Afficher",
+  "nsfwShowDesc": "Afficher les posts sensibles normalement",
+  "feedAlwaysLabel": "Toujours",
+  "feedAlwaysDesc": "Charger les images sur toute connexion",
+  "feedWifiLabel": "Wi-Fi uniquement",
+  "feedWifiDesc": "Charger les images uniquement en Wi-Fi",
+  "feedDataSaverLabel": "Économiseur de données",
+  "feedDataSaverDesc": "Charger uniquement des vignettes pour économiser les données",
+  "feedNeverLabel": "Jamais",
+  "feedNeverDesc": "Ne jamais charger les images du fil automatiquement",
+  "imgCroppedLabel": "Recadré",
+  "imgCroppedDesc": "Hauteur uniforme — images recadrées au centre",
+  "imgNaturalLabel": "Naturel",
+  "imgNaturalDesc": "Hauteur exacte — rien n'est recadré",
+  "swipeNone": "Aucun",
+  "swipeUpvote": "Upvote",
+  "swipeDownvote": "Downvote",
+  "swipeSave": "Enregistrer",
+  "swipeReply": "Commentaires",
+  "feedChooseFeed": "Choisir le fil",
+  "nothingHereYet": "Rien ici pour l'instant",
+  "noPostsReturned": "Aucun post retourné. Essayez un autre fil ou actualisez.",
+  "onlySensitiveReturned": "Seuls des posts sensibles ont été retournés et sont masqués. Changez cela dans Paramètres → Contenu.",
+  "subscribePrompt": "Abonnez-vous à des communautés depuis Découvrir pour créer votre fil.",
+  "loadingFeed": "Chargement de votre fil…",
+  "commentsHeader": "Commentaires",
+  "commentAction": "Commenter",
+  "sortComments": "Trier les commentaires",
+  "jumpToComments": "Aller aux commentaires",
+  "loadMoreComments": "Charger plus de commentaires",
+  "noCommentsYet": "Pas encore de commentaires",
+  "startConversation": "Commencez la discussion ci-dessous.",
+  "addCommentHint": "Ajouter un commentaire…",
+  "writeReplyHint": "Écrire une réponse…",
+  "replyingTo": "Réponse à @{name}",
+  "editingComment": "Modification de votre commentaire",
+  "signInToJoin": "Connectez-vous pour rejoindre la discussion.",
+  "postSavedMsg": "Post enregistré",
+  "postUnsavedMsg": "Post retiré des enregistrés",
+  "linkCopied": "Lien copié",
+  "copyLink": "Copier le lien",
+  "openLink": "Ouvrir le lien",
+  "savePostMenu": "Enregistrer le post",
+  "unsavePostMenu": "Retirer des enregistrés",
+  "editPost": "Modifier le post",
+  "deletePost": "Supprimer le post",
+  "deletePostQuestion": "Supprimer ce post ?",
+  "deletePostBody": "Votre post sera définitivement supprimé. Action irréversible.",
+  "deleteCommentQuestion": "Supprimer ce commentaire ?",
+  "deleteCommentBody": "Votre commentaire sera définitivement supprimé. Action irréversible.",
+  "removedByModerator": "Retiré par un modérateur",
+  "postRemovedBanner": "Ce post a été retiré par un modérateur.",
+  "postDeletedBanner": "Ce post a été supprimé par son auteur.",
+  "deletedLabel": "[supprimé]",
+  "removedLabel": "[retiré par un modérateur]",
+  "editAction": "Modifier",
+  "deleteAction": "Supprimer",
+  "replyAction": "Répondre",
+  "savedAction": "Enregistré",
+  "saveAction": "Enregistrer",
+  "collapseComment": "Replier le commentaire",
+  "expandComment": "Déplier le commentaire",
+  "commentHiddenTap": "Commentaire masqué · touchez pour déplier",
+  "repliesHiddenTap": "{count} réponse(s) masquée(s) · touchez pour déplier",
+  "postTitle": "Post",
+  "postOptions": "Options du post",
+  "refreshAction": "Actualiser",
+  "imageUnavailable": "Image indisponible",
+  "imageNotLoaded": "Image non chargée",
+  "tapToLoad": "Touchez pour charger",
+  "postImageSemantic": "Image du post",
+  "tapToReveal": "Touchez pour révéler",
+  "sensitivePost": "Post sensible",
+  "sensitiveMedia": "Média sensible",
+  "sensitiveContentLabel": "Contenu sensible",
+  "playAction": "Lecture",
+  "pauseAction": "Pause",
+  "muteAction": "Muet",
+  "unmuteAction": "Son",
+  "fullscreenAction": "Plein écran",
+  "videoUnavailable": "Vidéo indisponible",
+  "autoplayVideos": "Lecture auto des vidéos",
+  "autoplayVideosSubtitle": "Lancer les vidéos automatiquement à l'ouverture d'un post",
+  "downloadImageAction": "Télécharger l'image",
+  "copyImageLink": "Copier le lien de l'image",
+  "imageLinkCopied": "Lien de l'image copié",
+  "downloadFailed": "Échec du téléchargement. Vérifiez votre connexion.",
+  "savedToGallery": "Enregistré dans votre galerie",
+  "savedToPath": "Enregistré dans {path}",
+  "imageTitle": "Image",
+  "couldNotOpenLink": "Impossible d'ouvrir le lien.",
+  "linkTypeUnsupported": "Ce type de lien n'est pas pris en charge.",
+  "imageOnHost": "Image sur {host}",
+  "imageAlt": "Image : {alt}",
+  "retryAction": "Réessayer",
+  "loadingComments": "Chargement des commentaires…",
+  "loadingPost": "Chargement du post…",
+  "postNotAvailable": "Ce post n'est pas disponible.",
+  "postHiddenTitle": "Post masqué",
+  "postHiddenSensitive": "Ceci est un contenu sensible. Vous pouvez changer son affichage dans Paramètres → Contenu.",
+  "postLocked": "Ce post est verrouillé.",
+  "signInToCommentShare": "Connectez-vous pour rejoindre la discussion.",
+  "communityHiddenTitle": "Communauté masquée",
+  "communityHiddenSensitive": "Ceci est une communauté sensible. Changez l'affichage dans Paramètres → Contenu.",
+  "communityUnavailable": "Communauté indisponible",
+  "loadingCommunity": "Chargement de la communauté…",
+  "loadingPosts": "Chargement des posts…",
+  "noPostsYet": "Pas encore de posts",
+  "noVisiblePostsCommunity": "Cette communauté n'a aucun post visible pour le moment.",
+  "searchInCommunity": "Rechercher dans cette communauté",
+  "searchCommunityHint": "Rechercher dans c/{name}…",
+  "searchThisCommunity": "Rechercher dans cette communauté",
+  "resultsCommunityOnly": "Les résultats sont limités à cette communauté.",
+  "noMatches": "Aucun résultat",
+  "tryDifferentPhrase": "Essayez une autre expression.",
+  "searchingLabel": "Recherche…",
+  "popularCommunities": "Communautés populaires",
+  "popularCommunitiesSubtitle": "Parcourez les sujets de cette instance",
+  "noCommunitiesFound": "Aucune communauté",
+  "noVisibleCommunities": "Cette instance n'a retourné aucune communauté visible.",
+  "endOfResults": "Fin des résultats",
+  "tryDifferentSearch": "Essayez une autre expression ou un autre type.",
+  "searchPostsCommunitiesPeople": "Rechercher posts, communautés et personnes",
+  "loadingCommunities": "Chargement des communautés…",
+  "createPostTitle": "Créer un post",
+  "publishPost": "Publier le post",
+  "postPublishedTitle": "Post publié",
+  "postPublishedBody": "Votre post est en ligne dans c/{name}.",
+  "viewPostAction": "Voir le post",
+  "doneAction": "Terminé",
+  "chooseCommunityFirst": "Choisissez d'abord une communauté.",
+  "chooseCommunity": "Choisir une communauté",
+  "searchCommunitiesHint": "Rechercher des communautés",
+  "giveTitle": "Donnez un titre à votre post.",
+  "titleTooShort": "Le titre est trop court.",
+  "validHttpLink": "Saisissez un lien http ou https complet.",
+  "httpsLinkSecure": "Utilisez un lien HTTPS pour une connexion sécurisée.",
+  "wherePostGo": "Où publier ce post ?",
+  "whatSharing": "Que partagez-vous ?",
+  "markdownSupported": "Markdown est pris en charge.",
+  "urlOptionalLabel": "URL (optionnel)",
+  "titleLabel": "Titre",
+  "bodyMarkdownOptional": "Contenu (Markdown, optionnel)",
+  "whatPostAbout": "De quoi parle ce post ?",
+  "communityCannotChange": "La communauté ne peut pas être changée",
+  "markAsNsfw": "Marquer comme NSFW",
+  "sensitiveContentSubtitle": "Contenu sensible",
+  "aTitleRequired": "Un titre est requis.",
+  "editPostTitle": "Modifier le post",
+  "loginWelcomeBack": "Bon retour",
+  "loginUsernameLabel": "Nom d'utilisateur ou e-mail",
+  "loginPasswordLabel": "Mot de passe",
+  "loginEnterUsername": "Saisissez votre nom d'utilisateur ou e-mail.",
+  "loginEnterPassword": "Saisissez votre mot de passe.",
+  "showPassword": "Afficher le mot de passe",
+  "hidePassword": "Masquer le mot de passe",
+  "twoFactorCode": "Code à deux facteurs",
+  "useTwoFactor": "Utiliser un code à deux facteurs",
+  "hideTwoFactor": "Masquer le code à deux facteurs",
+  "loginTokenNote": "Votre jeton de session est stocké dans le stockage sécurisé Android. Les mots de passe ne sont jamais sauvegardés.",
+  "authSheetTitle": "Connectez-vous pour {action}",
+  "authSheetBody": "Vous pouvez continuer à naviguer anonymement sur {host}, mais cette action nécessite un compte.",
+  "onboardingChooseInstance": "Choisissez votre instance",
+  "onboardingTagline": "Un client Lemmy natif pour Android",
+  "onboardingFederated": "Lemmy est fédéré. Toute instance peut suivre des communautés du réseau.",
+  "onboardingPopular": "Instances populaires",
+  "onboardingAddress": "Adresse de l'instance",
+  "onboardingConnect": "Se connecter",
+  "onboardingCurrent": "Instance actuelle",
+  "onboardingUseDifferent": "Utiliser une autre instance",
+  "onboardingHttpsOnly": "HTTPS uniquement. Ni analytics ni télémétrie.",
+  "browseAnonymously": "Naviguer anonymement",
+  "recommendationLargeFederated": "Généraliste, grande et bien fédérée",
+  "recommendationGeneralCommunity": "Communauté généraliste",
+  "recommendationGeneralInstance": "Instance généraliste",
+  "recommendationSoftware": "Développement logiciel et technologie",
+  "urlErrEmpty": "Saisissez une adresse d'instance.",
+  "urlErrSpaces": "Les adresses d'instance ne peuvent pas contenir d'espaces.",
+  "urlErrInvalid": "Saisissez une adresse d'instance valide.",
+  "urlErrHttpsOnly": "Seules les instances HTTPS sont prises en charge pour une connexion sûre.",
+  "urlErrCredentials": "Les adresses d'instance ne peuvent pas inclure d'identifiants.",
+  "urlErrPathQuery": "Saisissez uniquement l'adresse de l'instance, sans chemin ni requête.",
+  "urlErrPath": "Saisissez uniquement l'adresse de l'instance, sans chemin.",
+  "urlErrDomain": "Saisissez un nom de domaine d'instance valide.",
+  "chatFindSomeone": "Trouver quelqu'un",
+  "chatFindToMessage": "Trouver quelqu'un à qui écrire",
+  "chatEmptyTitle": "Pas encore de messages",
+  "chatEmptyBody": "Les messages privés avec d'autres comptes Lemmy apparaîtront ici.",
+  "chatSignInBody": "Connectez-vous pour lire et envoyer des messages privés.",
+  "conversationRefresh": "Actualiser",
+  "noMessagesYet": "Pas encore de messages",
+  "inboxNoReplies": "Pas encore de réponses",
+  "inboxNoMentions": "Pas encore de mentions",
+  "inboxEmptyBody": "Quand quelqu'un vous répond, cela apparaîtra ici.",
+  "inboxDeletedMsg": "Notification supprimée",
+  "inboxDeletedMany": "{count} notifications supprimées",
+  "inboxDeleteQuestionOne": "Supprimer cette notification ?",
+  "inboxDeleteQuestionMany": "Supprimer {count} notifications ?",
+  "inboxDeleteBody": "Elles seront retirées de cet appareil et marquées comme lues. Lemmy n'offre pas de suppression côté serveur.",
+  "inboxCancelSelection": "Annuler la sélection",
+  "inboxDeleteSelected": "Supprimer la sélection",
+  "inboxSelectedCount": "{count} sélectionnée(s)",
+  "inboxMarkAllRead": "Tout marquer comme lu",
+  "inboxSignInBody": "Connectez-vous pour voir réponses et mentions.",
+  "profileViewPublic": "Voir mon profil public",
+  "profileViewPublicSubtitle": "Vos posts et commentaires vus par les autres",
+  "profileSavedSubtitle": "Posts et discussions gardés pour plus tard",
+  "profileInstancePrivacy": "Instance, compte et confidentialité",
+  "profileRefresh": "Actualiser le profil",
+  "profilePrivacyNote": "remmy ne stocke que votre jeton de session, dans le stockage sécurisé Android. Les mots de passe ne sont jamais sauvegardés et le contenu sensible est masqué par défaut (modifiable dans Paramètres → Contenu).",
+  "profileKeepBrowsing": "Vous pouvez continuer à naviguer anonymement.",
+  "savedEmptyTitle": "Aucun post enregistré",
+  "savedEmptyBody": "Touchez le signet d'un post pour le garder ici.",
+  "savedSignInTitle": "Connectez-vous pour voir vos posts enregistrés",
+  "userNoPosts": "Aucun post",
+  "userNoPostsBody": "Ce compte n'a aucun post visible.",
+  "userNoComments": "Aucun commentaire",
+  "userNoCommentsBody": "Ce compte n'a aucun commentaire visible.",
+  "userSendMessage": "Envoyer un message",
+  "userMessageAction": "Message",
+  "communitySearchPostsHint": "Rechercher posts, communautés et personnes",
+  "joinAction": "Rejoindre",
+  "joinedAction": "Rejoint",
+  "leaveAction": "Quitter",
+  "pendingAction": "En attente",
+  "favoriteAction": "Favori",
+  "unfavoriteAction": "Retirer des favoris",
+  "searchInCommunityTooltip": "Rechercher dans cette communauté",
+  "addFavoriteTooltip": "Ajouter aux favoris",
+  "removeFavoriteTooltip": "Retirer des favoris",
+  "signInToCommunityAction": "Connectez-vous pour chercher dans cette communauté.",
+  "watchExternally": "Regarder à l'extérieur",
+  "postMetaMembers": "membres",
+  "commentCountLabel": "commentaires",
+  "postsCountLabel": "posts",
+  "sortButtonLabel": "Trier : {sort}",
+  "@replyingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@joinedAgo": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "@postPublishedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@imageOnHost": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@imageAlt": {
+    "placeholders": {
+      "alt": {
+        "type": "String"
+      }
+    }
+  },
+  "@savedToPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "@inboxDeletedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@inboxDeleteQuestionMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@inboxSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@repliesHiddenTap": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@sortButtonLabel": {
+    "placeholders": {
+      "sort": {
+        "type": "String"
+      }
+    }
+  },
+  "@searchCommunityHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@authSheetTitle": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "@authSheetBody": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@timeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@timeMonthsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@timeYearsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errSignInRequired": "Connexion requise",
+  "errNoToken": "L'instance n'a pas renvoyé de jeton de session.",
+  "loadingProfile": "Chargement du profil…",
+  "loadingInbox": "Chargement de votre boîte…",
+  "loadingSaved": "Chargement des posts enregistrés…",
+  "loadingConversation": "Chargement de la conversation…",
+  "loadingMessages": "Chargement des messages…",
+  "signInPromptProfile": "Connectez-vous pour voter, commenter, publier, suivre des communautés et utiliser la boîte de réception.",
+  "signInSendMessages": "Connectez-vous pour envoyer des messages privés.",
+  "signInCreatePosts": "Connectez-vous pour créer des posts et lancer des discussions."
 }

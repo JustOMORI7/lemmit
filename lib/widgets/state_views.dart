@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_localizations.dart';
+
 import '../core/theme/app_colors.dart';
 
 class LoadingView extends StatelessWidget {
@@ -49,6 +51,7 @@ class ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -66,14 +69,14 @@ class ErrorView extends StatelessWidget {
               ),
         ),
         if (onRetry != null) ...[
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           OutlinedButton(
             onPressed: onRetry,
             style: OutlinedButton.styleFrom(
-              minimumSize: const Size(48, 38),
+              minimumSize: Size(48, 38),
               padding: const EdgeInsets.symmetric(horizontal: 18),
             ),
-            child: const Text('Try again'),
+            child: Text(l.tryAgain),
           ),
         ],
       ],
@@ -153,6 +156,7 @@ class LoadMoreError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       child: Row(
@@ -162,7 +166,7 @@ class LoadMoreError extends StatelessWidget {
             size: 18,
             color: context.colors.textMuted,
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8),
           Expanded(
             child: Text(
               message,
@@ -174,7 +178,7 @@ class LoadMoreError extends StatelessWidget {
           if (onRetry != null)
             TextButton(
               onPressed: onRetry,
-              child: const Text('Retry'),
+              child: Text(l.retryAction),
             ),
         ],
       ),

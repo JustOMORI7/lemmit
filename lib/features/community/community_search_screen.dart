@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
@@ -229,7 +231,9 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
 
   void _showError(Object error) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(ApiException.friendly(error))),
+      SnackBar(
+          content:
+              Text(friendlyLocalized(AppLocalizations.of(context), error))),
     );
   }
 
@@ -262,6 +266,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final session = context.watch<SessionController>();
     final policy = ContentPolicy.of(context);
     final posts = policy.visiblePosts(_posts);
@@ -282,7 +287,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
         top: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
+            constraints: BoxConstraints(maxWidth: 760),
             child: Column(
               children: [
                 Padding(
@@ -294,14 +299,14 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                     onChanged: _onQueryChanged,
                     onSubmitted: (_) => _runSearch(),
                     decoration: InputDecoration(
-                      hintText:
-                          'Search in c/${widget.community.community.name}…',
-                      prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                      hintText: l
+                          .searchCommunityHint(widget.community.community.name),
+                      prefixIcon: Icon(Icons.search_rounded, size: 20),
                       suffixIcon: _query.isEmpty
                           ? null
                           : IconButton(
-                              tooltip: 'Clear search',
-                              icon: const Icon(Icons.close_rounded, size: 18),
+                              tooltip: l.clearSearch,
+                              icon: Icon(Icons.close_rounded, size: 18),
                               onPressed: () {
                                 _search.clear();
                                 _onQueryChanged('');
@@ -323,9 +328,9 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                           padding: const EdgeInsets.only(right: 7),
                           child: ChoiceChip(
                             label: Text(switch (type) {
-                              SearchType.posts => 'Posts',
-                              SearchType.comments => 'Comments',
-                              _ => 'All',
+                              SearchType.posts => l.searchPosts,
+                              SearchType.comments => l.commentsHeader,
+                              _ => l.searchAll,
                             }),
                             selected: _type == type,
                             onSelected: (_) {
@@ -357,27 +362,28 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
     List<CommentView> comments,
     bool hasResults,
   ) {
+    final l = AppLocalizations.of(context);
     if (_loading) {
-      return const LoadingView(message: 'Searching…');
+      return LoadingView(message: l.searchingLabel);
     }
     if (_query.trim().isEmpty) {
-      return const EmptyView(
+      return EmptyView(
         icon: Icons.search_rounded,
-        title: 'Search this community',
-        message: 'Results are limited to this community only.',
+        title: l.searchThisCommunity,
+        message: l.resultsCommunityOnly,
       );
     }
     if (_error != null && !hasResults) {
       return ErrorView(
-        message: ApiException.friendly(_error!),
+        message: friendlyLocalized(AppLocalizations.of(context), _error!),
         onRetry: _runSearch,
       );
     }
     if (!hasResults) {
-      return const EmptyView(
+      return EmptyView(
         icon: Icons.search_off_rounded,
-        title: 'No matches',
-        message: 'Try a different phrase.',
+        title: l.noMatches,
+        message: l.tryDifferentPhrase,
       );
     }
     return RefreshIndicator(
@@ -393,7 +399,8 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
             if (_loadingMore) return const ListFooterLoading();
             if (_loadMoreError != null) {
               return LoadMoreError(
-                message: ApiException.friendly(_loadMoreError!),
+                message: friendlyLocalized(
+                    AppLocalizations.of(context), _loadMoreError!),
                 onRetry: _loadMore,
               );
             }
