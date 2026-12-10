@@ -274,6 +274,11 @@ class AppTheme {
         checkmarkColor: colors.accent,
       ),
       visualDensity: VisualDensity.standard,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: <TargetPlatform, PageTransitionsBuilder>{
+          TargetPlatform.android: ZoomPageTransitionsBuilder(),
+        },
+      ),
     );
   }
 

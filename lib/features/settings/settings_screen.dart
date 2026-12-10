@@ -671,7 +671,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       icon: Icons.info_outline_rounded,
                       title: 'remmy',
                       subtitle: 'A native Lemmy client for Android',
-                      trailing: const _StaticBadge(label: '1.0.0'),
+                      trailing: const _StaticBadge(label: '1.1.0'),
                       onTap: () => _showAbout(context),
                     ),
                     const Divider(height: 1),

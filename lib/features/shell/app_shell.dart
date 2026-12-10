@@ -148,26 +148,50 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         drawer: AppDrawer(session: session, onSelectTab: _selectTab),
         body: Stack(
           children: [
-            IndexedStack(
-              index: _index,
-              children: [
-                HomeScreen(
-                  onOpenMenu: () => _scaffoldKey.currentState?.openDrawer(),
-                  onOpenSearch: _openSearch,
-                ),
-                const DiscoverScreen(),
-                const CreatePostScreen(),
-                const ChatScreen(),
-                const InboxScreen(),
-              ],
-            ),
-            if (connectivity.offline)
-              const Positioned(
-                left: 16,
-                right: 16,
-                bottom: 12,
-                child: IgnorePointer(child: _OfflineBanner()),
+            TweenAnimationBuilder<double>(
+              key: ValueKey(_index),
+              tween: Tween<double>(begin: 0.6, end: 1),
+              duration: const Duration(milliseconds: 150),
+              curve: Curves.easeOut,
+              builder: (context, opacity, child) =>
+                  Opacity(opacity: opacity, child: child),
+              child: IndexedStack(
+                index: _index,
+                children: [
+                  HomeScreen(
+                    onOpenMenu: () => _scaffoldKey.currentState?.openDrawer(),
+                    onOpenSearch: _openSearch,
+                  ),
+                  const DiscoverScreen(),
+                  const CreatePostScreen(),
+                  const ChatScreen(),
+                  const InboxScreen(),
+                ],
               ),
+            ),
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 12,
+              child: IgnorePointer(
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween<double>(
+                    begin: connectivity.offline ? 0 : 1,
+                    end: connectivity.offline ? 1 : 0,
+                  ),
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOut,
+                  builder: (context, t, child) => Opacity(
+                    opacity: t,
+                    child: Transform.translate(
+                      offset: Offset(0, (1 - t) * 12),
+                      child: child,
+                    ),
+                  ),
+                  child: const _OfflineBanner(),
+                ),
+              ),
+            ),
           ],
         ),
         bottomNavigationBar: AppBottomNavigation(

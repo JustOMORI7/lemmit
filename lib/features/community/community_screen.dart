@@ -15,6 +15,7 @@ import '../../data/repositories/lemmy_repository.dart';
 import '../../widgets/avatars.dart';
 import '../../widgets/markdown_view.dart';
 import '../../widgets/nsfw_badge.dart';
+import '../../widgets/entrance_animation.dart';
 import '../../widgets/post_card.dart';
 import '../../widgets/sensitive_reveal.dart';
 import '../../widgets/state_views.dart';
@@ -363,47 +364,51 @@ class _CommunityScreenState extends State<CommunityScreen> {
         itemCount: posts.length,
         itemBuilder: (context, index) {
           final post = posts[index];
-          return PostCard(
-            key: ValueKey(post.post.id),
-            post: post,
-            session: session,
-            sensitiveBlur: policy.shouldBlurPost(post),
-            onOpen: () => _openPost(post),
-            onComments: () => _openPost(post),
-            onCommunityTap: () {},
-            onUserTap: () => _openUser(post),
-            onVote: (direction) async {
-              final allowed = await requireAuthentication(
-                context,
-                session,
-                action: 'vote on posts',
-              );
-              if (!allowed || !mounted) return;
-              try {
-                await feed.vote(post, direction);
-              } on Object catch (error) {
-                if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(ApiException.friendly(error))),
+          return EntranceAnimation(
+            key: ValueKey('entrance-${post.post.id}'),
+            index: index,
+            child: PostCard(
+              key: ValueKey(post.post.id),
+              post: post,
+              session: session,
+              sensitiveBlur: policy.shouldBlurPost(post),
+              onOpen: () => _openPost(post),
+              onComments: () => _openPost(post),
+              onCommunityTap: () {},
+              onUserTap: () => _openUser(post),
+              onVote: (direction) async {
+                final allowed = await requireAuthentication(
+                  context,
+                  session,
+                  action: 'vote on posts',
                 );
-              }
-            },
-            onSave: () async {
-              final allowed = await requireAuthentication(
-                context,
-                session,
-                action: 'save posts',
-              );
-              if (!allowed || !mounted) return;
-              try {
-                await feed.toggleSave(post);
-              } on Object catch (error) {
-                if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(ApiException.friendly(error))),
+                if (!allowed || !mounted) return;
+                try {
+                  await feed.vote(post, direction);
+                } on Object catch (error) {
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(ApiException.friendly(error))),
+                  );
+                }
+              },
+              onSave: () async {
+                final allowed = await requireAuthentication(
+                  context,
+                  session,
+                  action: 'save posts',
                 );
-              }
-            },
+                if (!allowed || !mounted) return;
+                try {
+                  await feed.toggleSave(post);
+                } on Object catch (error) {
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(ApiException.friendly(error))),
+                  );
+                }
+              },
+            ),
           );
         },
       ),

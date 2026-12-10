@@ -89,10 +89,15 @@ class _NavItem extends StatelessWidget {
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  Icon(
-                    selected ? destination.selectedIcon : destination.icon,
-                    size: 23,
-                    color: color,
+                  AnimatedScale(
+                    scale: selected ? 1.12 : 1,
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOutBack,
+                    child: Icon(
+                      selected ? destination.selectedIcon : destination.icon,
+                      size: 23,
+                      color: color,
+                    ),
                   ),
                   if (destination.badgeCount > 0)
                     Positioned(
@@ -104,14 +109,17 @@ class _NavItem extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 2),
-            Text(
-              destination.label,
-              maxLines: 1,
+            AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 160),
               style: TextStyle(
                 color: color,
                 fontSize: 10,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 height: 1.1,
+              ),
+              child: Text(
+                destination.label,
+                maxLines: 1,
               ),
             ),
           ],

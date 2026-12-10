@@ -92,7 +92,13 @@ class RemmyApp extends StatelessWidget {
                 value: overlay,
                 child: MediaQuery(
                   data: media.copyWith(textScaler: settings.textScaler),
-                  child: child ?? const SizedBox.shrink(),
+                  // Smoothly lerp colors when the user switches themes.
+                  child: AnimatedTheme(
+                    data: theme,
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeInOut,
+                    child: child ?? const SizedBox.shrink(),
+                  ),
                 ),
               );
             },

@@ -33,33 +33,57 @@ class VotePill extends StatelessWidget {
             child: _VoteButton(
               semanticLabel: 'Upvote',
               onTap: enabled ? () => onVote(1) : null,
-              child: Icon(
-                Icons.arrow_upward_rounded,
-                size: compact ? 18 : 19,
-                color: upColor,
+              child: AnimatedScale(
+                scale: myVote == 1 ? 1.18 : 1,
+                duration: const Duration(milliseconds: 160),
+                curve: Curves.easeOutBack,
+                child: Icon(
+                  Icons.arrow_upward_rounded,
+                  size: compact ? 18 : 19,
+                  color: upColor,
+                ),
               ),
             ),
           ),
-          Text(
-            RelativeTime.compactCount(score),
-            style: TextStyle(
-              color: myVote == 0
-                  ? context.colors.textSecondary
-                  : myVote == 1
-                      ? context.colors.accent
-                      : context.colors.downvote,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 160),
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.25),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              ),
+            ),
+            child: Text(
+              RelativeTime.compactCount(score),
+              key: ValueKey(score),
+              style: TextStyle(
+                color: myVote == 0
+                    ? context.colors.textSecondary
+                    : myVote == 1
+                        ? context.colors.accent
+                        : context.colors.downvote,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           Expanded(
             child: _VoteButton(
               semanticLabel: 'Downvote',
               onTap: enabled ? () => onVote(-1) : null,
-              child: Icon(
-                Icons.arrow_downward_rounded,
-                size: compact ? 18 : 19,
-                color: downColor,
+              child: AnimatedScale(
+                scale: myVote == -1 ? 1.18 : 1,
+                duration: const Duration(milliseconds: 160),
+                curve: Curves.easeOutBack,
+                child: Icon(
+                  Icons.arrow_downward_rounded,
+                  size: compact ? 18 : 19,
+                  color: downColor,
+                ),
               ),
             ),
           ),
@@ -146,10 +170,19 @@ class IconActionPill extends StatelessWidget {
       onTap: onTap,
       semanticLabel: semanticLabel ?? tooltip,
       child: Center(
-        child: Icon(
-          icon,
-          size: 18,
-          color: active ? context.colors.accent : context.colors.textSecondary,
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 160),
+          transitionBuilder: (child, animation) => ScaleTransition(
+            scale: animation,
+            child: FadeTransition(opacity: animation, child: child),
+          ),
+          child: Icon(
+            icon,
+            key: ValueKey(icon),
+            size: 18,
+            color:
+                active ? context.colors.accent : context.colors.textSecondary,
+          ),
         ),
       ),
     );

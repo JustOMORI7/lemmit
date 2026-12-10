@@ -1190,86 +1190,104 @@ class _CommentTile extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (collapsed)
-                    Padding(
-                      padding:
-                          const EdgeInsets.only(left: 31, top: 6, bottom: 4),
-                      child: Text(
-                        node.children.isEmpty
-                            ? 'Comment hidden · tap to expand'
-                            : '${node.children.length} ${node.children.length == 1 ? 'reply' : 'replies'} hidden · tap to expand',
-                        style: TextStyle(
-                          color: context.colors.textFaint,
-                          fontSize: 11,
-                          fontStyle: FontStyle.italic,
-                        ),
-                      ),
-                    )
-                  else ...[
-                    Padding(
-                      padding: const EdgeInsets.only(left: 31, top: 5),
-                      child: removed
-                          ? Text(
-                              '[removed by moderator]',
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeInOutCubic,
+                    alignment: Alignment.topCenter,
+                    child: collapsed
+                        ? Padding(
+                            key: const ValueKey('collapsed'),
+                            padding: const EdgeInsets.only(
+                              left: 31,
+                              top: 6,
+                              bottom: 4,
+                            ),
+                            child: Text(
+                              node.children.isEmpty
+                                  ? 'Comment hidden · tap to expand'
+                                  : '${node.children.length} ${node.children.length == 1 ? 'reply' : 'replies'} hidden · tap to expand',
                               style: TextStyle(
                                 color: context.colors.textFaint,
-                                fontSize: 12,
+                                fontSize: 11,
                                 fontStyle: FontStyle.italic,
                               ),
-                            )
-                          : MarkdownView(
-                              data: comment.content,
-                              instanceBase: instanceBase,
-                              compact: true,
                             ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 26, top: 2),
-                      child: Row(
-                        children: [
-                          _VoteIcon(
-                            icon: Icons.arrow_upward_rounded,
-                            color: view.myVote == 1
-                                ? context.colors.accent
-                                : context.colors.textSecondary,
-                            onTap: () => onVote(1),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 5),
-                            child: Text(
-                              RelativeTime.compactCount(view.counts.score),
-                              style: TextStyle(
-                                color: scoreColor,
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
+                          )
+                        : Column(
+                            key: const ValueKey('expanded'),
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding:
+                                    const EdgeInsets.only(left: 31, top: 5),
+                                child: removed
+                                    ? Text(
+                                        '[removed by moderator]',
+                                        style: TextStyle(
+                                          color: context.colors.textFaint,
+                                          fontSize: 12,
+                                          fontStyle: FontStyle.italic,
+                                        ),
+                                      )
+                                    : MarkdownView(
+                                        data: comment.content,
+                                        instanceBase: instanceBase,
+                                        compact: true,
+                                      ),
                               ),
-                            ),
+                              Padding(
+                                padding:
+                                    const EdgeInsets.only(left: 26, top: 2),
+                                child: Row(
+                                  children: [
+                                    _VoteIcon(
+                                      icon: Icons.arrow_upward_rounded,
+                                      color: view.myVote == 1
+                                          ? context.colors.accent
+                                          : context.colors.textSecondary,
+                                      onTap: () => onVote(1),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 5),
+                                      child: Text(
+                                        RelativeTime.compactCount(
+                                            view.counts.score),
+                                        style: TextStyle(
+                                          color: scoreColor,
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                    _VoteIcon(
+                                      icon: Icons.arrow_downward_rounded,
+                                      color: view.myVote == -1
+                                          ? context.colors.downvote
+                                          : context.colors.textSecondary,
+                                      onTap: () => onVote(-1),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    _CommentAction(
+                                      icon: Icons.reply_rounded,
+                                      label: 'Reply',
+                                      onTap: onReply,
+                                    ),
+                                    _CommentAction(
+                                      icon: view.saved
+                                          ? Icons.bookmark_rounded
+                                          : Icons.bookmark_border_rounded,
+                                      label: view.saved ? 'Saved' : 'Save',
+                                      active: view.saved,
+                                      onTap: onSave,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                          _VoteIcon(
-                            icon: Icons.arrow_downward_rounded,
-                            color: view.myVote == -1
-                                ? context.colors.downvote
-                                : context.colors.textSecondary,
-                            onTap: () => onVote(-1),
-                          ),
-                          const SizedBox(width: 8),
-                          _CommentAction(
-                            icon: Icons.reply_rounded,
-                            label: 'Reply',
-                            onTap: onReply,
-                          ),
-                          _CommentAction(
-                            icon: view.saved
-                                ? Icons.bookmark_rounded
-                                : Icons.bookmark_border_rounded,
-                            label: view.saved ? 'Saved' : 'Save',
-                            active: view.saved,
-                            onTap: onSave,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                  ),
                 ],
               ),
             ),

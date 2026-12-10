@@ -9,6 +9,7 @@ import '../../core/utils/haptics.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/post.dart';
 import '../../data/repositories/lemmy_repository.dart';
+import '../../widgets/entrance_animation.dart';
 import '../../widgets/post_card.dart';
 import '../../widgets/state_views.dart';
 import '../auth/auth_gate.dart';
@@ -265,17 +266,21 @@ class HomeScreenState extends State<HomeScreen>
                 return _FeedFooter(controller: _controller);
               }
               final post = posts[index];
-              return PostCard(
-                key: ValueKey(post.post.id),
-                post: post,
-                session: context.read<SessionController>(),
-                sensitiveBlur: policy.shouldBlurPost(post),
-                onOpen: () => _openPost(post),
-                onComments: () => _openPost(post),
-                onCommunityTap: () => _openCommunity(post),
-                onUserTap: () => _openUser(post),
-                onVote: (direction) => _vote(post, direction),
-                onSave: () => _save(post),
+              return EntranceAnimation(
+                key: ValueKey('entrance-${post.post.id}'),
+                index: index,
+                child: PostCard(
+                  key: ValueKey(post.post.id),
+                  post: post,
+                  session: context.read<SessionController>(),
+                  sensitiveBlur: policy.shouldBlurPost(post),
+                  onOpen: () => _openPost(post),
+                  onComments: () => _openPost(post),
+                  onCommunityTap: () => _openCommunity(post),
+                  onUserTap: () => _openUser(post),
+                  onVote: (direction) => _vote(post, direction),
+                  onSave: () => _save(post),
+                ),
               );
             },
           ),
