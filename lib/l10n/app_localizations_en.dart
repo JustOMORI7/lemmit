@@ -1529,4 +1529,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sortPosts => 'Sort posts';
+
+  @override
+  String get rules => 'Rules';
 }

@@ -16,6 +16,7 @@ import '../../data/models/person.dart';
 import '../../data/models/post.dart';
 import '../../data/repositories/lemmy_repository.dart';
 import '../../widgets/avatars.dart';
+import '../../widgets/expandable_markdown.dart';
 import '../../widgets/markdown_view.dart';
 import '../../widgets/post_card.dart';
 import '../../widgets/state_views.dart';
@@ -622,8 +623,8 @@ class _UserHeader extends StatelessWidget {
           ),
           if (bio.isNotEmpty) ...[
             SizedBox(height: 14),
-            Text(
-              bio,
+            ExpandablePlainText(
+              text: bio,
               style: TextStyle(
                 color: context.colors.textSecondary,
                 fontSize: 12.5,

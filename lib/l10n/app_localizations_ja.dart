@@ -1486,4 +1486,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sortPosts => '投稿を並び替え';
+
+  @override
+  String get rules => 'ルール';
 }

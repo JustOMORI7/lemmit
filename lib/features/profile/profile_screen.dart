@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/relative_time.dart';
 import '../../data/models/site.dart';
 import '../../widgets/avatars.dart';
+import '../../widgets/expandable_markdown.dart';
 import '../auth/login_screen.dart';
 import '../saved/saved_posts_screen.dart';
 import 'user_profile_screen.dart';
@@ -298,8 +299,8 @@ class _ProfileCard extends StatelessWidget {
           ),
           if ((person.bio ?? '').trim().isNotEmpty) ...[
             SizedBox(height: 14),
-            Text(
-              person.bio!.trim(),
+            ExpandablePlainText(
+              text: person.bio!.trim(),
               style: TextStyle(
                 color: context.colors.textSecondary,
                 fontSize: 12.5,

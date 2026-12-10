@@ -620,5 +620,6 @@
   "signInCreatePosts": "Connectez-vous pour créer des posts et lancer des discussions.",
   "showMore": "Afficher plus",
   "commentOptions": "Options du commentaire",
-  "sortPosts": "Trier les posts"
+  "sortPosts": "Trier les posts",
+  "rules": "Règles"
 }

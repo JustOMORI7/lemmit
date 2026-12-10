@@ -2944,6 +2944,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sort posts'**
   String get sortPosts;
+
+  /// No description provided for @rules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get rules;
 }
 
 class _AppLocalizationsDelegate

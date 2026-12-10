@@ -1553,4 +1553,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sortPosts => 'Trier les posts';
+
+  @override
+  String get rules => 'Règles';
 }

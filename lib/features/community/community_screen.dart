@@ -16,7 +16,7 @@ import '../../data/models/enums.dart';
 import '../../data/models/post.dart';
 import '../../data/repositories/lemmy_repository.dart';
 import '../../widgets/avatars.dart';
-import '../../widgets/markdown_view.dart';
+import '../../widgets/expandable_markdown.dart';
 import '../../widgets/nsfw_badge.dart';
 import '../../widgets/entrance_animation.dart';
 import '../../widgets/post_card.dart';
@@ -550,6 +550,7 @@ class _CommunityHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final description = community.community.description?.trim() ?? '';
+    final rules = community.community.rules?.trim() ?? '';
     final subscribed = community.isSubscribed;
 
     return Column(
@@ -673,12 +674,31 @@ class _CommunityHeader extends StatelessWidget {
         if (description.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-            child: MarkdownView(
-              data: description,
+            child: ExpandableMarkdown(
+              markdown: description,
               instanceBase: '',
-              compact: true,
             ),
           ),
+        if (rules.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Text(
+              l.rules,
+              style: TextStyle(
+                color: context.colors.textPrimary,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+            child: ExpandableMarkdown(
+              markdown: rules,
+              instanceBase: '',
+            ),
+          ),
+        ],
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
           child: Wrap(

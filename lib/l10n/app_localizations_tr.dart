@@ -1534,4 +1534,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sortPosts => 'Gönderileri sırala';
+
+  @override
+  String get rules => 'Kurallar';
 }

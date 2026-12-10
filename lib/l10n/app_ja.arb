@@ -620,5 +620,6 @@
   "signInCreatePosts": "投稿を作成し新しいディスカッションを始めるにはサインインしてください。",
   "showMore": "もっと表示",
   "commentOptions": "コメントオプション",
-  "sortPosts": "投稿を並び替え"
+  "sortPosts": "投稿を並び替え",
+  "rules": "ルール"
 }

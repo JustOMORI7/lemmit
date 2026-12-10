@@ -7,6 +7,7 @@ class Community {
     required this.name,
     required this.title,
     this.description,
+    this.rules,
     this.icon,
     this.banner,
     this.isNsfw = false,
@@ -19,6 +20,7 @@ class Community {
   final String name;
   final String title;
   final String? description;
+  final String? rules;
   final String? icon;
   final String? banner;
   final bool isNsfw;
@@ -39,6 +41,7 @@ class Community {
       name: jsonStringOr(json['name'], 'unknown'),
       title: jsonStringOr(json['title'], jsonStringOr(json['name'], 'unknown')),
       description: _nonEmpty(jsonString(json['description'])),
+      rules: _nonEmpty(jsonString(json['rules'])),
       icon: _nonEmpty(jsonString(json['icon'])),
       banner: _nonEmpty(jsonString(json['banner'])),
       isNsfw: jsonBool(json['nsfw']),

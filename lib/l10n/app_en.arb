@@ -620,5 +620,6 @@
   "signInCreatePosts": "Sign in to create posts and start new discussions.",
   "showMore": "Show more",
   "commentOptions": "Comment options",
-  "sortPosts": "Sort posts"
+  "sortPosts": "Sort posts",
+  "rules": "Rules"
 }

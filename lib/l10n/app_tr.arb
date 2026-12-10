@@ -620,5 +620,6 @@
   "signInCreatePosts": "Gönderi oluşturmak ve yeni tartışmalar başlatmak için giriş yapın.",
   "showMore": "Daha fazla göster",
   "commentOptions": "Yorum seçenekleri",
-  "sortPosts": "Gönderileri sırala"
+  "sortPosts": "Gönderileri sırala",
+  "rules": "Kurallar"
 }
