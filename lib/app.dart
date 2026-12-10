@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:dynamic_color/dynamic_color.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -70,39 +71,49 @@ class RemmyApp extends StatelessWidget {
       child: ListenableBuilder(
         listenable: settings,
         builder: (context, _) {
-          final theme = settings.theme;
-          return MaterialApp(
-            title: 'remmy',
-            debugShowCheckedModeBanner: false,
-            theme: theme,
-            darkTheme: theme,
-            themeMode: settings.isLight ? ThemeMode.light : ThemeMode.dark,
-            builder: (context, child) {
-              final media = MediaQuery.of(context);
-              final overlay = (settings.isLight
-                      ? SystemUiOverlayStyle.dark
-                      : SystemUiOverlayStyle.light)
-                  .copyWith(
-                statusBarColor: Colors.transparent,
-                systemNavigationBarColor: theme.scaffoldBackgroundColor,
-                systemNavigationBarIconBrightness:
-                    settings.isLight ? Brightness.dark : Brightness.light,
-              );
-              return AnnotatedRegion<SystemUiOverlayStyle>(
-                value: overlay,
-                child: MediaQuery(
-                  data: media.copyWith(textScaler: settings.textScaler),
-                  // Smoothly lerp colors when the user switches themes.
-                  child: AnimatedTheme(
-                    data: theme,
-                    duration: const Duration(milliseconds: 250),
-                    curve: Curves.easeInOut,
-                    child: child ?? const SizedBox.shrink(),
-                  ),
-                ),
+          return DynamicColorBuilder(
+            builder: (lightDynamic, darkDynamic) {
+              settings.setDynamicSchemes(lightDynamic, darkDynamic);
+              final platformBrightness =
+                  MediaQuery.platformBrightnessOf(context);
+              final effective =
+                  settings.effectiveBrightness(platformBrightness);
+              final isLight = effective == Brightness.light;
+              final theme = settings.themeFor(platformBrightness);
+              return MaterialApp(
+                title: 'remmy',
+                debugShowCheckedModeBanner: false,
+                theme: theme,
+                darkTheme: theme,
+                themeMode: isLight ? ThemeMode.light : ThemeMode.dark,
+                builder: (context, child) {
+                  final media = MediaQuery.of(context);
+                  final overlay = (isLight
+                          ? SystemUiOverlayStyle.dark
+                          : SystemUiOverlayStyle.light)
+                      .copyWith(
+                    statusBarColor: Colors.transparent,
+                    systemNavigationBarColor: theme.scaffoldBackgroundColor,
+                    systemNavigationBarIconBrightness:
+                        isLight ? Brightness.dark : Brightness.light,
+                  );
+                  return AnnotatedRegion<SystemUiOverlayStyle>(
+                    value: overlay,
+                    child: MediaQuery(
+                      data: media.copyWith(textScaler: settings.textScaler),
+                      // Smoothly lerp colors when the user switches themes.
+                      child: AnimatedTheme(
+                        data: theme,
+                        duration: const Duration(milliseconds: 250),
+                        curve: Curves.easeInOut,
+                        child: child ?? const SizedBox.shrink(),
+                      ),
+                    ),
+                  );
+                },
+                home: const _RootGate(),
               );
             },
-            home: const _RootGate(),
           );
         },
       ),

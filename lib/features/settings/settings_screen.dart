@@ -432,7 +432,8 @@ Future<void> _pickTheme(
     context: context,
     isScrollControlled: true,
     backgroundColor: context.colors.surface,
-    builder: (context) => _ThemeSheet(current: settings.themeId),
+    builder: (context) =>
+        _ThemeSheet(current: settings.themeId, settings: settings),
   );
   if (selected != null) await settings.setTheme(selected);
 }
@@ -1100,9 +1101,10 @@ class _ThemeSwatch extends StatelessWidget {
 }
 
 class _ThemeSheet extends StatelessWidget {
-  const _ThemeSheet({required this.current});
+  const _ThemeSheet({required this.current, required this.settings});
 
   final RemmyThemeId current;
+  final SettingsController settings;
 
   @override
   Widget build(BuildContext context) {
@@ -1126,9 +1128,28 @@ class _ThemeSheet extends StatelessWidget {
               shrinkWrap: true,
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               children: [
-                for (final theme in RemmyThemeId.values)
+                const _SheetGroupLabel('Remmy themes'),
+                for (final theme in RemmyThemeId.values.where(
+                  (t) =>
+                      t != RemmyThemeId.materialLight &&
+                      t != RemmyThemeId.materialDark &&
+                      t != RemmyThemeId.dynamicSystem,
+                ))
                   _ThemeOption(
                     theme: theme,
+                    colors: settings.previewColors(theme),
+                    selected: theme == current,
+                    onTap: () => Navigator.pop(context, theme),
+                  ),
+                const _SheetGroupLabel('Material 3'),
+                for (final theme in [
+                  RemmyThemeId.materialLight,
+                  RemmyThemeId.materialDark,
+                  RemmyThemeId.dynamicSystem,
+                ])
+                  _ThemeOption(
+                    theme: theme,
+                    colors: settings.previewColors(theme),
                     selected: theme == current,
                     onTap: () => Navigator.pop(context, theme),
                   ),
@@ -1141,20 +1162,44 @@ class _ThemeSheet extends StatelessWidget {
   }
 }
 
+class _SheetGroupLabel extends StatelessWidget {
+  const _SheetGroupLabel(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 6, 4, 10),
+      child: Text(
+        label.toUpperCase(),
+        style: TextStyle(
+          color: context.colors.textFaint,
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.8,
+        ),
+      ),
+    );
+  }
+}
+
 class _ThemeOption extends StatelessWidget {
   const _ThemeOption({
     required this.theme,
+    required this.colors,
     required this.selected,
     required this.onTap,
   });
 
   final RemmyThemeId theme;
+  final RemmyColors colors;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final palette = RemmyColors.base(theme);
+    final palette = colors;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(

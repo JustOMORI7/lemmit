@@ -48,6 +48,96 @@ class SettingsController extends ChangeNotifier {
 
   SharedPreferences? _prefs;
   AppSettings _settings = const AppSettings();
+  ColorScheme? _dynamicLight;
+  ColorScheme? _dynamicDark;
+
+  bool get hasDynamicColor => _dynamicLight != null || _dynamicDark != null;
+
+  void setDynamicSchemes(ColorScheme? light, ColorScheme? dark) {
+    _dynamicLight = light;
+    _dynamicDark = dark;
+  }
+
+  Color _seedFor(Brightness brightness) {
+    final override = _settings.accent.color;
+    if (override != null) return override;
+    return brightness == Brightness.light
+        ? const Color(0xFF6750A4)
+        : const Color(0xFFD0BCFF);
+  }
+
+  /// Resolves the active palette for a given platform brightness, covering
+  /// the built-in palettes, seed-generated Material schemes, and system
+  /// dynamic color.
+  RemmyColors colorsFor(Brightness platformBrightness) {
+    final id = _settings.themeId;
+    switch (id) {
+      case RemmyThemeId.materialLight:
+        return RemmyColors.fromSeed(
+          _seedFor(Brightness.light),
+          Brightness.light,
+          id,
+        );
+      case RemmyThemeId.materialDark:
+        return RemmyColors.fromSeed(
+          _seedFor(Brightness.dark),
+          Brightness.dark,
+          id,
+        );
+      case RemmyThemeId.dynamicSystem:
+        final scheme = platformBrightness == Brightness.light
+            ? (_dynamicLight ?? _dynamicDark)
+            : (_dynamicDark ?? _dynamicLight);
+        if (scheme != null) return RemmyColors.fromColorScheme(scheme, id);
+        return RemmyColors.fromSeed(
+          _seedFor(platformBrightness),
+          platformBrightness,
+          id,
+        );
+      default:
+        return colors;
+    }
+  }
+
+  Brightness effectiveBrightness(Brightness platformBrightness) {
+    return switch (_settings.themeId) {
+      RemmyThemeId.paper || RemmyThemeId.materialLight => Brightness.light,
+      RemmyThemeId.dynamicSystem => platformBrightness,
+      _ => Brightness.dark,
+    };
+  }
+
+  ThemeData themeFor(Brightness platformBrightness) =>
+      AppTheme.build(colorsFor(platformBrightness));
+
+  /// Preview palette for the theme picker (no side effects).
+  RemmyColors previewColors(RemmyThemeId id) {
+    switch (id) {
+      case RemmyThemeId.materialLight:
+        return RemmyColors.fromSeed(
+          _settings.accent.color ?? const Color(0xFF6750A4),
+          Brightness.light,
+          id,
+        );
+      case RemmyThemeId.materialDark:
+        return RemmyColors.fromSeed(
+          _settings.accent.color ?? const Color(0xFFD0BCFF),
+          Brightness.dark,
+          id,
+        );
+      case RemmyThemeId.dynamicSystem:
+        final scheme = _dynamicDark ?? _dynamicLight;
+        if (scheme != null) return RemmyColors.fromColorScheme(scheme, id);
+        return RemmyColors.fromSeed(
+          _settings.accent.color ?? const Color(0xFF6750A4),
+          Brightness.light,
+          id,
+        );
+      default:
+        return RemmyColors.resolve(id, _settings.accent);
+    }
+  }
+
   bool _loaded = false;
 
   AppSettings get settings => _settings;

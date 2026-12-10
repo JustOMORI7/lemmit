@@ -9,7 +9,13 @@ enum RemmyThemeId {
   amoled('AMOLED', 'True black for OLED panels'),
   forest('Forest', 'Muted green dark theme'),
   rose('Rosé', 'Soft pink dark theme'),
-  paper('Paper', 'Warm light theme');
+  paper('Paper', 'Warm light theme'),
+  materialLight('Material Light', 'Material 3 light scheme from your accent'),
+  materialDark('Material Dark', 'Material 3 dark scheme from your accent'),
+  dynamicSystem(
+    'Material You',
+    'Colors from your wallpaper (Android 12+)',
+  );
 
   const RemmyThemeId(this.label, this.description);
 
@@ -96,7 +102,51 @@ class RemmyColors extends ThemeExtension<RemmyColors> {
         RemmyThemeId.forest => _forest,
         RemmyThemeId.rose => _rose,
         RemmyThemeId.paper => _paper,
+        RemmyThemeId.materialLight => fromSeed(const Color(0xFF6750A4),
+            Brightness.light, RemmyThemeId.materialLight),
+        RemmyThemeId.materialDark => fromSeed(const Color(0xFFD0BCFF),
+            Brightness.dark, RemmyThemeId.materialDark),
+        RemmyThemeId.dynamicSystem => fromSeed(const Color(0xFF6750A4),
+            Brightness.light, RemmyThemeId.dynamicSystem),
       };
+
+  /// Builds a palette from a full Material 3 [ColorScheme] (seed-generated
+  /// or system dynamic). This is what makes the Material themes use real
+  /// Material component colors rather than just a swapped accent.
+  static RemmyColors fromColorScheme(ColorScheme scheme, RemmyThemeId id) {
+    final light = scheme.brightness == Brightness.light;
+    return RemmyColors(
+      id: id,
+      brightness: scheme.brightness,
+      background: scheme.surface,
+      surface: scheme.surfaceContainerLow,
+      surfaceRaised: scheme.surfaceContainerHigh,
+      surfaceHigh: scheme.surfaceContainerHighest,
+      border: scheme.outlineVariant,
+      borderStrong: scheme.outline,
+      textPrimary: scheme.onSurface,
+      textSecondary: scheme.onSurfaceVariant,
+      textMuted: scheme.onSurfaceVariant.withValues(alpha: light ? 0.85 : 0.8),
+      textFaint: scheme.onSurfaceVariant.withValues(alpha: 0.6),
+      accent: scheme.primary,
+      accentBright: scheme.primaryContainer,
+      onAccent: scheme.onPrimary,
+      downvote: scheme.tertiary,
+      overlay: scheme.scrim.withValues(alpha: 0.8),
+      nsfw: scheme.error,
+    );
+  }
+
+  /// A Material 3 palette generated from [seed] via the standard M3
+  /// tonal-palette algorithm.
+  static RemmyColors fromSeed(
+      Color seed, Brightness brightness, RemmyThemeId id) {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: seed,
+      brightness: brightness,
+    );
+    return fromColorScheme(scheme, id);
+  }
 
   /// Resolves a base theme plus an optional user accent.
   static RemmyColors resolve(RemmyThemeId id, RemmyAccent accent) {

@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remmy/core/content/content_policy.dart';
 import 'package:remmy/core/settings/app_settings.dart';
@@ -149,6 +150,35 @@ void main() {
       expect(reloaded.postSwipeLeftHeavy, SwipeAction.upvote);
       expect(reloaded.swipeLightPercent, 15);
       expect(reloaded.swipeHeavyPercent, 65);
+    });
+
+    test('material themes resolve to real Material 3 schemes', () async {
+      final controller = SettingsController();
+      await controller.load();
+
+      await controller.setTheme(RemmyThemeId.materialDark);
+      expect(controller.colorsFor(Brightness.dark).brightness, Brightness.dark);
+      expect(
+          controller.colorsFor(Brightness.dark).id, RemmyThemeId.materialDark);
+      expect(controller.effectiveBrightness(Brightness.light), Brightness.dark);
+
+      await controller.setTheme(RemmyThemeId.materialLight);
+      expect(
+          controller.colorsFor(Brightness.dark).brightness, Brightness.light);
+      expect(controller.effectiveBrightness(Brightness.dark), Brightness.light);
+
+      // Dynamic falls back to a seed scheme when the system provides none,
+      // and follows platform brightness.
+      await controller.setTheme(RemmyThemeId.dynamicSystem);
+      expect(
+          controller.effectiveBrightness(Brightness.light), Brightness.light);
+      expect(controller.effectiveBrightness(Brightness.dark), Brightness.dark);
+      expect(controller.colorsFor(Brightness.dark).brightness, Brightness.dark);
+
+      // Regular presets stay untouched.
+      await controller.setTheme(RemmyThemeId.ember);
+      expect(controller.colorsFor(Brightness.light).background,
+          const Color(0xFF0E1113));
     });
 
     test('font scale is clamped to a safe range', () async {

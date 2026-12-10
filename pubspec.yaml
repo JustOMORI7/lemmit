@@ -23,6 +23,7 @@ dependencies:
   unifiedpush: ^6.2.1
   flutter_local_notifications: ^23.0.4
   workmanager: ^0.10.10
+  dynamic_color: ^2.1.0
 
 dev_dependencies:
   flutter_test:
