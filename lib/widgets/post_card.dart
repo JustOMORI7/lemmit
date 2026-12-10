@@ -182,58 +182,131 @@ class PostCard extends StatelessWidget {
         InkWell(
           onTap: onOpen,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        post.post.name,
-                        maxLines: compact ? 2 : 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: context.colors.textPrimary,
-                          fontSize: 16.5,
-                          fontWeight: FontWeight.w700,
-                          height: 1.28,
-                          letterSpacing: -0.1,
+            padding: EdgeInsets.fromLTRB(16, compact ? 2 : 4, 16, 0),
+            child: compact
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    post.post.name,
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: context.colors.textPrimary,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.25,
+                                      letterSpacing: -0.1,
+                                    ),
+                                  ),
+                                ),
+                                if (post.isNsfw) ...[
+                                  const SizedBox(width: 8),
+                                  const Padding(
+                                    padding: EdgeInsets.only(top: 2),
+                                    child: NsfwBadge(),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            if (bodyPreview.isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                bodyPreview,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: context.colors.textSecondary,
+                                  fontSize: 12.5,
+                                  height: 1.35,
+                                ),
+                              ),
+                            ],
+                            if (imageUrl == null &&
+                                post.externalHost != null) ...[
+                              const SizedBox(height: 6),
+                              _LinkChip(host: post.externalHost!),
+                            ],
+                          ],
                         ),
                       ),
-                    ),
-                    if (post.isNsfw) ...[
-                      const SizedBox(width: 8),
-                      const Padding(
-                        padding: EdgeInsets.only(top: 3),
-                        child: NsfwBadge(),
-                      ),
+                      if (imageUrl != null) ...[
+                        const SizedBox(width: 12),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: SizedBox(
+                            width: 92,
+                            child: PostMedia(
+                              imageUrl: imageUrl,
+                              aspectRatio: 4 / 3,
+                              altText: post.post.altText,
+                              blurred: settings?.blurMedia ?? false,
+                              onTap: onOpen,
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
-                ),
-                if (bodyPreview.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    bodyPreview,
-                    maxLines: compact ? 2 : 4,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: context.colors.textSecondary,
-                      fontSize: 13,
-                      height: 1.42,
-                    ),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              post.post.name,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: context.colors.textPrimary,
+                                fontSize: 16.5,
+                                fontWeight: FontWeight.w700,
+                                height: 1.28,
+                                letterSpacing: -0.1,
+                              ),
+                            ),
+                          ),
+                          if (post.isNsfw) ...[
+                            const SizedBox(width: 8),
+                            const Padding(
+                              padding: EdgeInsets.only(top: 3),
+                              child: NsfwBadge(),
+                            ),
+                          ],
+                        ],
+                      ),
+                      if (bodyPreview.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          bodyPreview,
+                          maxLines: 4,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: context.colors.textSecondary,
+                            fontSize: 13,
+                            height: 1.42,
+                          ),
+                        ),
+                      ],
+                      if (imageUrl == null && post.externalHost != null) ...[
+                        const SizedBox(height: 8),
+                        _LinkChip(host: post.externalHost!),
+                      ],
+                    ],
                   ),
-                ],
-                if (imageUrl == null && post.externalHost != null) ...[
-                  const SizedBox(height: 8),
-                  _LinkChip(host: post.externalHost!),
-                ],
-              ],
-            ),
           ),
         ),
-        if (imageUrl != null) ...[
+        if (imageUrl != null && !compact) ...[
           const SizedBox(height: 10),
           PostMedia(
             imageUrl: imageUrl,
@@ -244,7 +317,8 @@ class PostCard extends StatelessWidget {
           ),
         ],
         Padding(
-          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+          padding:
+              EdgeInsets.fromLTRB(14, compact ? 6 : 10, 14, compact ? 6 : 10),
           child: Row(
             children: [
               Expanded(
