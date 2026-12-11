@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../l10n/enum_labels.dart';
@@ -311,7 +312,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _SettingRow(
                       icon: Icons.info_outline_rounded,
                       title: l.about,
-                      subtitle: 'remmy 1.1.0',
+                      subtitle: _appVersionLabel(context),
                       onTap: () => _openPage(
                         _AboutSettingsPage(
                           session: session,
@@ -435,6 +436,22 @@ String _languageNameFor(String code) => switch (code) {
       'tr' => 'Türkçe',
       _ => 'System',
     };
+
+String _cachedAppVersion = '1.2.0';
+
+/// Loads the real package version once; call early from main().
+Future<void> loadAppVersion() async {
+  try {
+    _cachedAppVersion = (await PackageInfo.fromPlatform()).version;
+  } on Object {
+    // Keep the fallback above.
+  }
+}
+
+String _appVersionOf(BuildContext context) => _cachedAppVersion;
+
+String _appVersionLabel(BuildContext context) =>
+    'remmy ${_appVersionOf(context)}';
 
 Future<void> _pickTheme(
     BuildContext context, SettingsController settings) async {
@@ -2218,7 +2235,7 @@ class _AboutSettingsPage extends StatelessWidget {
                       icon: Icons.info_outline_rounded,
                       title: 'remmy',
                       subtitle: l.nativeClientAndroid,
-                      trailing: _StaticBadge(label: '1.2.0'),
+                      trailing: _StaticBadge(label: _appVersionOf(context)),
                       onTap: () => _showAbout(context),
                     ),
                     Divider(height: 1),
