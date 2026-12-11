@@ -37,6 +37,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
 
   CommunityView? _community;
   bool _submitting = false;
+  bool _nsfw = false;
   String? _error;
 
   @override
@@ -126,7 +127,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             communityId: community.community.id,
             url: url.isEmpty ? null : url,
             body: body.isEmpty ? null : body,
-            nsfw: false,
+            nsfw: _nsfw,
           );
       if (!mounted) return;
       _title.clear();
@@ -134,6 +135,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       _body.clear();
       setState(() {
         _submitting = false;
+        _nsfw = false;
         _community = null;
       });
       await _showPublished(post);
@@ -373,6 +375,16 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                 ),
                 const SizedBox(height: 6),
                 MarkdownToolbar(controller: _body, enabled: !_submitting),
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('NSFW'),
+                  subtitle: const Text('Mark this post as sensitive / 18+'),
+                  value: _nsfw,
+                  onChanged: _submitting
+                      ? null
+                      : (value) => setState(() => _nsfw = value),
+                ),
                 const SizedBox(height: 14),
                 Container(
                   padding: const EdgeInsets.all(12),

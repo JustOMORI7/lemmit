@@ -51,9 +51,12 @@ class UserAvatar extends StatelessWidget {
     return Semantics(
       image: true,
       label: 'Avatar of $name',
-      child: Container(
-        width: size,
-        height: size,
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: Container(
+          width: size,
+          height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: showBorder
@@ -72,6 +75,7 @@ class UserAvatar extends StatelessWidget {
                   placeholder: (context, url) => fallback,
                   errorWidget: (context, url, error) => fallback,
                 ),
+        ),
         ),
       ),
     );
@@ -118,9 +122,12 @@ class CommunityAvatar extends StatelessWidget {
     return Semantics(
       image: true,
       label: 'Community $name',
-      child: Container(
-        width: size,
-        height: size,
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: Container(
+          width: size,
+          height: size,
         decoration: const BoxDecoration(shape: BoxShape.circle),
         child: ClipOval(
           child: imageUrl == null || imageUrl!.isEmpty
@@ -134,6 +141,7 @@ class CommunityAvatar extends StatelessWidget {
                   placeholder: (context, url) => fallback,
                   errorWidget: (context, url, error) => fallback,
                 ),
+        ),
         ),
       ),
     );

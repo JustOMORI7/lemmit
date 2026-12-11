@@ -148,13 +148,14 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   Future<void> _toggleCommunity(CommunityView community) async {
     if (_busyCommunities.contains(community.community.id)) return;
     final session = context.read<SessionController>();
-    final allowed = await requireAuthentication(
-      context,
-      session,
-      action: 'follow communities',
-    );
-    if (!allowed || !mounted) return;
     hapticTap(context);
+    if (!session.isAuthenticated) {
+      final updated = await context
+          .read<CommunitiesController>()
+          .toggleLocalSubscription(community);
+      _controller.replaceCommunity(updated);
+      return;
+    }
     setState(() => _busyCommunities.add(community.community.id));
     try {
       final updated = await _controller.toggleFollow(community);

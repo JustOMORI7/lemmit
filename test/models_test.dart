@@ -112,6 +112,30 @@ void main() {
       expect(updated.creator.name, 'alice');
     });
 
+    test('detects direct video URLs and embed_video_url', () {
+      final direct = PostView.fromJson({
+        ..._postView(),
+        'post': {
+          ...(_postView()['post'] as Map<String, dynamic>),
+          'url': 'https://cdn.example/clip.mp4',
+          'url_content_type': 'video/mp4',
+        },
+      });
+      expect(direct.isVideoPost, isTrue);
+      expect(direct.videoUrl, 'https://cdn.example/clip.mp4');
+
+      final embedded = PostView.fromJson({
+        ..._postView(),
+        'post': {
+          ...(_postView()['post'] as Map<String, dynamic>),
+          'url': 'https://peertube.example/w/1234',
+          'embed_video_url': 'https://peertube.example/stream/1234.mp4',
+        },
+      });
+      expect(embedded.isVideoPost, isTrue);
+      expect(embedded.videoUrl, 'https://peertube.example/stream/1234.mp4');
+    });
+
     test('missing fields never crash parsing', () {
       final view = PostView.fromJson(const <String, dynamic>{});
       expect(view.post.id, 0);

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
 
 class ShellDestination {
@@ -38,7 +39,7 @@ class AppBottomNavigation extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 58,
+          height: 62,
           child: Row(
             children: [
               for (var index = 0; index < destinations.length; index++)
@@ -74,6 +75,7 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = selected ? context.colors.accent : context.colors.textMuted;
+    final showLabels = maybeSettings(context)?.showNavLabels ?? true;
     return Semantics(
       selected: selected,
       button: true,
@@ -84,18 +86,26 @@ class _NavItem extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SizedBox(
-              height: 26,
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+              decoration: BoxDecoration(
+                color: selected
+                    ? context.colors.accent.withValues(alpha: 0.14)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(14),
+              ),
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
                   AnimatedScale(
-                    scale: selected ? 1.12 : 1,
+                    scale: selected ? 1.08 : 1,
                     duration: const Duration(milliseconds: 180),
                     curve: Curves.easeOutBack,
                     child: Icon(
                       selected ? destination.selectedIcon : destination.icon,
-                      size: 23,
+                      size: 22,
                       color: color,
                     ),
                   ),
@@ -108,20 +118,22 @@ class _NavItem extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 2),
-            AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 160),
-              style: TextStyle(
-                color: color,
-                fontSize: 10,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                height: 1.1,
+            if (showLabels) ...[
+              const SizedBox(height: 3),
+              AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 160),
+                style: TextStyle(
+                  color: color,
+                  fontSize: 10,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  height: 1.1,
+                ),
+                child: Text(
+                  destination.label,
+                  maxLines: 1,
+                ),
               ),
-              child: Text(
-                destination.label,
-                maxLines: 1,
-              ),
-            ),
+            ],
           ],
         ),
       ),

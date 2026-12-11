@@ -1531,6 +1531,64 @@ class _AppearanceSettingsPage extends StatelessWidget {
                       onChanged: settings.setCompactCards,
                     ),
                     Divider(height: 1),
+                    _SliderRow(
+                      icon: Icons.rounded_corner_rounded,
+                      title: 'Card roundness',
+                      value: '${settings.cardRadius.round()} dp',
+                      slider: Slider(
+                        value: settings.cardRadius,
+                        min: 0,
+                        max: 24,
+                        divisions: 12,
+                        onChanged: settings.setCardRadius,
+                      ),
+                    ),
+                    Divider(height: 1),
+                    _SliderRow(
+                      icon: Icons.vertical_distribute_rounded,
+                      title: 'Card spacing',
+                      value: '${settings.cardSpacing.round()} dp',
+                      slider: Slider(
+                        value: settings.cardSpacing,
+                        min: 0,
+                        max: 14,
+                        divisions: 7,
+                        onChanged: settings.setCardSpacing,
+                      ),
+                    ),
+                    Divider(height: 1),
+                    _SwitchRow(
+                      icon: Icons.account_circle_outlined,
+                      title: 'Community avatars in feed',
+                      subtitle: 'Show community icons on post cards',
+                      value: settings.showAvatars,
+                      onChanged: settings.setShowAvatars,
+                    ),
+                    Divider(height: 1),
+                    _SwitchRow(
+                      icon: Icons.notes_rounded,
+                      title: 'Text previews in feed',
+                      subtitle: 'Show body excerpts below post titles',
+                      value: settings.showBodyPreview,
+                      onChanged: settings.setShowBodyPreview,
+                    ),
+                    Divider(height: 1),
+                    _SwitchRow(
+                      icon: Icons.ios_share_rounded,
+                      title: 'Share button on cards',
+                      subtitle: 'Show quick link-copy button in post footer',
+                      value: settings.showShareButton,
+                      onChanged: settings.setShowShareButton,
+                    ),
+                    Divider(height: 1),
+                    _SwitchRow(
+                      icon: Icons.label_outline_rounded,
+                      title: 'Navigation bar labels',
+                      subtitle: 'Show text labels under bottom bar icons',
+                      value: settings.showNavLabels,
+                      onChanged: settings.setShowNavLabels,
+                    ),
+                    Divider(height: 1),
                     _SwitchRow(
                       icon: Icons.history_rounded,
                       title: l.rememberTab,
@@ -1910,6 +1968,46 @@ class _NotificationsSettingsPage extends StatelessWidget {
                     ),
                     Divider(height: 1),
                     _SwitchRow(
+                      icon: Icons.bolt_rounded,
+                      title: 'Instant background notifications',
+                      subtitle:
+                          'Keep checking while app is closed (shows quiet status bar icon)',
+                      value: settings.liveNotificationsEnabled,
+                      onChanged: (value) async {
+                        if (value && !settings.notificationsEnabled) {
+                          await notifications.setNotificationsEnabled(true);
+                        }
+                        await settings.setLiveNotificationsEnabled(value);
+                      },
+                    ),
+                    if (settings.liveNotificationsEnabled) ...[
+                      Divider(height: 1),
+                      _SettingRow(
+                        icon: Icons.timer_outlined,
+                        title: 'Instant check interval',
+                        subtitle:
+                            'How often to check for new replies and messages',
+                        trailing: _StaticBadge(
+                          label: _formatInterval(
+                            settings.liveNotificationIntervalSeconds,
+                          ),
+                        ),
+                        onTap: () => _pickOption<int>(
+                          context,
+                          title: 'Instant check interval',
+                          values: const [15, 30, 60, 120, 300],
+                          selected: settings.liveNotificationIntervalSeconds,
+                          label: (v) => 'Every ${_formatInterval(v)}',
+                          subtitle: (v) => v <= 30
+                              ? 'Fastest updates, uses slightly more battery'
+                              : 'Balanced battery and speed',
+                          onSelected:
+                              settings.setLiveNotificationIntervalSeconds,
+                        ),
+                      ),
+                    ],
+                    Divider(height: 1),
+                    _SwitchRow(
                       icon: Icons.reply_rounded,
                       title: l.notifReplies,
                       subtitle: l.notifRepliesSubtitle,
@@ -1989,7 +2087,19 @@ class _NotificationsSettingsPage extends StatelessWidget {
                       icon: Icons.notifications_outlined,
                       title: l.testNotification,
                       subtitle: l.testNotificationSubtitle,
-                      onTap: () => notifications.testNotification(),
+                      onTap: () async {
+                        final ok = await notifications.testNotification();
+                        if (!context.mounted) return;
+                        if (!ok) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Notification permission denied. Enable notifications in system settings.',
+                              ),
+                            ),
+                          );
+                        }
+                      },
                     ),
                   ],
                 ),
@@ -2136,4 +2246,10 @@ class _AboutSettingsPage extends StatelessWidget {
       ),
     );
   }
+}
+
+String _formatInterval(int seconds) {
+  if (seconds < 60) return '${seconds}s';
+  final minutes = seconds ~/ 60;
+  return '${minutes}m';
 }

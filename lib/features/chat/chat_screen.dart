@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -13,6 +15,7 @@ import '../../widgets/state_views.dart';
 import '../auth/auth_gate.dart';
 import '../discover/discover_screen.dart';
 import '../profile/profile_screen.dart';
+import '../profile/user_profile_screen.dart';
 import '../shell/remmy_app_bar.dart';
 import '../shell/session_controller.dart';
 import 'chat_controller.dart';
@@ -26,10 +29,11 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen>
-    with AutomaticKeepAliveClientMixin<ChatScreen> {
+    with AutomaticKeepAliveClientMixin<ChatScreen>, WidgetsBindingObserver {
   late final ChatController _controller;
   final ScrollController _scroll = ScrollController();
   bool _started = false;
+  Timer? _pollTimer;
 
   @override
   bool get wantKeepAlive => true;
@@ -37,20 +41,47 @@ class _ChatScreenState extends State<ChatScreen>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _controller = ChatController(
       repository: context.read<LemmyRepository>(),
       session: context.read<SessionController>(),
     );
     _scroll.addListener(_onScroll);
+    _startPolling();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _pollTimer?.cancel();
     _scroll
       ..removeListener(_onScroll)
       ..dispose();
     _controller.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _startPolling();
+      if (_started && context.read<SessionController>().isAuthenticated) {
+        _controller.refresh(silent: true);
+      }
+    } else {
+      _pollTimer?.cancel();
+      _pollTimer = null;
+    }
+  }
+
+  void _startPolling() {
+    _pollTimer?.cancel();
+    _pollTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      if (!mounted || !_started) return;
+      if (context.read<SessionController>().isAuthenticated) {
+        _controller.refresh(silent: true);
+      }
+    });
   }
 
   void _onScroll() {
@@ -96,7 +127,15 @@ class _ChatScreenState extends State<ChatScreen>
         builder: (_) => ConversationScreen(person: conversation.person),
       ),
     );
-    if (mounted) _controller.refresh();
+    if (mounted) _controller.refresh(silent: true);
+  }
+
+  void _openUserProfile(ConversationSummary conversation) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => UserProfileScreen(person: conversation.person),
+      ),
+    );
   }
 
   @override
@@ -207,6 +246,7 @@ class _ChatScreenState extends State<ChatScreen>
                     conversation: conversation,
                     myId: _controller.myId,
                     onTap: () => _openConversation(conversation),
+                    onOpenProfile: () => _openUserProfile(conversation),
                   );
                 },
               ),
@@ -223,11 +263,13 @@ class _ConversationTile extends StatelessWidget {
     required this.conversation,
     required this.myId,
     required this.onTap,
+    required this.onOpenProfile,
   });
 
   final ConversationSummary conversation;
   final int myId;
   final VoidCallback onTap;
+  final VoidCallback onOpenProfile;
 
   @override
   Widget build(BuildContext context) {
@@ -250,47 +292,51 @@ class _ConversationTile extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
               child: Row(
                 children: [
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      UserAvatar(
-                        name: person.name,
-                        imageUrl: person.avatar,
-                        size: 44,
-                      ),
-                      if (unread > 0)
-                        Positioned(
-                          right: -2,
-                          top: -2,
-                          child: Container(
-                            constraints: const BoxConstraints(
-                              minWidth: 16,
-                              minHeight: 16,
-                            ),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 4,
-                              vertical: 1,
-                            ),
-                            decoration: BoxDecoration(
-                              color: context.colors.accent,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: context.colors.background,
-                                width: 1.5,
+                  InkWell(
+                    onTap: onOpenProfile,
+                    borderRadius: BorderRadius.circular(24),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        UserAvatar(
+                          name: person.name,
+                          imageUrl: person.avatar,
+                          size: 44,
+                        ),
+                        if (unread > 0)
+                          Positioned(
+                            right: -2,
+                            top: -2,
+                            child: Container(
+                              constraints: const BoxConstraints(
+                                minWidth: 16,
+                                minHeight: 16,
                               ),
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              unread > 99 ? '99+' : '$unread',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 8,
-                                fontWeight: FontWeight.w800,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 1,
+                              ),
+                              decoration: BoxDecoration(
+                                color: context.colors.accent,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: context.colors.background,
+                                  width: 1.5,
+                                ),
+                              ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                unread > 99 ? '99+' : '$unread',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 8,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(

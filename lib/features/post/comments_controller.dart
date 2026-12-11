@@ -21,6 +21,7 @@ class CommentsController extends BaseController {
     required SessionController session,
     required this.postId,
     CommentSortType sort = CommentSortType.hot,
+    this.targetCommentId,
   })  : _repository = repository,
         _session = session,
         _sort = sort;
@@ -28,6 +29,7 @@ class CommentsController extends BaseController {
   final LemmyRepository _repository;
   final SessionController _session;
   final int postId;
+  final int? targetCommentId;
 
   static const int _pageSize = 50;
 
@@ -69,6 +71,9 @@ class CommentsController extends BaseController {
 
   bool isCollapsed(int id) => _collapsed.contains(id);
 
+  bool containsComment(int id) =>
+      _raw.any((view) => view.comment.id == id);
+
   void toggleCollapsed(int id) {
     if (!_collapsed.add(id)) _collapsed.remove(id);
     notifySafely();
@@ -87,9 +92,30 @@ class CommentsController extends BaseController {
         maxDepth: 20,
       );
       _raw = page.comments;
-      _roots = _buildTree(_raw);
       _page = 2;
       _hasMore = page.comments.length >= _pageSize;
+
+      final target = targetCommentId;
+      if (target != null && !containsComment(target)) {
+        final seen = _raw.map((view) => view.comment.id).toSet();
+        while (_hasMore && _page <= 5 && !containsComment(target)) {
+          final next = await _repository.getComments(
+            postId: postId,
+            sort: _sort,
+            page: _page,
+            limit: _pageSize,
+            maxDepth: 20,
+          );
+          _raw = <CommentView>[
+            ..._raw,
+            ...next.comments.where((view) => seen.add(view.comment.id)),
+          ];
+          _page += 1;
+          _hasMore = next.comments.length >= _pageSize;
+        }
+      }
+
+      _roots = _buildTree(_raw);
       _loading = false;
       notifySafely();
     } on Object catch (error) {

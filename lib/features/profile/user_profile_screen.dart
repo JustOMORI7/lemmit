@@ -47,7 +47,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   bool _loadingMore = false;
   bool _hasMorePosts = true;
   bool _hasMoreComments = true;
-  int _page = 1;
+  int _postsPage = 1;
+  int _commentsPage = 1;
   PostSortType _postSort = PostSortType.hot;
   CommentSortType _commentSort = CommentSortType.hot;
   Object? _loadMoreError;
@@ -78,9 +79,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
   Future<void> _loadMore() async {
     if (_loading || _loadingMore || _loadMoreError != null) return;
-    final wantPosts = _tab == 0 ? _hasMorePosts : _hasMoreComments;
-    if (!wantPosts) return;
-    final nextPage = _page + 1;
+    final forPosts = _tab == 0;
+    final hasMore = forPosts ? _hasMorePosts : _hasMoreComments;
+    if (!hasMore) return;
+    final nextPage = (forPosts ? _postsPage : _commentsPage) + 1;
     setState(() {
       _loadingMore = true;
       _loadMoreError = null;
@@ -101,9 +103,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         for (final c in response.comments) {
           if (commentIds.add(c.comment.id)) _comments.add(c);
         }
-        _hasMorePosts = response.posts.length >= 20;
-        _hasMoreComments = response.comments.length >= 20;
-        _page = nextPage;
+        if (forPosts) {
+          _hasMorePosts = response.posts.length >= 20;
+          _postsPage = nextPage;
+        } else {
+          _hasMoreComments = response.comments.length >= 20;
+          _commentsPage = nextPage;
+        }
         _loadingMore = false;
       });
     } on Object catch (error) {
@@ -132,7 +138,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         _comments = response.comments;
         _hasMorePosts = response.posts.length >= 20;
         _hasMoreComments = response.comments.length >= 20;
-        _page = 1;
+        _postsPage = 1;
+        _commentsPage = 1;
         _loadMoreError = null;
         _loading = false;
       });
@@ -248,6 +255,46 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     setState(() => _posts[index] = post);
   }
 
+  Future<void> _toggleBlockUser(Person person) async {
+    final session = context.read<SessionController>();
+    if (!session.isAuthenticated) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Block u/${person.name}?'),
+        content: const Text(
+          'Posts and comments from this user will be hidden from your feeds.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(AppLocalizations.of(context).cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Block'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await context.read<LemmyRepository>().blockPerson(person.id, true);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Blocked u/${person.name}')),
+      );
+      Navigator.of(context).maybePop();
+    } on Object catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(friendlyLocalized(AppLocalizations.of(context), error)),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -266,6 +313,19 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               tooltip: l.userSendMessage,
               onPressed: _message,
               icon: const Icon(Icons.mail_outline_rounded, size: 21),
+            ),
+          if (!isSelf && session.isAuthenticated)
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.more_horiz_rounded, size: 21),
+              onSelected: (value) {
+                if (value == 'block') _toggleBlockUser(person);
+              },
+              itemBuilder: (context) => const [
+                PopupMenuItem(
+                  value: 'block',
+                  child: Text('Block user'),
+                ),
+              ],
             ),
         ],
       ),

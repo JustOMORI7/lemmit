@@ -17,6 +17,7 @@ import '../../data/models/post.dart';
 import '../../data/repositories/lemmy_repository.dart';
 import '../../widgets/avatars.dart';
 import '../../widgets/expandable_markdown.dart';
+import '../../widgets/markdown_view.dart';
 import '../../widgets/nsfw_badge.dart';
 import '../../widgets/entrance_animation.dart';
 import '../../widgets/post_card.dart';
@@ -146,13 +147,15 @@ class _CommunityScreenState extends State<CommunityScreen> {
     final community = _community;
     if (community == null || _changingSubscription) return;
     final session = context.read<SessionController>();
-    final allowed = await requireAuthentication(
-      context,
-      session,
-      action: 'follow communities',
-    );
-    if (!allowed || !mounted) return;
     hapticTap(context);
+    if (!session.isAuthenticated) {
+      final updated = await context
+          .read<CommunitiesController>()
+          .toggleLocalSubscription(community);
+      if (!mounted) return;
+      setState(() => _community = updated);
+      return;
+    }
     final target = !community.isSubscribed;
     setState(() {
       _changingSubscription = true;
@@ -216,6 +219,37 @@ class _CommunityScreenState extends State<CommunityScreen> {
     );
   }
 
+  Future<void> _toggleBlockCommunity(CommunityView view) async {
+    final session = context.read<SessionController>();
+    if (!session.isAuthenticated) return;
+    final nextBlock = !view.blocked;
+    try {
+      final blocked = await context
+          .read<LemmyRepository>()
+          .blockCommunity(view.community.id, nextBlock);
+      if (!mounted) return;
+      setState(() {
+        _community = view.copyWith(blocked: blocked);
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            blocked
+                ? 'Blocked c/${view.community.name}'
+                : 'Unblocked c/${view.community.name}',
+          ),
+        ),
+      );
+    } on Object catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(friendlyLocalized(AppLocalizations.of(context), error)),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -223,7 +257,14 @@ class _CommunityScreenState extends State<CommunityScreen> {
     final communities = context.watch<CommunitiesController>();
     final title =
         _community?.community.name ?? widget.communityName ?? 'Community';
-    final community = _community;
+    final rawCommunity = _community;
+    final community = rawCommunity == null || session.isAuthenticated
+        ? rawCommunity
+        : rawCommunity.copyWith(
+            subscription: communities.isJoined(rawCommunity.community.id)
+                ? SubscriptionState.subscribed
+                : SubscriptionState.notSubscribed,
+          );
     final isFavorite =
         community != null && communities.isFavorite(community.community.id);
 
@@ -258,6 +299,21 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     ? context.colors.accent
                     : context.colors.textSecondary,
               ),
+            ),
+          if (community != null && session.isAuthenticated)
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.more_horiz_rounded, size: 21),
+              onSelected: (value) {
+                if (value == 'block') _toggleBlockCommunity(community);
+              },
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: 'block',
+                  child: Text(
+                    community.blocked ? 'Unblock community' : 'Block community',
+                  ),
+                ),
+              ],
             ),
         ],
       ),
@@ -533,7 +589,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
   }
 }
 
-class _CommunityHeader extends StatelessWidget {
+class _CommunityHeader extends StatefulWidget {
   const _CommunityHeader({
     required this.community,
     required this.banner,
@@ -547,8 +603,19 @@ class _CommunityHeader extends StatelessWidget {
   final VoidCallback onToggle;
 
   @override
+  State<_CommunityHeader> createState() => _CommunityHeaderState();
+}
+
+class _CommunityHeaderState extends State<_CommunityHeader> {
+  bool _rulesExpanded = false;
+
+  @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final community = widget.community;
+    final banner = widget.banner;
+    final changing = widget.changing;
+    final onToggle = widget.onToggle;
     final description = community.community.description?.trim() ?? '';
     final rules = community.community.rules?.trim() ?? '';
     final subscribed = community.isSubscribed;
@@ -681,23 +748,57 @@ class _CommunityHeader extends StatelessWidget {
           ),
         if (rules.isNotEmpty) ...[
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: Text(
-              l.rules,
-              style: TextStyle(
-                color: context.colors.textPrimary,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+            child: InkWell(
+              onTap: () => setState(() => _rulesExpanded = !_rulesExpanded),
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                decoration: BoxDecoration(
+                  color: context.colors.surfaceRaised,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: context.colors.border),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.gavel_rounded,
+                      size: 16,
+                      color: context.colors.textMuted,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l.rules,
+                        style: TextStyle(
+                          color: context.colors.textPrimary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      _rulesExpanded
+                          ? Icons.expand_less_rounded
+                          : Icons.expand_more_rounded,
+                      size: 20,
+                      color: context.colors.textMuted,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-            child: ExpandableMarkdown(
-              markdown: rules,
-              instanceBase: '',
+          if (_rulesExpanded)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: MarkdownView(
+                data: rules,
+                instanceBase: '',
+                compact: true,
+              ),
             ),
-          ),
         ],
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),

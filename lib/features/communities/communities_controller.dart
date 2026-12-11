@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../data/models/community.dart';
+import '../../data/models/enums.dart';
 import '../../data/repositories/lemmy_repository.dart';
 import '../shell/session_controller.dart';
 import 'package:flutter/foundation.dart';
@@ -107,6 +108,10 @@ class CommunitiesController extends ChangeNotifier {
   Object? get joinedError => _joinedError;
   bool get hasJoined => _joined.isNotEmpty;
   bool isFavorite(int communityId) => _favoriteIds.contains(communityId);
+  bool isJoined(int communityId) =>
+      _joined.any((item) => item.id == communityId);
+  List<int> get joinedIds =>
+      _joined.map((item) => item.id).toList(growable: false);
 
   Future<void> loadFavorites() async {
     final host = _session.instanceHost;
@@ -206,6 +211,17 @@ class CommunitiesController extends ChangeNotifier {
       notifyListeners();
       await _persistJoined();
     }
+  }
+
+  Future<CommunityView> toggleLocalSubscription(CommunityView view) async {
+    final currentlyJoined = isJoined(view.community.id);
+    final updated = view.copyWith(
+      subscription: currentlyJoined
+          ? SubscriptionState.notSubscribed
+          : SubscriptionState.subscribed,
+    );
+    noteSubscriptionChanged(updated);
+    return updated;
   }
 
   void noteSubscriptionChanged(CommunityView view) {

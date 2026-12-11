@@ -43,12 +43,14 @@ class PostDetailScreen extends StatefulWidget {
     super.key,
     required this.postId,
     this.initialPost,
+    this.targetCommentId,
     this.onPostChanged,
     this.onPostDeleted,
   });
 
   final int postId;
   final PostView? initialPost;
+  final int? targetCommentId;
   final ValueChanged<PostView>? onPostChanged;
   final ValueChanged<int>? onPostDeleted;
 
@@ -69,8 +71,12 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   final TextEditingController _composer = TextEditingController();
   final FocusNode _composerFocus = FocusNode();
   final GlobalKey _commentsHeaderKey = GlobalKey();
+  final GlobalKey _targetCommentKey = GlobalKey();
+  final Map<int, GlobalKey> _rootCommentKeys = {};
+  bool _scrolledToTarget = false;
 
   PostView? _post;
+  List<PostView> _crossPosts = const [];
   bool _loadingPost = false;
   Object? _postError;
   int? _replyToId;
@@ -89,11 +95,11 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       session: context.read<SessionController>(),
       postId: widget.postId,
       sort: context.read<SettingsController>().defaultCommentSort,
+      targetCommentId: widget.targetCommentId,
     );
+    _comments.addListener(_maybeScrollToTargetComment);
     _comments.load();
-    if (_post == null) {
-      _loadPost();
-    }
+    _loadPost(silent: _post != null);
   }
 
   void _onScroll() {
@@ -105,6 +111,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
 
   @override
   void dispose() {
+    _comments.removeListener(_maybeScrollToTargetComment);
     _composer.dispose();
     _composerFocus.dispose();
     _scroll.dispose();
@@ -112,25 +119,107 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     super.dispose();
   }
 
-  Future<void> _loadPost() async {
-    setState(() {
-      _loadingPost = true;
-      _postError = null;
+  void _maybeScrollToTargetComment() {
+    final targetId = widget.targetCommentId;
+    if (targetId == null || _scrolledToTarget || _comments.loading) return;
+    if (!_comments.containsComment(targetId)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _scrolledToTarget) return;
+      final ctx = _targetCommentKey.currentContext;
+      if (ctx != null) {
+        _scrolledToTarget = true;
+        Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOutCubic,
+          alignment: 0.14,
+        );
+        return;
+      }
+      if (!_scroll.hasClients) return;
+      final rows = _flattenComments();
+      final idx = rows.indexWhere((r) => r.node.view.comment.id == targetId);
+      if (idx < 0) return;
+      final approx = (420.0 + idx * 120.0)
+          .clamp(0.0, _scroll.position.maxScrollExtent);
+      _scroll.jumpTo(approx);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _scrolledToTarget) return;
+        final nextCtx = _targetCommentKey.currentContext;
+        if (nextCtx != null) {
+          _scrolledToTarget = true;
+          Scrollable.ensureVisible(
+            nextCtx,
+            duration: const Duration(milliseconds: 240),
+            curve: Curves.easeOutCubic,
+            alignment: 0.14,
+          );
+        }
+      });
     });
+  }
+
+  Future<void> _loadPost({bool silent = false}) async {
+    if (!silent) {
+      setState(() {
+        _loadingPost = true;
+        _postError = null;
+      });
+    }
     try {
-      final post = await context.read<LemmyRepository>().getPost(widget.postId);
+      final detail =
+          await context.read<LemmyRepository>().getPostDetail(widget.postId);
       if (!mounted) return;
       setState(() {
-        _post = post;
+        _post = detail.post;
+        _crossPosts = detail.crossPosts
+            .where((cp) => cp.post.id != widget.postId)
+            .toList();
         _loadingPost = false;
       });
-      widget.onPostChanged?.call(post);
+      widget.onPostChanged?.call(detail.post);
     } on Object catch (error) {
-      if (!mounted) return;
+      if (!mounted || silent) return;
       setState(() {
         _loadingPost = false;
         _postError = error;
       });
+    }
+  }
+
+  GlobalKey _rootKeyFor(int commentId) {
+    if (commentId == widget.targetCommentId) return _targetCommentKey;
+    return _rootCommentKeys.putIfAbsent(commentId, GlobalKey.new);
+  }
+
+  void _scrollToNextRootComment() {
+    final rows = _flattenComments();
+    for (final row in rows) {
+      if (row.depth != 0) continue;
+      final key = _rootKeyFor(row.node.view.comment.id);
+      final ctx = key.currentContext;
+      if (ctx == null) continue;
+      final box = ctx.findRenderObject() as RenderBox?;
+      if (box == null || !box.hasSize) continue;
+      final top = box.localToGlobal(Offset.zero).dy;
+      if (top > 130) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+          alignment: 0.08,
+        );
+        return;
+      }
+    }
+    if (_scroll.hasClients) {
+      final target = (_scroll.offset + _scroll.position.viewportDimension * 0.75)
+          .clamp(0.0, _scroll.position.maxScrollExtent);
+      _scroll.animateTo(
+        target,
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+      );
     }
   }
 
@@ -305,6 +394,106 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     if (updated != null && mounted) _applyPost(updated);
   }
 
+  Future<String?> _promptReportReason(String title) async {
+    final controller = TextEditingController();
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: TextField(
+          controller: controller,
+          maxLines: 3,
+          minLines: 2,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(
+            hintText: 'Describe the reason for reporting…',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(AppLocalizations.of(context).cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: const Text('Report'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (reason == null || reason.isEmpty) return null;
+    return reason;
+  }
+
+  Future<void> _reportPost() async {
+    final post = _post;
+    if (post == null) return;
+    final reason = await _promptReportReason('Report post');
+    if (reason == null || !mounted) return;
+    try {
+      await context.read<LemmyRepository>().createPostReport(
+            postId: post.post.id,
+            reason: reason,
+          );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Post reported.')),
+      );
+    } on Object catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(friendlyLocalized(AppLocalizations.of(context), error)),
+        ),
+      );
+    }
+  }
+
+  Future<void> _hidePost() async {
+    final post = _post;
+    if (post == null) return;
+    try {
+      await context
+          .read<LemmyRepository>()
+          .hidePost(post.post.id, !post.hidden);
+      if (!mounted) return;
+      _applyPost(post.copyWith(hidden: !post.hidden));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(post.hidden ? 'Post unhidden.' : 'Post hidden.')),
+      );
+    } on Object catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(friendlyLocalized(AppLocalizations.of(context), error)),
+        ),
+      );
+    }
+  }
+
+  Future<void> _reportComment(CommentView comment) async {
+    final reason = await _promptReportReason('Report comment');
+    if (reason == null || !mounted) return;
+    try {
+      await context.read<LemmyRepository>().createCommentReport(
+            commentId: comment.comment.id,
+            reason: reason,
+          );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Comment reported.')),
+      );
+    } on Object catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(friendlyLocalized(AppLocalizations.of(context), error)),
+        ),
+      );
+    }
+  }
+
   Future<void> _deleteOwnPost() async {
     final l = AppLocalizations.of(context);
     final post = _post;
@@ -446,27 +635,61 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
         session: session,
         onProfile: _openProfile,
         actions: [
-          if (_post != null && session.myUser?.person.id == _post!.creator.id)
+          if (_post != null)
             PopupMenuButton<String>(
               tooltip: l.postOptions,
-              icon: Icon(Icons.more_horiz_rounded, size: 21),
+              icon: const Icon(Icons.more_horiz_rounded, size: 21),
               onSelected: (value) {
-                if (value == 'edit') {
-                  _editOwnPost();
-                } else if (value == 'delete') {
-                  _deleteOwnPost();
+                switch (value) {
+                  case 'edit':
+                    _editOwnPost();
+                  case 'delete':
+                    _deleteOwnPost();
+                  case 'hide':
+                    _hidePost();
+                  case 'report':
+                    _reportPost();
+                  case 'copy_link':
+                    final link = _post!.link;
+                    if (link.isNotEmpty) {
+                      Clipboard.setData(ClipboardData(text: link));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(l.linkCopied)),
+                      );
+                    }
                 }
               },
-              itemBuilder: (context) => [
-                PopupMenuItem(
-                  value: 'edit',
-                  child: Text(l.editPostTitle),
-                ),
-                PopupMenuItem(
-                  value: 'delete',
-                  child: Text(l.deletePost),
-                ),
-              ],
+              itemBuilder: (context) {
+                final isOwn = session.myUser?.person.id == _post!.creator.id;
+                return [
+                  if (isOwn) ...[
+                    PopupMenuItem(
+                      value: 'edit',
+                      child: Text(l.editPostTitle),
+                    ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Text(l.deletePost),
+                    ),
+                  ],
+                  if (session.isAuthenticated) ...[
+                    PopupMenuItem(
+                      value: 'hide',
+                      child: Text(_post!.hidden ? 'Unhide post' : 'Hide post'),
+                    ),
+                    if (!isOwn)
+                      const PopupMenuItem(
+                        value: 'report',
+                        child: Text('Report post'),
+                      ),
+                  ],
+                  if (_post!.link.isNotEmpty)
+                    PopupMenuItem(
+                      value: 'copy_link',
+                      child: Text(l.copyLink),
+                    ),
+                ];
+              },
             ),
           IconButton(
             tooltip: l.conversationRefresh,
@@ -556,6 +779,22 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                   );
                 },
               )),
+              if (_crossPosts.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: _CrossPostsBar(
+                    crossPosts: _crossPosts,
+                    onOpen: (cp) {
+                      Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => PostDetailScreen(
+                            postId: cp.post.id,
+                            initialPost: cp,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
               SliverToBoxAdapter(
                 child: _CommentsHeader(
                   key: _commentsHeaderKey,
@@ -594,10 +833,18 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                   itemCount: rows.length,
                   itemBuilder: (context, index) {
                     final row = rows[index];
+                    final isTarget =
+                        row.node.view.comment.id == widget.targetCommentId;
+                    final tileKey = isTarget
+                        ? _targetCommentKey
+                        : row.depth == 0
+                            ? _rootKeyFor(row.node.view.comment.id)
+                            : ValueKey(row.node.view.comment.id);
                     return _CommentTile(
-                      key: ValueKey(row.node.view.comment.id),
+                      key: tileKey,
                       node: row.node,
                       depth: row.depth,
+                      highlighted: isTarget,
                       collapsed: _comments.isCollapsed(
                         row.node.view.comment.id,
                       ),
@@ -611,6 +858,9 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                           session.myUser?.person.id == row.node.view.creator.id,
                       onEdit: () => _startEdit(row.node.view),
                       onDelete: () => _deleteComment(row.node.view),
+                      onReport: session.isAuthenticated
+                          ? () => _reportComment(row.node.view)
+                          : null,
                       onSave: () => _saveComment(row.node.view),
                       onUser: () => Navigator.of(context).push<void>(
                         MaterialPageRoute(
@@ -633,14 +883,47 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
         ),
       ),
     );
+    final hasRootComments = rows.any((r) => r.depth == 0);
+    Widget body = content;
     if (post.isNsfw && policy.blursSensitive) {
-      return SensitiveReveal(
+      body = SensitiveReveal(
         label: l.sensitivePost,
         borderRadius: 0,
         child: content,
       );
     }
-    return content;
+    if (!hasRootComments) return body;
+    return Stack(
+      children: [
+        body,
+        Positioned(
+          right: 16,
+          bottom: 16,
+          child: Tooltip(
+            message: 'Next thread',
+            child: Material(
+              color: context.colors.surfaceRaised,
+              elevation: 3,
+              shape: CircleBorder(
+                side: BorderSide(color: context.colors.border),
+              ),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: _scrollToNextRootComment,
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: 22,
+                    color: context.colors.textPrimary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _buildComposer(SessionController session) {
@@ -958,12 +1241,12 @@ class _PostHeader extends StatelessWidget {
               selectable: true,
             ),
           ],
-          if (post.isVideoPost && post.post.url != null) ...[
+          if (post.isVideoPost && post.videoUrl != null) ...[
             const SizedBox(height: 14),
             ClipRRect(
               borderRadius: BorderRadius.circular(14),
               child: VideoPlayerView(
-                url: post.post.url!,
+                url: post.videoUrl!,
                 posterUrl: post.post.thumbnailUrl ?? image,
                 autoplay: (maybeSettings(context)?.videoAutoplay ?? false) &&
                     !(maybeSettings(context)?.isDataSaver ?? false),
@@ -1256,8 +1539,10 @@ class _CommentTile extends StatelessWidget {
     required this.instanceBase,
     required this.isPostAuthor,
     this.isOwn = false,
+    this.highlighted = false,
     this.onEdit,
     this.onDelete,
+    this.onReport,
   });
 
   final CommentNode node;
@@ -1271,8 +1556,10 @@ class _CommentTile extends StatelessWidget {
   final String instanceBase;
   final bool isPostAuthor;
   final bool isOwn;
+  final bool highlighted;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
+  final VoidCallback? onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -1331,7 +1618,18 @@ class _CommentTile extends StatelessWidget {
               bottom: 0,
               child: Container(width: 1.4, color: context.colors.border),
             ),
-          Padding(
+          Container(
+            decoration: highlighted
+                ? BoxDecoration(
+                    color: context.colors.accent.withValues(alpha: 0.08),
+                    border: Border(
+                      left: BorderSide(
+                        color: context.colors.accent,
+                        width: 3,
+                      ),
+                    ),
+                  )
+                : null,
             padding: EdgeInsets.fromLTRB(16 + indent, 10, 12, 4),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -1406,10 +1704,16 @@ class _CommentTile extends StatelessWidget {
                           switch (value) {
                             case 'toggle':
                               onToggle();
+                            case 'copy':
+                              Clipboard.setData(
+                                ClipboardData(text: comment.content),
+                              );
                             case 'edit':
                               onEdit?.call();
                             case 'delete':
                               onDelete?.call();
+                            case 'report':
+                              onReport?.call();
                           }
                         },
                         itemBuilder: (context) => [
@@ -1418,6 +1722,10 @@ class _CommentTile extends StatelessWidget {
                             child: Text(
                               collapsed ? l.expandComment : l.collapseComment,
                             ),
+                          ),
+                          const PopupMenuItem(
+                            value: 'copy',
+                            child: Text('Copy'),
                           ),
                           if (isOwn && onEdit != null)
                             PopupMenuItem(
@@ -1428,6 +1736,11 @@ class _CommentTile extends StatelessWidget {
                             PopupMenuItem(
                               value: 'delete',
                               child: Text(l.deleteAction),
+                            ),
+                          if (!isOwn && onReport != null)
+                            const PopupMenuItem(
+                              value: 'report',
+                              child: Text('Report'),
                             ),
                         ],
                       ),
@@ -1637,6 +1950,75 @@ class _Badge extends StatelessWidget {
           fontWeight: FontWeight.w800,
           height: 1.1,
         ),
+      ),
+    );
+  }
+}
+
+class _CrossPostsBar extends StatelessWidget {
+  const _CrossPostsBar({
+    required this.crossPosts,
+    required this.onOpen,
+  });
+
+  final List<PostView> crossPosts;
+  final ValueChanged<PostView> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.colors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.call_split_rounded,
+                size: 14,
+                color: context.colors.textMuted,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                'Also posted in',
+                style: TextStyle(
+                  color: context.colors.textSecondary,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              for (final cp in crossPosts)
+                ActionChip(
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  backgroundColor: context.colors.surfaceRaised,
+                  side: BorderSide(color: context.colors.border),
+                  label: Text(
+                    'c/${cp.community.name} (${cp.counts.comments})',
+                    style: TextStyle(
+                      color: context.colors.textPrimary,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  onPressed: () => onOpen(cp),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

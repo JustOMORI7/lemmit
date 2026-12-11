@@ -58,7 +58,7 @@ class ApiClient {
   }
 
   /// Uploads an image to the instance's pictrs host
-  /// (`POST {instance}/pictrs/upload`, multipart field "image") and returns
+  /// (`POST {instance}/pictrs/image`, multipart field `images[]`) and returns
   /// its public URL. Newer pictrs replies include a ready-made `url`;
   /// older ones only return a file id, which we expand ourselves.
   Future<String> uploadImage({
@@ -75,14 +75,15 @@ class ApiClient {
     if (_closed) {
       throw const ApiException('The API client was closed.');
     }
-    final uri = Uri.parse('$baseUrl/pictrs/upload');
+    final uri = Uri.parse('$baseUrl/pictrs/image');
     final request = http.MultipartRequest('POST', uri)
       ..headers['Accept'] = 'application/json'
       ..files.add(
-        http.MultipartFile.fromBytes('image', bytes, filename: filename),
+        http.MultipartFile.fromBytes('images[]', bytes, filename: filename),
       );
     if (_token != null) {
       request.headers['Authorization'] = 'Bearer $_token';
+      request.headers['Cookie'] = 'jwt=$_token';
     }
     http.StreamedResponse streamed;
     try {
@@ -140,10 +141,18 @@ class ApiClient {
     if (decoded is! Map<String, dynamic>) return null;
     final url = decoded['url'];
     if (url is String && url.trim().isNotEmpty) return url.trim();
+    final imageUrl = decoded['image_url'];
+    if (imageUrl is String && imageUrl.trim().isNotEmpty) {
+      return imageUrl.trim();
+    }
     final files = decoded['files'];
     if (files is List && files.isNotEmpty) {
       final first = files.first;
       if (first is Map) {
+        final fileUrl = first['url'];
+        if (fileUrl is String && fileUrl.trim().isNotEmpty) {
+          return fileUrl.trim();
+        }
         final file = first['file'];
         if (file is String && file.trim().isNotEmpty) {
           final base = instanceBase.endsWith('/')

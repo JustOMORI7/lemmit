@@ -1,5 +1,10 @@
-import 'package:flutter/services.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
 import 'package:dynamic_color/dynamic_color.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -19,9 +24,16 @@ import 'features/shell/remmy_app_bar.dart';
 import 'features/shell/session_controller.dart';
 
 class RemmyApp extends StatelessWidget {
-  const RemmyApp({super.key, required this.settings});
+  const RemmyApp({
+    super.key,
+    required this.settings,
+    this.httpClient,
+    this.tokenStore,
+  });
 
   final SettingsController settings;
+  final http.Client? httpClient;
+  final SecureTokenStore? tokenStore;
 
   @override
   Widget build(BuildContext context) {
@@ -29,14 +41,16 @@ class RemmyApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider<SettingsController>.value(value: settings),
         Provider<ApiClient>(
-          create: (_) => ApiClient(),
+          create: (_) => ApiClient(httpClient: httpClient),
           dispose: (_, client) => client.close(),
         ),
         Provider<LemmyRepository>(
           create: (context) => LemmyRepository(context.read<ApiClient>()),
         ),
         Provider<PreferencesStore>(create: (_) => PreferencesStore()),
-        Provider<SecureTokenStore>(create: (_) => const SecureTokenStore()),
+        Provider<SecureTokenStore>(
+          create: (_) => tokenStore ?? const SecureTokenStore(),
+        ),
         ChangeNotifierProvider<SessionController>(
           create: (context) {
             final controller = SessionController(
@@ -84,7 +98,12 @@ class RemmyApp extends StatelessWidget {
               return MaterialApp(
                 title: 'remmy',
                 locale: settings.locale,
-                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                localizationsDelegates: const [
+                  AppLocalizations.delegate,
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                ],
                 supportedLocales: AppLocalizations.supportedLocales,
                 debugShowCheckedModeBanner: false,
                 theme: theme,

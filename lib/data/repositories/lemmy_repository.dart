@@ -101,8 +101,18 @@ class LemmyRepository {
   }
 
   Future<PostView> getPost(int id) async {
+    final detail = await getPostDetail(id);
+    return detail.post;
+  }
+
+  Future<({PostView post, List<PostView> crossPosts})> getPostDetail(
+    int id,
+  ) async {
     final json = await _api.get('/api/v3/post', query: {'id': id});
-    return PostView.fromJson(jsonMap(json['post_view']));
+    final post = PostView.fromJson(jsonMap(json['post_view']));
+    final crossPosts =
+        jsonMapList(json['cross_posts']).map(PostView.fromJson).toList();
+    return (post: post, crossPosts: crossPosts);
   }
 
   Future<CommunityView> getCommunity({
@@ -487,6 +497,85 @@ class LemmyRepository {
     await _api.post(
       '/api/v3/private_message/mark_as_read',
       body: {'private_message_id': messageId, 'read': read},
+    );
+  }
+
+  Future<PrivateMessageView> editPrivateMessage({
+    required int messageId,
+    required String content,
+  }) async {
+    final json = await _api.put(
+      '/api/v3/private_message',
+      body: {'private_message_id': messageId, 'content': content.trim()},
+    );
+    return PrivateMessageView.fromJson(
+      jsonMap(json['private_message_view']),
+    );
+  }
+
+  Future<PrivateMessageView> deletePrivateMessage(int messageId) async {
+    final json = await _api.post(
+      '/api/v3/private_message/delete',
+      body: {'private_message_id': messageId, 'deleted': true},
+    );
+    return PrivateMessageView.fromJson(
+      jsonMap(json['private_message_view']),
+    );
+  }
+
+  Future<bool> blockPerson(int personId, bool block) async {
+    final json = await _api.post(
+      '/api/v3/user/block',
+      body: {'person_id': personId, 'block': block},
+    );
+    return jsonBool(json['blocked']);
+  }
+
+  Future<bool> blockCommunity(int communityId, bool block) async {
+    final json = await _api.post(
+      '/api/v3/community/block',
+      body: {'community_id': communityId, 'block': block},
+    );
+    return jsonBool(json['blocked']);
+  }
+
+  Future<void> createPostReport({
+    required int postId,
+    required String reason,
+  }) async {
+    await _api.post(
+      '/api/v3/post/report',
+      body: {'post_id': postId, 'reason': reason.trim()},
+    );
+  }
+
+  Future<void> createCommentReport({
+    required int commentId,
+    required String reason,
+  }) async {
+    await _api.post(
+      '/api/v3/comment/report',
+      body: {'comment_id': commentId, 'reason': reason.trim()},
+    );
+  }
+
+  Future<void> hidePost(int postId, bool hide) async {
+    await _api.post(
+      '/api/v3/post/hide',
+      body: {
+        'post_ids': [postId],
+        'hide': hide,
+      },
+    );
+  }
+
+  Future<void> markPostRead(int postId, bool read) async {
+    await _api.post(
+      '/api/v3/post/mark_as_read',
+      body: {
+        'post_ids': [postId],
+        'read': read,
+      },
     );
   }
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -16,6 +18,7 @@ import '../../widgets/entrance_animation.dart';
 import '../../widgets/post_card.dart';
 import '../../widgets/state_views.dart';
 import '../auth/auth_gate.dart';
+import '../communities/communities_controller.dart';
 import '../community/community_screen.dart';
 import '../post/post_detail_screen.dart';
 import '../profile/profile_screen.dart';
@@ -53,6 +56,7 @@ class HomeScreenState extends State<HomeScreen>
     _controller = PostFeedController(
       repository: context.read<LemmyRepository>(),
       session: context.read<SessionController>(),
+      communities: context.read<CommunitiesController>(),
       listingType: settings.defaultListing,
       sort: settings.defaultPostSort,
     );
@@ -85,6 +89,18 @@ class HomeScreenState extends State<HomeScreen>
   }
 
   Future<void> _openPost(PostView post) async {
+    final session = context.read<SessionController>();
+    if (session.isAuthenticated && !post.read) {
+      final readPost = post.copyWith(read: true);
+      _controller.replacePost(readPost);
+      unawaited(
+        context
+            .read<LemmyRepository>()
+            .markPostRead(post.post.id, true)
+            .catchError((_) {}),
+      );
+      post = readPost;
+    }
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => PostDetailScreen(
@@ -157,15 +173,6 @@ class HomeScreenState extends State<HomeScreen>
   }
 
   Future<void> _selectListing(PostListingType listing) async {
-    final session = context.read<SessionController>();
-    if (listing == PostListingType.subscribed && !session.isAuthenticated) {
-      final allowed = await requireAuthentication(
-        context,
-        session,
-        action: 'see your subscribed feed',
-      );
-      if (!allowed || !mounted) return;
-    }
     await _controller.setListing(listing);
   }
 

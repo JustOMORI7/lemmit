@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:unifiedpush/unifiedpush.dart';
@@ -27,6 +29,7 @@ class NotificationController extends ChangeNotifier {
         _session = session;
 
   static const _instance = 'remmy';
+  static const _liveChannel = MethodChannel('remmy/live_notifications');
 
   final SettingsController _settings;
   final SessionController _session;
@@ -37,6 +40,13 @@ class NotificationController extends ChangeNotifier {
   String _status = 'Not registered';
   bool _busy = false;
   bool _initialized = false;
+  bool _workmanagerInitialized = false;
+  bool? _lastScheduledEnabled;
+  int? _lastScheduledMinutes;
+  bool? _lastLiveEnabled;
+  String? _lastLiveConfigKey;
+  Timer? _foregroundTimer;
+  AppLifecycleListener? _lifecycle;
   String _lastGateway = '';
 
   String? get endpoint => _endpoint;
@@ -101,19 +111,35 @@ class NotificationController extends ChangeNotifier {
 
     _settings.addListener(_onSettingsChanged);
     _session.addListener(_onSessionChanged);
+    _lifecycle = AppLifecycleListener(
+      onResume: _onAppResumed,
+      onPause: _stopForegroundTimer,
+      onHide: _stopForegroundTimer,
+    );
     if (_settings.unifiedPushEnabled) {
       unawaited(registerUnifiedPush());
     }
     await _syncPolling();
+    await _syncLiveService();
+    _syncForegroundTimer();
+    if (_settings.notificationsEnabled && _session.isAuthenticated) {
+      unawaited(pollUnreadNow());
+    }
     notifyListeners();
   }
 
-  Future<void> setNotificationsEnabled(bool value) async {
+  Future<bool> setNotificationsEnabled(bool value) async {
+    var granted = true;
     if (value) {
-      await _service.requestPermission();
+      granted = await _service.requestPermission();
     }
     await _settings.setNotificationsEnabled(value);
     await _syncPolling();
+    _syncForegroundTimer();
+    if (value && _session.isAuthenticated) {
+      unawaited(pollUnreadNow());
+    }
+    return granted;
   }
 
   Future<void> setUnifiedPushEnabled(bool value) async {
@@ -160,7 +186,12 @@ class NotificationController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> testNotification() => _service.test();
+  Future<bool> testNotification() async {
+    final granted = await _service.requestPermission();
+    if (!granted) return false;
+    await _service.test();
+    return true;
+  }
 
   Future<void> _registerWithGateway() async {
     final gateway = _settings.gatewayUrl.trim();
@@ -187,36 +218,129 @@ class NotificationController extends ChangeNotifier {
   }
 
   Future<void> _syncPolling() async {
-    try {
-      await Workmanager().initialize(
-        notificationCallbackDispatcher,
-      );
-    } on Object {
-      return;
-    }
     final enabled = _settings.notificationsEnabled &&
         _settings.pollMinutes > 0 &&
         _session.isAuthenticated;
+    final minutes = _settings.pollMinutes < 15 ? 15 : _settings.pollMinutes;
+
+    if (_lastScheduledEnabled == enabled &&
+        (!enabled || _lastScheduledMinutes == minutes)) {
+      return;
+    }
+
+    if (!_workmanagerInitialized) {
+      try {
+        await Workmanager().initialize(
+          notificationCallbackDispatcher,
+        );
+        _workmanagerInitialized = true;
+      } on Object {
+        return;
+      }
+    }
+
     try {
       if (!enabled) {
         await Workmanager().cancelByUniqueName(kPollTaskName);
-        return;
+      } else {
+        await Workmanager().registerPeriodicTask(
+          kPollTaskName,
+          kPollTaskName,
+          frequency: Duration(minutes: minutes),
+          existingWorkPolicy: ExistingPeriodicWorkPolicy.update,
+          constraints: Constraints(networkType: NetworkType.connected),
+        );
       }
-      final minutes = _settings.pollMinutes < 15 ? 15 : _settings.pollMinutes;
-      await Workmanager().registerPeriodicTask(
-        kPollTaskName,
-        kPollTaskName,
-        frequency: Duration(minutes: minutes),
-        existingWorkPolicy: ExistingPeriodicWorkPolicy.update,
-        constraints: Constraints(networkType: NetworkType.connected),
-      );
+      _lastScheduledEnabled = enabled;
+      _lastScheduledMinutes = minutes;
     } on Object catch (error) {
       debugPrint('WorkManager scheduling failed: $error');
     }
   }
 
+  Future<void> _syncLiveService() async {
+    final enabled = _settings.notificationsEnabled &&
+        _settings.liveNotificationsEnabled &&
+        _session.isAuthenticated;
+    if (!enabled) {
+      if (_lastLiveEnabled == false) return;
+      _lastLiveEnabled = false;
+      _lastLiveConfigKey = null;
+      try {
+        await _liveChannel.invokeMethod<void>('stopService');
+      } on Object {
+        // Ignore on unsupported platforms / test environments.
+      }
+      return;
+    }
+
+    final instanceUrl = _session.instanceUrl;
+    if (instanceUrl == null || instanceUrl.isEmpty) return;
+    String? token;
+    try {
+      token = await const FlutterSecureStorage().read(key: kSessionTokenKey);
+    } on Object {
+      return;
+    }
+    if (token == null || token.isEmpty) return;
+
+    final intervalSeconds = _settings.liveNotificationIntervalSeconds;
+    final configKey =
+        '$instanceUrl|$intervalSeconds|${_settings.notifyReplies}|${_settings.notifyMentions}|${_settings.notifyMessages}';
+    if (_lastLiveEnabled == true && _lastLiveConfigKey == configKey) {
+      return;
+    }
+
+    try {
+      await _service.requestPermission();
+      await _liveChannel.invokeMethod<void>('startService', {
+        'instanceUrl': instanceUrl,
+        'token': token,
+        'intervalSeconds': intervalSeconds,
+        'notifyReplies': _settings.notifyReplies,
+        'notifyMentions': _settings.notifyMentions,
+        'notifyMessages': _settings.notifyMessages,
+      });
+      _lastLiveEnabled = true;
+      _lastLiveConfigKey = configKey;
+    } on Object catch (error) {
+      debugPrint('Live notification service failed: $error');
+    }
+  }
+
+  void _syncForegroundTimer() {
+    final active = _settings.notificationsEnabled && _session.isAuthenticated;
+    if (!active) {
+      _stopForegroundTimer();
+      return;
+    }
+    _foregroundTimer ??= Timer.periodic(const Duration(seconds: 60), (_) {
+      unawaited(_pollForeground());
+    });
+  }
+
+  void _stopForegroundTimer() {
+    _foregroundTimer?.cancel();
+    _foregroundTimer = null;
+  }
+
+  void _onAppResumed() {
+    _syncForegroundTimer();
+    if (_settings.notificationsEnabled && _session.isAuthenticated) {
+      unawaited(_pollForeground());
+    }
+  }
+
+  Future<void> _pollForeground() async {
+    if (!_settings.notificationsEnabled || !_session.isAuthenticated) return;
+    await pollUnreadNow();
+    await _session.refreshUnreadCounts();
+  }
+
   void _onSettingsChanged() {
     unawaited(_syncPolling());
+    unawaited(_syncLiveService());
+    _syncForegroundTimer();
     if (_settings.gatewayUrl != _lastGateway) {
       _lastGateway = _settings.gatewayUrl;
       unawaited(_registerWithGateway());
@@ -226,11 +350,15 @@ class NotificationController extends ChangeNotifier {
 
   void _onSessionChanged() {
     unawaited(_syncPolling());
+    unawaited(_syncLiveService());
+    _syncForegroundTimer();
     notifyListeners();
   }
 
   @override
   void dispose() {
+    _stopForegroundTimer();
+    _lifecycle?.dispose();
     _settings.removeListener(_onSettingsChanged);
     _session.removeListener(_onSessionChanged);
     super.dispose();
