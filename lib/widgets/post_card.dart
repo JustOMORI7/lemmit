@@ -158,10 +158,93 @@ class PostCard extends StatelessWidget {
     );
   }
 
+  Widget _videoPlaceholder(BuildContext context,
+      {required double aspectRatio, bool compact = false}) {
+    final blur = maybeSettings(context)?.blurMedia ?? false;
+    final box = AspectRatio(
+      aspectRatio: aspectRatio,
+      child: GestureDetector(
+        onTap: onOpen,
+        child: Container(
+          decoration: BoxDecoration(
+            color: context.colors.surfaceRaised,
+            gradient: compact
+                ? null
+                : LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      context.colors.surfaceRaised,
+                      context.colors.background,
+                    ],
+                  ),
+          ),
+          child: Stack(
+            children: [
+              Center(
+                child: Container(
+                  width: compact ? 34 : 54,
+                  height: compact ? 34 : 54,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.62),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.18),
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.play_arrow_rounded,
+                    color: Colors.white,
+                    size: compact ? 22 : 32,
+                  ),
+                ),
+              ),
+              if (!compact)
+                Positioned(
+                  left: 10,
+                  bottom: 10,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.65),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: const Text(
+                      'VIDEO',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.6,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!blur) return box;
+    return SensitiveReveal(
+      label: null,
+      borderRadius: 0,
+      child: box,
+    );
+  }
+
   Widget _content(BuildContext context) {
     final l = AppLocalizations.of(context);
     final settings = maybeSettings(context);
     final compact = settings?.compactCards ?? false;
+    final showAvatars = settings?.showAvatars ?? true;
+    final showBodyPreview = settings?.showBodyPreview ?? true;
+    final showShareButton = settings?.showShareButton ?? true;
+    final cardRadius = settings?.cardRadius ?? 16.0;
+    final cardSpacing = settings?.cardSpacing ?? 5.0;
     final instanceBase =
         session?.instanceUrl ?? 'https://${post.community.instanceLabel}';
     final bodyPreview = plainTextPreview(post.post.body);
@@ -174,22 +257,24 @@ class PostCard extends StatelessWidget {
             ? (post.imageAspectRatio ?? (16 / 9)).clamp(0.6, 2.2).toDouble()
             : 16 / 9;
 
-    return Column(
+    final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
           padding: EdgeInsets.fromLTRB(16, compact ? 8 : 12, 8, 6),
           child: Row(
             children: [
-              GestureDetector(
-                onTap: onCommunityTap,
-                child: CommunityAvatar(
-                  name: post.community.name,
-                  imageUrl: post.community.icon,
-                  size: 27,
+              if (showAvatars) ...[
+                GestureDetector(
+                  onTap: onCommunityTap,
+                  child: CommunityAvatar(
+                    name: post.community.name,
+                    imageUrl: post.community.icon,
+                    size: 27,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
+                const SizedBox(width: 10),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -259,7 +344,9 @@ class PostCard extends StatelessWidget {
                                     maxLines: 3,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      color: context.colors.textPrimary,
+                                      color: post.read
+                                          ? context.colors.textSecondary
+                                          : context.colors.textPrimary,
                                       fontSize: 15,
                                       fontWeight: FontWeight.w700,
                                       height: 1.25,
@@ -312,6 +399,19 @@ class PostCard extends StatelessWidget {
                             )),
                           ),
                         ),
+                      ] else if (post.isVideoPost) ...[
+                        const SizedBox(width: 12),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: SizedBox(
+                            width: 92,
+                            child: _videoPlaceholder(
+                              context,
+                              aspectRatio: 4 / 3,
+                              compact: true,
+                            ),
+                          ),
+                        ),
                       ],
                     ],
                   )
@@ -327,7 +427,9 @@ class PostCard extends StatelessWidget {
                               maxLines: 3,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: context.colors.textPrimary,
+                                color: post.read
+                                    ? context.colors.textSecondary
+                                    : context.colors.textPrimary,
                                 fontSize: 16.5,
                                 fontWeight: FontWeight.w700,
                                 height: 1.28,
@@ -344,7 +446,7 @@ class PostCard extends StatelessWidget {
                           ],
                         ],
                       ),
-                      if (bodyPreview.isNotEmpty) ...[
+                      if (showBodyPreview && bodyPreview.isNotEmpty) ...[
                         const SizedBox(height: 8),
                         Text(
                           bodyPreview,
@@ -367,13 +469,28 @@ class PostCard extends StatelessWidget {
         ),
         if (imageUrl != null && !compact) ...[
           const SizedBox(height: 10),
-          _withPlayBadge(PostMedia(
-            imageUrl: imageUrl,
-            aspectRatio: imageAspect,
-            altText: post.post.altText,
-            blurred: settings?.blurMedia ?? false,
-            onTap: onOpen,
-          )),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: _withPlayBadge(PostMedia(
+                imageUrl: imageUrl,
+                aspectRatio: imageAspect,
+                altText: post.post.altText,
+                blurred: settings?.blurMedia ?? false,
+                onTap: onOpen,
+              )),
+            ),
+          ),
+        ] else if (post.isVideoPost && !compact) ...[
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: _videoPlaceholder(context, aspectRatio: imageAspect),
+            ),
+          ),
         ],
         Padding(
           padding:
@@ -399,22 +516,24 @@ class PostCard extends StatelessWidget {
                   semanticLabel: l.commentsHeader,
                 ),
               ),
-              SizedBox(width: 8),
-              Expanded(
-                flex: 62,
-                child: IconActionPill(
-                  icon: Icons.ios_share_rounded,
-                  tooltip: l.copyLink,
-                  onTap: post.link.isEmpty
-                      ? null
-                      : () {
-                          Clipboard.setData(ClipboardData(text: post.link));
-                          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-                            SnackBar(content: Text(l.linkCopied)),
-                          );
-                        },
+              if (showShareButton) ...[
+                SizedBox(width: 8),
+                Expanded(
+                  flex: 62,
+                  child: IconActionPill(
+                    icon: Icons.ios_share_rounded,
+                    tooltip: l.copyLink,
+                    onTap: post.link.isEmpty
+                        ? null
+                        : () {
+                            Clipboard.setData(ClipboardData(text: post.link));
+                            ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                              SnackBar(content: Text(l.linkCopied)),
+                            );
+                          },
+                  ),
                 ),
-              ),
+              ],
               SizedBox(width: 8),
               Expanded(
                 flex: 62,
@@ -430,8 +549,24 @@ class PostCard extends StatelessWidget {
             ],
           ),
         ),
-        const Divider(height: 1),
+        if (compact) const Divider(height: 1),
       ],
+    );
+    if (compact) return column;
+    return Container(
+      margin: EdgeInsets.symmetric(
+        horizontal: cardSpacing > 0 ? 10 : 0,
+        vertical: cardSpacing,
+      ),
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        borderRadius: BorderRadius.circular(cardRadius),
+        border: Border.all(
+          color: context.colors.border.withValues(alpha: 0.7),
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: column,
     );
   }
 }

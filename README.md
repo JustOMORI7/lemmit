@@ -1,165 +1,107 @@
-# remmy
+<p align="center">
+  <img src="assets/remmy_icon.png" alt="remmy" width="120">
+</p>
 
-A native, privacy-respecting Lemmy client for Android, built with Flutter and
-the real Lemmy v3 HTTP API. The interface is dark-only and tuned to the supplied
-`home.svg`, `post.svg` and `comments.svg` references.
+<h1 align="center">remmy</h1>
+
+<p align="center">
+  <strong>A fast, privacy-first native Lemmy client for Android — built with Flutter and the Lemmy v3 HTTP API.</strong><br>
+  Zero telemetry, Keystore-backed auth, instant background notifications, real-time private chat, and deep UI customization.<br>
+  <a href="#features"><strong>Features</strong></a> ·
+  <a href="#notifications"><strong>Notifications</strong></a> ·
+  <a href="#privacy--security"><strong>Privacy &amp; Security</strong></a> ·
+  <a href="#architecture"><strong>Architecture</strong></a> ·
+  <a href="#build--test"><strong>Build &amp; Test</strong></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white" alt="Flutter">
+  <img src="https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white" alt="Android">
+  <img src="https://img.shields.io/badge/API-Lemmy%20v3-161614" alt="Lemmy v3 API">
+  <img src="https://img.shields.io/badge/Languages-EN%20%7C%20TR%20%7C%20DE%20%7C%20FR%20%7C%20JA-d9532f" alt="Languages">
+  <img src="https://img.shields.io/badge/Tests-68%20passing-46B96B" alt="68 tests passing">
+  <img src="https://img.shields.io/badge/Telemetry-Zero-161614" alt="Zero telemetry">
+</p>
+
+---
 
 ## Features
 
-- **Customization**: six full themes (Ember, Midnight, AMOLED, Forest, Rosé and
-  a light Paper theme), eight accent colors, text scaling, compact cards,
-  default feed/sort choices, haptics and remembered tabs.
-- **Content controls**: sensitive content can be hidden, blurred behind a
-  tap-to-reveal overlay, or shown. Feed images can load always, on Wi-Fi only,
-  in Data saver mode (small thumbnails, capped decode size), or never.
-  Feeds load the full-resolution original image, not Lemmy's small proxy.
-  The "blur media" option blurs quietly (no sensitive warning) since it is
-  something you chose yourself. Downloads save to the public gallery
-  (Pictures/<folder>, Movies/<folder> for videos), configurable in Settings.
-  Markdown images can optionally render inline. Post images can use uniform
-  cropped height or their natural height (Settings → Content). Long-pressing
-  any post image opens the full-screen viewer (pinch/double-tap zoom,
-  tap to hide chrome, download to Pictures/remmy, copy link).
-- **Swipe gestures**: swipe posts for upvote/save (configurable per direction),
-  comments for reply/save, and community rows for join/favorite.
-- **Home feed** with All / Local / Subscribed listings, sort selection, pull to
-  refresh and cursor-based infinite scrolling (page-number fallback for older
-  instances).
-- **Discover** with popular-community browsing, debounced search across posts,
-  comments, communities and users, and paginated results.
-- **Post detail** with vote/save actions, markdown rendering, cached images,
-  threaded comments with pagination ("load more"), sorting, tap-to-collapse
-  on any comment, and inline replies. Comment actions use larger tap targets.
-  NSFW posts show an "NSFW" badge next to the title.
-- **Create** posts with community picking, optional URL or markdown body.
-- **Chat** built on Lemmy private messages, grouped into conversations with
-  read state and sending.
-- **Inbox** with replies and mentions, unread badges and mark-as-read.
-- **Drawer communities**: communities you follow and locally favorited
-  communities are listed in the hamburger menu, with instant cached rendering.
-  The account card opens your profile ("View profile").
-- **Notifications**: optional UnifiedPush registration (bring your own
-  distributor/gateway) plus local background polling (15–60 min) for replies,
-  mentions and private messages, with per-category toggles and a test
-  notification. Tapping a notification opens the matching tab.
-- **Profile and settings**: session view, saved posts, instance switching,
-  sign out, cache controls, settings reset and privacy information.
-- **Onboarding** with recommended instances or any custom HTTPS instance, then
-  anonymous browsing or sign-in.
-- Loading, empty, error and offline states throughout, plus badge counts,
-  back-button handling and lifecycle refresh.
+| Area | Capabilities |
+|---|---|
+| **Feeds & Navigation** | `All` / `Local` / `Subscribed` feeds, `Hot` / `New` / `Old` / `Scaled` / `Controversial` / `Top` sorting, cursor-based infinite scroll, **local subscriptions for anonymous users**, and tab-state preservation across navigation |
+| **Posts & Media** | Full-resolution images, embedded & direct MP4 video playback (`video_player`), **pictrs image uploads** (`images[]` + JWT cookie), NSFW badge & content policy (`Hide` / `Blur` / `Show`), auto mark-as-read with dimmed read titles, and Chrome Custom Tabs (`inAppBrowserView`) for external links |
+| **Discussions** | Threaded collapsible comments, **cross-post chips** (`Also posted in c/...`), floating **next-thread jump** button, direct comment scroll & highlight from Inbox replies, markdown quote/link composer, and post/comment editing, deletion & reporting |
+| **Private Chat** | Auto-polling conversations (4s in chat, 15s in list), **swipe-to-reply** markdown quotes, message edit & delete, and direct profile navigation from chat avatars & headers |
+| **Communities & Profiles** | Collapsible community rules, join/favorite/block controls, separate posts & comments pagination on user profiles, and drawer quick-access list |
+| **Theming & UI** | 9 themes (Ember, Midnight, AMOLED, Forest, Rosé, Paper, Material Light/Dark, Material You), 8 accents, font scaling (`85%–135%`), compact cards, configurable card radius & spacing, avatar/preview/nav-label/share toggles, and localized UI (`en`, `tr`, `de`, `fr`, `ja`) |
 
-## Privacy and security
+---
 
-- Only HTTPS instances are accepted; hostnames, credentials, paths and queries
-  are validated.
-- Session JWTs live in Android Keystore-backed secure storage
-  (`flutter_secure_storage`). Passwords are used only for the login request and
-  are never persisted.
-- No analytics, telemetry or ad SDKs. No tokens, passwords or response bodies
-  are logged.
-- Sensitive content defaults to **hidden** and is filtered client-side
-  everywhere (feeds, search, community pages, profiles, inbox). Users can
-  optionally blur or show it in Settings.
-- Images embedded in federated markdown render as tap-to-open placeholders by
-  default, preventing tracking pixels. Inline loading is opt-in.
-- Releases are signed with a local release keystore (`android/key.properties`,
-  git-ignored) when present; the build falls back to debug signing otherwise.
+## Notifications
+
+Lemmy instances do not send native FCM push messages. `remmy` bridges that gap with three layered modes:
+
+| Mode | Interval | How It Works |
+|---|---|---|
+| **Instant Background Service** | `15s` / `30s` / `1m` / `2m` / `5m` | Android `dataSync` foreground service (`RemmyLiveNotificationService`) polls `/api/v3/user/unread_count` while the app is closed and posts high-priority alerts for replies, mentions, and DMs |
+| **Periodic WorkManager** | `15m` / `30m` / `60m` | Battery-friendly Android background worker (`notificationCallbackDispatcher`) for low-overhead checks |
+| **UnifiedPush + Gateway** | Real-time push | Optional `UnifiedPush` endpoint registration (`ntfy` / custom distributor) paired with a user-configured push gateway URL |
+
+---
+
+## Privacy & Security
+
+- **Strict HTTPS validation** — Rejects insecure URLs, embedded credentials, and malformed instance hosts.
+- **Keystore-backed tokens** — Session JWTs live in Android Keystore via `flutter_secure_storage`; passwords are never persisted.
+- **Zero telemetry** — No analytics, crash trackers, or ad SDKs. Tokens and response bodies are never logged.
+- **Tracker-safe markdown** — Remote markdown images default to tap-to-open placeholders to block tracking pixels (inline loading is opt-in).
+- **Client-side NSFW filtering** — Sensitive posts default to `Hide` across feeds, search, communities, profiles, and inbox.
+
+---
 
 ## Architecture
 
-```
+```text
 lib/
-  app.dart                      App providers and root gate
-  main.dart                     Entry point, edge-to-edge system UI
-  core/
-    api/                        HTTP transport and typed API errors
-    config/                     Recommended instances
-    content/                    Sensitive-content policy
-    settings/                   Persisted user settings
-    state/                      Shared ChangeNotifier base
-    storage/                    Secure token and preference stores
-    theme/                      Palettes, ThemeExtension and Material 3 themes
-    utils/                      URL validation, JSON, time and haptics helpers
-  data/
-    models/                     Typed Lemmy v3 models
-    repositories/               All Lemmy endpoint calls
-  features/
-    auth/                       Login and auth gate
-    communities/                Joined and favorite communities
-    chat/                       Private-message controllers/screens
-    community/                  Community screen
-    create/                     Post composer
-    discover/                   Browse and search
-    home/                       Feed controller and screen
-    inbox/                      Replies and mentions
-    onboarding/                 Instance setup
-    post/                       Post detail and comments
-    profile/                    Profile and user pages
-    saved/                      Saved posts
-    settings/                   Settings and instance switching
-    shell/                      Five-tab shell, drawer, session, connectivity
-  widgets/                      Reusable cards, media, markdown, states
-test/                           Model, URL, time and markdown widget tests
+├── app.dart                         Providers, theming, localization delegates & root gate
+├── main.dart                        Entry point & edge-to-edge system UI
+├── core/
+│   ├── api/                         HTTP transport, pictrs uploads & typed API errors
+│   ├── content/                     Sensitive-content policy
+│   ├── notifications/               UnifiedPush, WorkManager & live service bridge
+│   ├── settings/                    Persisted user preferences (AppSettings / SettingsController)
+│   ├── storage/                     Secure token & SharedPreferences stores
+│   ├── theme/                       Palettes, ThemeExtension & Material 3 schemes
+│   └── utils/                       URL validation, JSON, relative time & haptics
+├── data/
+│   ├── models/                      Typed Lemmy v3 models
+│   └── repositories/                LemmyRepository (single HTTP boundary)
+├── features/                        Home, Discover, Post, Chat, Inbox, Community, Profile, Settings
+└── widgets/                         PostCard, MarkdownView, VideoPlayerView, Avatars & state views
+android/
+└── app/src/main/kotlin/com/remmy/app/
+    ├── MainActivity.kt              MethodChannels (downloads & live notifications)
+    └── RemmyLiveNotificationService.kt  Android dataSync foreground polling service
+test/
+├── e2e/                             Stateful FakeLemmyServer + 9 end-to-end widget tests
+└── *_test.dart                      Unit & widget tests (models, URLs, markdown, settings, locale)
 ```
 
-State management uses `provider` and `ChangeNotifier` controllers. UI widgets
-never build API URLs or parse raw JSON; all HTTP calls go through
-`LemmyRepository`, which in turn uses `ApiClient`.
+---
 
-## Dependencies
-
-- `http` – Lemmy HTTP transport
-- `provider` – state management
-- `flutter_secure_storage` – session token storage
-- `shared_preferences` – instance and onboarding preferences
-- `cached_network_image` – image loading and caching
-- `flutter_markdown` – federated markdown rendering
-- `connectivity_plus` – offline banner and Wi-Fi image policy
-- `flutter_cache_manager` – clears cached images from Settings
-- `url_launcher` – external links
-- `unifiedpush` – optional UnifiedPush distributor registration
-- `flutter_local_notifications` – local notification display
-- `workmanager` – background unread polling
-- `material_ui` – Material 3 widgets used by this Flutter version
-
-## Requirements
-
-- Flutter 3.50+ with Dart 3.14+
-- An Android SDK with platform 36 and build-tools 36+
-- JDK 17+ (JDK 21 is recommended)
-- An Android device or emulator running Android 7.0+ (minSdk 24)
-
-## Run and build
+## Build & Test
 
 ```bash
-flutter pub get
-flutter analyze
-flutter test
-flutter run                       # on a connected Android device
-flutter build apk --debug
-flutter build apk --release
+# Run static analysis
+flutter analyze --no-pub
+
+# Run unit, widget, and E2E tests (68 tests)
+flutter test --no-pub
+
+# Build release APK
+flutter build apk --release --no-pub
 ```
 
-Outputs:
-
-- `build/app/outputs/flutter-apk/app-debug.apk`
-- `build/app/outputs/flutter-apk/app-release.apk`
-
-The release build currently uses the template's debug signing configuration so
-it installs and runs. Configure a private keystore before distributing the app.
-
-## API
-
-The client targets the Lemmy v3 API (`/api/v3/...`). It supports Lemmy
-0.19.x-style cursor pagination and falls back to page numbers when an instance
-does not return `next_page`.
-
-## Limitations
-
-- Comment threads paginate 50 at a time with an explicit "load more" action.
-- Federated search and feeds are limited to the connected instance's API.
-- Push needs a UnifiedPush distributor installed on the device; Lemmy itself
-  has no push API, so without an optional self-hosted gateway the app falls
-  back to periodic background polling (Android minimum 15 minutes). A local
-  release keystore is used for this build.
+> [!NOTE]
+> Release builds read `android/key.properties` when present and fall back to debug signing otherwise.

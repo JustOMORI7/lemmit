@@ -93,6 +93,8 @@ void main() {
       await controller.setPostSwipeLeft(SwipeAction.reply);
       await controller.setNotificationsEnabled(true);
       await controller.setPollMinutes(30);
+      await controller.setLiveNotificationsEnabled(true);
+      await controller.setLiveNotificationIntervalSeconds(5);
       await controller.setNotifyMentions(false);
       await controller.setUnifiedPushEnabled(true);
       await controller.setGatewayUrl('https://push.example.com');
@@ -104,6 +106,8 @@ void main() {
       expect(reloaded.postSwipeLeft, SwipeAction.reply);
       expect(reloaded.notificationsEnabled, isTrue);
       expect(reloaded.pollMinutes, 30);
+      expect(reloaded.liveNotificationsEnabled, isTrue);
+      expect(reloaded.liveNotificationIntervalSeconds, 15);
       expect(reloaded.notifyMentions, isFalse);
       expect(reloaded.unifiedPushEnabled, isTrue);
       expect(reloaded.gatewayUrl, 'https://push.example.com');
@@ -200,6 +204,36 @@ void main() {
       expect(controller.fontScale, lessThanOrEqualTo(1.35));
       await controller.setFontScale(0.1);
       expect(controller.fontScale, greaterThanOrEqualTo(0.85));
+    });
+
+    test('persists and clamps new UI customization settings', () async {
+      SharedPreferences.setMockInitialValues({});
+      final controller = SettingsController();
+      await controller.load();
+
+      await controller.setCardRadius(30);
+      await controller.setCardSpacing(-2);
+      await controller.setShowAvatars(false);
+      await controller.setShowBodyPreview(false);
+      await controller.setShowNavLabels(false);
+      await controller.setShowShareButton(false);
+
+      final reloaded = SettingsController();
+      await reloaded.load();
+      expect(reloaded.cardRadius, 24.0);
+      expect(reloaded.cardSpacing, 0.0);
+      expect(reloaded.showAvatars, isFalse);
+      expect(reloaded.showBodyPreview, isFalse);
+      expect(reloaded.showNavLabels, isFalse);
+      expect(reloaded.showShareButton, isFalse);
+
+      await reloaded.reset();
+      expect(reloaded.cardRadius, 16.0);
+      expect(reloaded.cardSpacing, 5.0);
+      expect(reloaded.showAvatars, isTrue);
+      expect(reloaded.showBodyPreview, isTrue);
+      expect(reloaded.showNavLabels, isTrue);
+      expect(reloaded.showShareButton, isTrue);
     });
   });
 }

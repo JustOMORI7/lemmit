@@ -32,6 +32,11 @@ void notificationCallbackDispatcher() {
 /// when the work should be considered done.
 Future<bool> pollUnreadNow() async {
   final prefs = await SharedPreferences.getInstance();
+  try {
+    await prefs.reload();
+  } on Object {
+    // Some test/in-memory stores do not require reload.
+  }
   if (prefs.getBool(kNotificationsEnabledKey) != true) return true;
 
   final instance = prefs.getString(kInstanceUrlKey);
@@ -53,6 +58,7 @@ Future<bool> pollUnreadNow() async {
       headers: <String, String>{
         'Accept': 'application/json',
         'Authorization': 'Bearer $token',
+        'Cookie': 'jwt=$token',
       },
     ).timeout(const Duration(seconds: 20));
   } on Object {

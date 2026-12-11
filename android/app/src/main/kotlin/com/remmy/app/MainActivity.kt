@@ -1,9 +1,12 @@
 package com.remmy.app
 
 import android.content.ContentValues
+import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import androidx.core.content.ContextCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -37,6 +40,53 @@ class MainActivity : FlutterActivity() {
                     runOnUiThread { result.error("SAVE_FAILED", e.message, null) }
                 }
             }.start()
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "remmy/live_notifications",
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "startService" -> {
+                    val instanceUrl = call.argument<String>("instanceUrl") ?: ""
+                    val token = call.argument<String>("token") ?: ""
+                    val intervalSeconds = (call.argument<Int>("intervalSeconds") ?: 60)
+                        .coerceIn(15, 600)
+                    val notifyReplies = call.argument<Boolean>("notifyReplies") ?: true
+                    val notifyMentions = call.argument<Boolean>("notifyMentions") ?: true
+                    val notifyMessages = call.argument<Boolean>("notifyMessages") ?: true
+
+                    val prefs = getSharedPreferences(
+                        RemmyLiveNotificationService.PREFS_NAME,
+                        Context.MODE_PRIVATE,
+                    )
+                    prefs.edit()
+                        .putBoolean(RemmyLiveNotificationService.KEY_ENABLED, true)
+                        .putString(RemmyLiveNotificationService.KEY_INSTANCE_URL, instanceUrl)
+                        .putString(RemmyLiveNotificationService.KEY_TOKEN, token)
+                        .putInt(RemmyLiveNotificationService.KEY_INTERVAL_SECONDS, intervalSeconds)
+                        .putBoolean(RemmyLiveNotificationService.KEY_NOTIFY_REPLIES, notifyReplies)
+                        .putBoolean(RemmyLiveNotificationService.KEY_NOTIFY_MENTIONS, notifyMentions)
+                        .putBoolean(RemmyLiveNotificationService.KEY_NOTIFY_MESSAGES, notifyMessages)
+                        .apply()
+
+                    val intent = Intent(this, RemmyLiveNotificationService::class.java)
+                    ContextCompat.startForegroundService(this, intent)
+                    result.success(true)
+                }
+                "stopService" -> {
+                    val prefs = getSharedPreferences(
+                        RemmyLiveNotificationService.PREFS_NAME,
+                        Context.MODE_PRIVATE,
+                    )
+                    prefs.edit()
+                        .putBoolean(RemmyLiveNotificationService.KEY_ENABLED, false)
+                        .apply()
+                    stopService(Intent(this, RemmyLiveNotificationService::class.java))
+                    result.success(true)
+                }
+                else -> result.notImplemented()
+            }
         }
     }
 

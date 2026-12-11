@@ -81,11 +81,11 @@ class NotificationService {
   }) async {
     await init();
     const channel = AndroidNotificationDetails(
-      'remmy_updates',
+      'remmy_updates_v2',
       'Updates',
       channelDescription: 'Replies, mentions and private messages',
-      importance: Importance.defaultImportance,
-      priority: Priority.defaultPriority,
+      importance: Importance.high,
+      priority: Priority.high,
     );
     await _plugin.show(
       id: id,

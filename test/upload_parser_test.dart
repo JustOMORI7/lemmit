@@ -20,6 +20,20 @@ void main() {
       );
     });
 
+    test('supports image_url and per-file url fields', () {
+      const body1 = '{"image_url":"https://lemmy.world/pictrs/image/a.webp"}';
+      expect(
+        ApiClient.parsePictrsUploadResponse(body1, 'https://lemmy.world'),
+        'https://lemmy.world/pictrs/image/a.webp',
+      );
+      const body2 =
+          '{"files":[{"file":"b.png","url":"https://cdn.example/b.png"}]}';
+      expect(
+        ApiClient.parsePictrsUploadResponse(body2, 'https://lemmy.world'),
+        'https://cdn.example/b.png',
+      );
+    });
+
     test('returns null for malformed or empty responses', () {
       expect(
           ApiClient.parsePictrsUploadResponse('', 'https://x.example'), isNull);

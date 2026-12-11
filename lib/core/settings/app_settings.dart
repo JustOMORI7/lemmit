@@ -86,6 +86,14 @@ class AppSettings {
     this.downloadFolder = 'remmy',
     this.localeCode = '',
     this.videoAutoplay = false,
+    this.cardRadius = 16.0,
+    this.cardSpacing = 5.0,
+    this.showAvatars = true,
+    this.showBodyPreview = true,
+    this.showNavLabels = true,
+    this.showShareButton = true,
+    this.liveNotificationsEnabled = false,
+    this.liveNotificationIntervalSeconds = 60,
   });
 
   final RemmyThemeId themeId;
@@ -119,6 +127,14 @@ class AppSettings {
   final String downloadFolder;
   final String localeCode;
   final bool videoAutoplay;
+  final double cardRadius;
+  final double cardSpacing;
+  final bool showAvatars;
+  final bool showBodyPreview;
+  final bool showNavLabels;
+  final bool showShareButton;
+  final bool liveNotificationsEnabled;
+  final int liveNotificationIntervalSeconds;
 
   AppSettings copyWith({
     RemmyThemeId? themeId,
@@ -152,6 +168,14 @@ class AppSettings {
     String? downloadFolder,
     String? localeCode,
     bool? videoAutoplay,
+    double? cardRadius,
+    double? cardSpacing,
+    bool? showAvatars,
+    bool? showBodyPreview,
+    bool? showNavLabels,
+    bool? showShareButton,
+    bool? liveNotificationsEnabled,
+    int? liveNotificationIntervalSeconds,
   }) {
     return AppSettings(
       themeId: themeId ?? this.themeId,
@@ -185,6 +209,16 @@ class AppSettings {
       downloadFolder: downloadFolder ?? this.downloadFolder,
       localeCode: localeCode ?? this.localeCode,
       videoAutoplay: videoAutoplay ?? this.videoAutoplay,
+      cardRadius: cardRadius ?? this.cardRadius,
+      cardSpacing: cardSpacing ?? this.cardSpacing,
+      showAvatars: showAvatars ?? this.showAvatars,
+      showBodyPreview: showBodyPreview ?? this.showBodyPreview,
+      showNavLabels: showNavLabels ?? this.showNavLabels,
+      showShareButton: showShareButton ?? this.showShareButton,
+      liveNotificationsEnabled:
+          liveNotificationsEnabled ?? this.liveNotificationsEnabled,
+      liveNotificationIntervalSeconds: liveNotificationIntervalSeconds ??
+          this.liveNotificationIntervalSeconds,
     );
   }
 }

@@ -42,6 +42,7 @@ class Post {
     this.body = '',
     this.url,
     this.thumbnailUrl,
+    this.embedVideoUrl,
     this.apId = '',
     this.isNsfw = false,
     this.isRemoved = false,
@@ -59,6 +60,7 @@ class Post {
   final String body;
   final String? url;
   final String? thumbnailUrl;
+  final String? embedVideoUrl;
   final String apId;
   final bool isNsfw;
   final bool isRemoved;
@@ -77,6 +79,7 @@ class Post {
       body: jsonStringOr(json['body'], ''),
       url: _nonEmpty(jsonString(json['url'])),
       thumbnailUrl: _nonEmpty(jsonString(json['thumbnail_url'])),
+      embedVideoUrl: _nonEmpty(jsonString(json['embed_video_url'])),
       apId: jsonStringOr(json['ap_id'], ''),
       isNsfw: jsonBool(json['nsfw']),
       isRemoved: jsonBool(json['removed']),
@@ -174,26 +177,33 @@ class PostView {
   /// True when the author deleted this post (and it wasn't also removed).
   bool get isAuthorDeleted => post.isDeleted && !post.isRemoved;
 
-  /// Directly playable video file (mp4/webm/mov/m3u8), as opposed to a
-  /// watch-page on YouTube/Vimeo which needs an external browser.
-  bool get isVideoPost {
-    final contentType = post.urlContentType;
-    if (contentType != null && contentType.startsWith('video/')) {
-      return !isExternalVideoPage;
+  /// Directly playable video URL (`embed_video_url` or direct video file),
+  /// as opposed to a watch-page on YouTube/Vimeo which needs an external
+  /// browser.
+  String? get videoUrl {
+    final embedded = post.embedVideoUrl;
+    if (embedded != null && !_isExternalWatchPage(embedded)) {
+      return embedded;
     }
     final url = post.url;
-    if (url == null || isExternalVideoPage) return false;
-    final path = Uri.tryParse(url)?.path.toLowerCase() ?? '';
-    return path.endsWith('.mp4') ||
-        path.endsWith('.webm') ||
-        path.endsWith('.mov') ||
-        path.endsWith('.mkv') ||
-        path.endsWith('.m3u8');
+    if (url == null || _isExternalWatchPage(url)) return null;
+    final contentType = post.urlContentType;
+    if (contentType != null && contentType.startsWith('video/')) {
+      return url;
+    }
+    if (_videoExtension.hasMatch(url)) return url;
+    return null;
   }
 
+  bool get isVideoPost => videoUrl != null;
+
   bool get isExternalVideoPage {
-    final host = (post.url == null ? '' : (Uri.tryParse(post.url!)?.host ?? ''))
-        .toLowerCase();
+    final url = post.url;
+    return url != null && _isExternalWatchPage(url);
+  }
+
+  static bool _isExternalWatchPage(String url) {
+    final host = (Uri.tryParse(url)?.host ?? '').toLowerCase();
     return host.contains('youtube.') ||
         host == 'youtu.be' ||
         host.contains('vimeo.');
@@ -281,6 +291,11 @@ class PostView {
 
   static final RegExp _imageExtension = RegExp(
     r'\.(jpe?g|png|gif|webp|avif|bmp)(\?.*)?$',
+    caseSensitive: false,
+  );
+
+  static final RegExp _videoExtension = RegExp(
+    r'\.(mp4|webm|mov|mkv|m3u8|m4v|ogv)(\?.*)?$',
     caseSensitive: false,
   );
 }

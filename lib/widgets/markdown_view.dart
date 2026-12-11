@@ -27,7 +27,17 @@ class LinkHandler {
       _notify(context, l.linkTypeUnsupported);
       return;
     }
-    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    var launched = false;
+    if (uri.scheme == 'https' || uri.scheme == 'http') {
+      try {
+        launched = await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+      } on Object {
+        launched = false;
+      }
+    }
+    if (!launched) {
+      launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
     if (!launched && context.mounted) {
       _notify(context, l.couldNotOpenLink);
     }

@@ -97,7 +97,10 @@ class _InboxScreenState extends State<InboxScreen>
     if (!mounted) return;
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => PostDetailScreen(postId: item.commentView.post.id),
+        builder: (_) => PostDetailScreen(
+          postId: item.commentView.post.id,
+          targetCommentId: item.commentView.comment.id,
+        ),
       ),
     );
   }

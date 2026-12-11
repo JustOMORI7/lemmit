@@ -47,6 +47,16 @@ class SettingsController extends ChangeNotifier {
   static const _keyDownloadFolder = 'settings.downloadFolder';
   static const _keyLocale = 'settings.localeCode';
   static const _keyVideoAutoplay = 'settings.videoAutoplay';
+  static const _keyCardRadius = 'settings.cardRadius';
+  static const _keyCardSpacing = 'settings.cardSpacing';
+  static const _keyShowAvatars = 'settings.showAvatars';
+  static const _keyShowBodyPreview = 'settings.showBodyPreview';
+  static const _keyShowNavLabels = 'settings.showNavLabels';
+  static const _keyShowShareButton = 'settings.showShareButton';
+  static const _keyLiveNotificationsEnabled =
+      'settings.liveNotificationsEnabled';
+  static const _keyLiveNotificationIntervalSeconds =
+      'settings.liveNotificationIntervalSeconds';
 
   SharedPreferences? _prefs;
   AppSettings _settings = const AppSettings();
@@ -179,6 +189,15 @@ class SettingsController extends ChangeNotifier {
   String get downloadFolder => _settings.downloadFolder;
   String get localeCode => _settings.localeCode;
   bool get videoAutoplay => _settings.videoAutoplay;
+  double get cardRadius => _settings.cardRadius;
+  double get cardSpacing => _settings.cardSpacing;
+  bool get showAvatars => _settings.showAvatars;
+  bool get showBodyPreview => _settings.showBodyPreview;
+  bool get showNavLabels => _settings.showNavLabels;
+  bool get showShareButton => _settings.showShareButton;
+  bool get liveNotificationsEnabled => _settings.liveNotificationsEnabled;
+  int get liveNotificationIntervalSeconds =>
+      _settings.liveNotificationIntervalSeconds;
 
   /// Null means "follow the system language".
   Locale? get locale =>
@@ -283,6 +302,17 @@ class SettingsController extends ChangeNotifier {
       downloadFolder: prefs.getString(_keyDownloadFolder) ?? 'remmy',
       localeCode: prefs.getString(_keyLocale) ?? '',
       videoAutoplay: prefs.getBool(_keyVideoAutoplay) ?? false,
+      cardRadius: (prefs.getDouble(_keyCardRadius) ?? 16.0).clamp(0.0, 24.0),
+      cardSpacing: (prefs.getDouble(_keyCardSpacing) ?? 5.0).clamp(0.0, 14.0),
+      showAvatars: prefs.getBool(_keyShowAvatars) ?? true,
+      showBodyPreview: prefs.getBool(_keyShowBodyPreview) ?? true,
+      showNavLabels: prefs.getBool(_keyShowNavLabels) ?? true,
+      showShareButton: prefs.getBool(_keyShowShareButton) ?? true,
+      liveNotificationsEnabled:
+          prefs.getBool(_keyLiveNotificationsEnabled) ?? false,
+      liveNotificationIntervalSeconds:
+          (prefs.getInt(_keyLiveNotificationIntervalSeconds) ?? 60)
+              .clamp(15, 600),
     );
     _loaded = true;
     notifyListeners();
@@ -425,6 +455,21 @@ class SettingsController extends ChangeNotifier {
         value,
       );
 
+  Future<void> setLiveNotificationsEnabled(bool value) => _update(
+        _settings.copyWith(liveNotificationsEnabled: value),
+        _keyLiveNotificationsEnabled,
+        value,
+      );
+
+  Future<void> setLiveNotificationIntervalSeconds(int value) {
+    final clamped = value.clamp(15, 600);
+    return _update(
+      _settings.copyWith(liveNotificationIntervalSeconds: clamped),
+      _keyLiveNotificationIntervalSeconds,
+      clamped,
+    );
+  }
+
   Future<void> setNotifyReplies(bool value) => _update(
         _settings.copyWith(notifyReplies: value),
         _keyNotifyReplies,
@@ -459,6 +504,48 @@ class SettingsController extends ChangeNotifier {
   Future<void> setVideoAutoplay(bool value) => _update(
         _settings.copyWith(videoAutoplay: value),
         _keyVideoAutoplay,
+        value,
+      );
+
+  Future<void> setCardRadius(double value) {
+    final clamped = value.clamp(0.0, 24.0);
+    return _update(
+      _settings.copyWith(cardRadius: clamped),
+      _keyCardRadius,
+      clamped,
+    );
+  }
+
+  Future<void> setCardSpacing(double value) {
+    final clamped = value.clamp(0.0, 14.0);
+    return _update(
+      _settings.copyWith(cardSpacing: clamped),
+      _keyCardSpacing,
+      clamped,
+    );
+  }
+
+  Future<void> setShowAvatars(bool value) => _update(
+        _settings.copyWith(showAvatars: value),
+        _keyShowAvatars,
+        value,
+      );
+
+  Future<void> setShowBodyPreview(bool value) => _update(
+        _settings.copyWith(showBodyPreview: value),
+        _keyShowBodyPreview,
+        value,
+      );
+
+  Future<void> setShowNavLabels(bool value) => _update(
+        _settings.copyWith(showNavLabels: value),
+        _keyShowNavLabels,
+        value,
+      );
+
+  Future<void> setShowShareButton(bool value) => _update(
+        _settings.copyWith(showShareButton: value),
+        _keyShowShareButton,
         value,
       );
 
@@ -515,6 +602,12 @@ class SettingsController extends ChangeNotifier {
       _keyDownloadFolder,
       _keyLocale,
       _keyVideoAutoplay,
+      _keyCardRadius,
+      _keyCardSpacing,
+      _keyShowAvatars,
+      _keyShowBodyPreview,
+      _keyShowNavLabels,
+      _keyShowShareButton,
       _keyPostSwipeRightHeavy,
       _keyPostSwipeLeftHeavy,
       _keySwipeLight,

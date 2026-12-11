@@ -3,6 +3,7 @@ import '../../core/state/base_controller.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/post.dart';
 import '../../data/repositories/lemmy_repository.dart';
+import '../communities/communities_controller.dart';
 import '../shell/session_controller.dart';
 
 /// Paginated post feed used by Home, communities and saved posts.
@@ -10,6 +11,7 @@ class PostFeedController extends BaseController {
   PostFeedController({
     required LemmyRepository repository,
     required SessionController session,
+    CommunitiesController? communities,
     PostListingType listingType = PostListingType.all,
     PostSortType sort = PostSortType.hot,
     this.communityId,
@@ -17,11 +19,13 @@ class PostFeedController extends BaseController {
     this.pageSize = 20,
   })  : _repository = repository,
         _session = session,
+        _communities = communities,
         _listingType = listingType,
         _sort = sort;
 
   final LemmyRepository _repository;
   final SessionController _session;
+  final CommunitiesController? _communities;
   final int? communityId;
   final bool savedOnly;
   final int pageSize;
@@ -53,6 +57,52 @@ class PostFeedController extends BaseController {
 
   Future<void> refresh() => _loadFirstPage(showSpinner: false);
 
+  bool get _isLocalSubscribedFeed =>
+      !_session.isAuthenticated &&
+      communityId == null &&
+      !savedOnly &&
+      _listingType == PostListingType.subscribed;
+
+  Future<({List<PostView> posts, String? nextCursor, bool hasMore})>
+      _fetchLocalSubscribedPage(int page) async {
+    final ids = _communities?.joinedIds ?? const <int>[];
+    if (ids.isEmpty) {
+      return (posts: <PostView>[], nextCursor: null, hasMore: false);
+    }
+    final perCommunityLimit = (pageSize / ids.length).ceil().clamp(6, 20);
+    final pages = await Future.wait(
+      ids.map(
+        (id) => _repository.getPosts(
+          listingType: PostListingType.all,
+          sort: _sort,
+          page: page,
+          limit: perCommunityLimit,
+          communityId: id,
+        ),
+      ),
+    );
+    final merged = _deduplicate(pages.expand((p) => p.posts).toList());
+    merged.sort((a, b) {
+      final timeA = a.counts.published ?? a.post.published ?? DateTime(0);
+      final timeB = b.counts.published ?? b.post.published ?? DateTime(0);
+      return switch (_sort) {
+        PostSortType.old => timeA.compareTo(timeB),
+        PostSortType.newest => timeB.compareTo(timeA),
+        PostSortType.mostComments =>
+          b.counts.comments.compareTo(a.counts.comments),
+        PostSortType.topDay ||
+        PostSortType.topWeek ||
+        PostSortType.topMonth ||
+        PostSortType.topYear ||
+        PostSortType.topAll =>
+          b.counts.score.compareTo(a.counts.score),
+        _ => timeB.compareTo(timeA),
+      };
+    });
+    final anyMore = pages.any((p) => p.posts.length >= perCommunityLimit);
+    return (posts: merged, nextCursor: null, hasMore: anyMore);
+  }
+
   Future<void> _loadFirstPage({required bool showSpinner}) async {
     if (showSpinner) {
       _initialLoading = true;
@@ -62,6 +112,19 @@ class PostFeedController extends BaseController {
     notifySafely();
 
     try {
+      if (_isLocalSubscribedFeed) {
+        final local = await _fetchLocalSubscribedPage(1);
+        _posts
+          ..clear()
+          ..addAll(local.posts);
+        _seenIds = _posts.map((post) => post.post.id).toSet();
+        _cursor = null;
+        _nextPage = 2;
+        _hasMore = local.hasMore;
+        _initialLoading = false;
+        notifySafely();
+        return;
+      }
       final result = await _repository.getPosts(
         listingType: _listingType,
         sort: _sort,
@@ -93,6 +156,19 @@ class PostFeedController extends BaseController {
     notifySafely();
 
     try {
+      if (_isLocalSubscribedFeed) {
+        final local = await _fetchLocalSubscribedPage(_nextPage);
+        final fresh = local.posts
+            .where((post) => _seenIds.add(post.post.id))
+            .toList(growable: false);
+        _posts.addAll(fresh);
+        _cursor = null;
+        _hasMore = local.hasMore && fresh.isNotEmpty;
+        _nextPage += 1;
+        _loadingMore = false;
+        notifySafely();
+        return;
+      }
       final result = await _repository.getPosts(
         listingType: _listingType,
         sort: _sort,

@@ -154,26 +154,18 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             selectedTabIndex: _index),
         body: Stack(
           children: [
-            TweenAnimationBuilder<double>(
-              key: ValueKey(_index),
-              tween: Tween<double>(begin: 0.6, end: 1),
-              duration: const Duration(milliseconds: 150),
-              curve: Curves.easeOut,
-              builder: (context, opacity, child) =>
-                  Opacity(opacity: opacity, child: child),
-              child: IndexedStack(
-                index: _index,
-                children: [
-                  HomeScreen(
-                    onOpenMenu: () => _scaffoldKey.currentState?.openDrawer(),
-                    onOpenSearch: _openSearch,
-                  ),
-                  const DiscoverScreen(),
-                  const CreatePostScreen(),
-                  const ChatScreen(),
-                  const InboxScreen(),
-                ],
-              ),
+            IndexedStack(
+              index: _index,
+              children: [
+                HomeScreen(
+                  onOpenMenu: () => _scaffoldKey.currentState?.openDrawer(),
+                  onOpenSearch: _openSearch,
+                ),
+                const DiscoverScreen(),
+                const CreatePostScreen(),
+                const ChatScreen(),
+                const InboxScreen(),
+              ],
             ),
             Positioned(
               left: 16,
