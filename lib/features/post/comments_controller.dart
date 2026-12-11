@@ -71,8 +71,7 @@ class CommentsController extends BaseController {
 
   bool isCollapsed(int id) => _collapsed.contains(id);
 
-  bool containsComment(int id) =>
-      _raw.any((view) => view.comment.id == id);
+  bool containsComment(int id) => _raw.any((view) => view.comment.id == id);
 
   void toggleCollapsed(int id) {
     if (!_collapsed.add(id)) _collapsed.remove(id);

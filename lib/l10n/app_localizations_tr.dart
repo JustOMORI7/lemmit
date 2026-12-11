@@ -293,28 +293,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get notifMessagesSubtitle => 'Yeni sohbet mesajları';
 
   @override
-  String get unifiedPush => 'UnifiedPush';
-
-  @override
-  String get pushEndpoint => 'Push uç noktası';
-
-  @override
-  String get endpointCopied => 'Uç nokta kopyalandı';
-
-  @override
-  String get registerDistributor => 'Dağıtıma kaydol';
-
-  @override
-  String get noDistributor => 'Henüz dağıtıcı seçilmedi';
-
-  @override
-  String get pushGateway => 'Push ağ geçidi';
-
-  @override
-  String get optionalGateway =>
-      'İsteğe bağlı kendi sunucunuzdaki ağ geçidi URL\'si';
-
-  @override
   String get testNotification => 'Test bildirimi gönder';
 
   @override
@@ -465,13 +443,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get aboutBody =>
       'remmy, federasyon bağlantı toplayıcısı ve tartışma platformu Lemmy için yerel bir Android istemcisidir.\n\nFlutter ve Lemmy v3 API ile geliştirildi. Göz atma, arama, oylama, yorum yapma, gönderi paylaşma, topluluk takip etme, gönderi kaydetme, özel mesajlar ve yanıtlar/bahsetmeler için gelen kutusunu destekler.\n\nHassas içerik varsayılan olarak gizlidir; Ayarlar\'da bulanıklaştırmayı veya göstermeyi seçebilirsiniz. İzleme veya telemetri yok.';
-
-  @override
-  String get gatewayBody =>
-      'Lemmy hesabınızı sorgulayıp UnifiedPush uç noktanıza gönderen isteğe bağlı sunucu. Yalnızca yerel arka plan sorgulamasına güvenmek için boş bırakın.';
-
-  @override
-  String get gatewayUrlLabel => 'Ağ geçidi URL\'si';
 
   @override
   String get downloadFolderBody =>

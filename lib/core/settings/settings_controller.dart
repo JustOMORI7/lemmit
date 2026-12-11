@@ -42,8 +42,6 @@ class SettingsController extends ChangeNotifier {
   static const _keyNotifyReplies = 'settings.notifyReplies';
   static const _keyNotifyMentions = 'settings.notifyMentions';
   static const _keyNotifyMessages = 'settings.notifyMessages';
-  static const _keyUnifiedPushEnabled = 'settings.unifiedPushEnabled';
-  static const _keyGatewayUrl = 'settings.gatewayUrl';
   static const _keyDownloadFolder = 'settings.downloadFolder';
   static const _keyLocale = 'settings.localeCode';
   static const _keyVideoAutoplay = 'settings.videoAutoplay';
@@ -184,8 +182,6 @@ class SettingsController extends ChangeNotifier {
   bool get notifyReplies => _settings.notifyReplies;
   bool get notifyMentions => _settings.notifyMentions;
   bool get notifyMessages => _settings.notifyMessages;
-  bool get unifiedPushEnabled => _settings.unifiedPushEnabled;
-  String get gatewayUrl => _settings.gatewayUrl;
   String get downloadFolder => _settings.downloadFolder;
   String get localeCode => _settings.localeCode;
   bool get videoAutoplay => _settings.videoAutoplay;
@@ -297,8 +293,6 @@ class SettingsController extends ChangeNotifier {
       notifyReplies: prefs.getBool(_keyNotifyReplies) ?? true,
       notifyMentions: prefs.getBool(_keyNotifyMentions) ?? true,
       notifyMessages: prefs.getBool(_keyNotifyMessages) ?? true,
-      unifiedPushEnabled: prefs.getBool(_keyUnifiedPushEnabled) ?? false,
-      gatewayUrl: prefs.getString(_keyGatewayUrl) ?? '',
       downloadFolder: prefs.getString(_keyDownloadFolder) ?? 'remmy',
       localeCode: prefs.getString(_keyLocale) ?? '',
       videoAutoplay: prefs.getBool(_keyVideoAutoplay) ?? false,
@@ -488,12 +482,6 @@ class SettingsController extends ChangeNotifier {
         value,
       );
 
-  Future<void> setUnifiedPushEnabled(bool value) => _update(
-        _settings.copyWith(unifiedPushEnabled: value),
-        _keyUnifiedPushEnabled,
-        value,
-      );
-
   static String sanitizeDownloadFolder(String value) {
     final cleaned =
         value.trim().replaceAll(RegExp(r'[^A-Za-z0-9 _-]'), '').trim();
@@ -564,12 +552,6 @@ class SettingsController extends ChangeNotifier {
     );
   }
 
-  Future<void> setGatewayUrl(String value) => _update(
-        _settings.copyWith(gatewayUrl: value.trim()),
-        _keyGatewayUrl,
-        value.trim(),
-      );
-
   Future<void> reset() async {
     final prefs = _prefs;
     if (prefs == null) return;
@@ -597,8 +579,6 @@ class SettingsController extends ChangeNotifier {
       _keyNotifyReplies,
       _keyNotifyMentions,
       _keyNotifyMessages,
-      _keyUnifiedPushEnabled,
-      _keyGatewayUrl,
       _keyDownloadFolder,
       _keyLocale,
       _keyVideoAutoplay,

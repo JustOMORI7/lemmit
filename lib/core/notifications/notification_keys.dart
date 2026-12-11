@@ -8,7 +8,5 @@ const kNotifyRepliesKey = 'settings.notifyReplies';
 const kNotifyMentionsKey = 'settings.notifyMentions';
 const kNotifyMessagesKey = 'settings.notifyMessages';
 const kLastCountsKey = 'notif.lastCounts';
-const kUnifiedPushEndpointKey = 'notif.unifiedPushEndpoint';
-const kGatewayUrlKey = 'settings.gatewayUrl';
 
 const kPollTaskName = 'remmy-unread-poll';

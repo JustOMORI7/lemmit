@@ -43,12 +43,12 @@ void main() {
     return (server: server, settings: settings);
   }
 
-  testWidgets('E2E 1: Pictrs image upload uses /pictrs/image, images[], and Cookie jwt',
+  testWidgets(
+      'E2E 1: Pictrs image upload uses /pictrs/image, images[], and Cookie jwt',
       (tester) async {
     final env = await bootApp(tester);
-    final repo = tester
-        .element(find.byType(Scaffold).first)
-        .read<LemmyRepository>();
+    final repo =
+        tester.element(find.byType(Scaffold).first).read<LemmyRepository>();
 
     final uploadedUrl = await repo.uploadImage(
       bytes: Uint8List.fromList([137, 80, 78, 71]),
@@ -61,7 +61,8 @@ void main() {
     expect(env.server.lastPictrsAuth, 'Bearer test-jwt-token');
   });
 
-  testWidgets('E2E 2: Video posts (embed_video_url & direct mp4) render in feed and open VideoPlayerView',
+  testWidgets(
+      'E2E 2: Video posts (embed_video_url & direct mp4) render in feed and open VideoPlayerView',
       (tester) async {
     await bootApp(tester);
 
@@ -98,7 +99,8 @@ void main() {
     expect(player.url, 'https://peertube.test/videos/abc.mp4');
   });
 
-  testWidgets('E2E 3: Inbox reply opens PostDetailScreen directly at target comment',
+  testWidgets(
+      'E2E 3: Inbox reply opens PostDetailScreen directly at target comment',
       (tester) async {
     await bootApp(tester);
 
@@ -231,9 +233,8 @@ void main() {
     await tester.pump();
 
     // Verify blockPerson & createPostReport via repository from app context.
-    final repo = tester
-        .element(find.byType(Scaffold).first)
-        .read<LemmyRepository>();
+    final repo =
+        tester.element(find.byType(Scaffold).first).read<LemmyRepository>();
     await repo.blockPerson(FakeLemmyServer.alicePersonId, true);
     await repo.blockCommunity(FakeLemmyServer.communityId, true);
     await repo.createPostReport(postId: 101, reason: 'spam');
@@ -286,8 +287,7 @@ void main() {
     expect(find.text('Embedded Video Post Without Thumbnail'), findsOneWidget);
   });
 
-  testWidgets(
-      'E2E 7: Switching tabs preserves Home Subscribed listing filter',
+  testWidgets('E2E 7: Switching tabs preserves Home Subscribed listing filter',
       (tester) async {
     await bootApp(tester);
 

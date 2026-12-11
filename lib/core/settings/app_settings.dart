@@ -81,8 +81,6 @@ class AppSettings {
     this.notifyReplies = true,
     this.notifyMentions = true,
     this.notifyMessages = true,
-    this.unifiedPushEnabled = false,
-    this.gatewayUrl = '',
     this.downloadFolder = 'remmy',
     this.localeCode = '',
     this.videoAutoplay = false,
@@ -122,8 +120,6 @@ class AppSettings {
   final bool notifyReplies;
   final bool notifyMentions;
   final bool notifyMessages;
-  final bool unifiedPushEnabled;
-  final String gatewayUrl;
   final String downloadFolder;
   final String localeCode;
   final bool videoAutoplay;
@@ -163,8 +159,6 @@ class AppSettings {
     bool? notifyReplies,
     bool? notifyMentions,
     bool? notifyMessages,
-    bool? unifiedPushEnabled,
-    String? gatewayUrl,
     String? downloadFolder,
     String? localeCode,
     bool? videoAutoplay,
@@ -204,8 +198,6 @@ class AppSettings {
       notifyReplies: notifyReplies ?? this.notifyReplies,
       notifyMentions: notifyMentions ?? this.notifyMentions,
       notifyMessages: notifyMessages ?? this.notifyMessages,
-      unifiedPushEnabled: unifiedPushEnabled ?? this.unifiedPushEnabled,
-      gatewayUrl: gatewayUrl ?? this.gatewayUrl,
       downloadFolder: downloadFolder ?? this.downloadFolder,
       localeCode: localeCode ?? this.localeCode,
       videoAutoplay: videoAutoplay ?? this.videoAutoplay,

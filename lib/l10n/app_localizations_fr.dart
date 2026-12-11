@@ -299,27 +299,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notifMessagesSubtitle => 'Nouveaux messages';
 
   @override
-  String get unifiedPush => 'UnifiedPush';
-
-  @override
-  String get pushEndpoint => 'Point de terminaison push';
-
-  @override
-  String get endpointCopied => 'Point de terminaison copié';
-
-  @override
-  String get registerDistributor => 'S\'inscrire auprès du distributeur';
-
-  @override
-  String get noDistributor => 'Aucun distributeur sélectionné';
-
-  @override
-  String get pushGateway => 'Passerelle push';
-
-  @override
-  String get optionalGateway => 'URL de passerelle auto-hébergée (optionnel)';
-
-  @override
   String get testNotification => 'Envoyer une notification test';
 
   @override
@@ -470,13 +449,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get aboutBody =>
       'remmy est un client Android natif pour Lemmy, l\'agrégateur de liens et plateforme de discussion fédérée.\n\nDéveloppé avec Flutter et l\'API Lemmy v3. Il permet de naviguer, chercher, voter, commenter, publier, suivre des communautés, enregistrer des posts, envoyer des messages privés et gérer réponses et mentions.\n\nLe contenu sensible est masqué par défaut ; vous pouvez le flouter ou l\'afficher dans les paramètres. Aucun suivi ni télémétrie.';
-
-  @override
-  String get gatewayBody =>
-      'Serveur optionnel qui interroge votre compte Lemmy et pousse vers votre endpoint UnifiedPush. Laissez vide pour utiliser uniquement l\'interrogation locale.';
-
-  @override
-  String get gatewayUrlLabel => 'URL de la passerelle';
 
   @override
   String get downloadFolderBody =>

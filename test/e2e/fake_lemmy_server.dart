@@ -397,8 +397,8 @@ class FakeLemmyServer {
       if (path == '/api/v3/private_message' && request.method == 'PUT') {
         final body = jsonDecode(request.body) as Map<String, dynamic>;
         final id = body['private_message_id'] as int;
-        final idx = privateMessages
-            .indexWhere((m) => m['private_message']['id'] == id);
+        final idx =
+            privateMessages.indexWhere((m) => m['private_message']['id'] == id);
         if (idx >= 0) {
           privateMessages[idx]['private_message']['content'] = body['content'];
           return _json(200, {'private_message_view': privateMessages[idx]});
@@ -409,8 +409,8 @@ class FakeLemmyServer {
       if (path == '/api/v3/private_message/delete') {
         final body = jsonDecode(request.body) as Map<String, dynamic>;
         final id = body['private_message_id'] as int;
-        final idx = privateMessages
-            .indexWhere((m) => m['private_message']['id'] == id);
+        final idx =
+            privateMessages.indexWhere((m) => m['private_message']['id'] == id);
         if (idx >= 0) {
           privateMessages[idx]['private_message']['deleted'] = true;
           final view = privateMessages.removeAt(idx);

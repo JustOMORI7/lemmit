@@ -140,8 +140,8 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       final rows = _flattenComments();
       final idx = rows.indexWhere((r) => r.node.view.comment.id == targetId);
       if (idx < 0) return;
-      final approx = (420.0 + idx * 120.0)
-          .clamp(0.0, _scroll.position.maxScrollExtent);
+      final approx =
+          (420.0 + idx * 120.0).clamp(0.0, _scroll.position.maxScrollExtent);
       _scroll.jumpTo(approx);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || _scrolledToTarget) return;
@@ -213,8 +213,9 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       }
     }
     if (_scroll.hasClients) {
-      final target = (_scroll.offset + _scroll.position.viewportDimension * 0.75)
-          .clamp(0.0, _scroll.position.maxScrollExtent);
+      final target =
+          (_scroll.offset + _scroll.position.viewportDimension * 0.75)
+              .clamp(0.0, _scroll.position.maxScrollExtent);
       _scroll.animateTo(
         target,
         duration: const Duration(milliseconds: 260),
@@ -460,7 +461,8 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       if (!mounted) return;
       _applyPost(post.copyWith(hidden: !post.hidden));
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(post.hidden ? 'Post unhidden.' : 'Post hidden.')),
+        SnackBar(
+            content: Text(post.hidden ? 'Post unhidden.' : 'Post hidden.')),
       );
     } on Object catch (error) {
       if (!mounted) return;

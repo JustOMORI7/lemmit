@@ -57,25 +57,25 @@ class UserAvatar extends StatelessWidget {
         child: Container(
           width: size,
           height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: showBorder
-              ? Border.all(color: context.colors.borderStrong)
-              : null,
-        ),
-        child: ClipOval(
-          child: imageUrl == null || imageUrl!.isEmpty
-              ? fallback
-              : CachedNetworkImage(
-                  imageUrl: imageUrl!,
-                  width: size,
-                  height: size,
-                  fit: BoxFit.cover,
-                  fadeInDuration: const Duration(milliseconds: 140),
-                  placeholder: (context, url) => fallback,
-                  errorWidget: (context, url, error) => fallback,
-                ),
-        ),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: showBorder
+                ? Border.all(color: context.colors.borderStrong)
+                : null,
+          ),
+          child: ClipOval(
+            child: imageUrl == null || imageUrl!.isEmpty
+                ? fallback
+                : CachedNetworkImage(
+                    imageUrl: imageUrl!,
+                    width: size,
+                    height: size,
+                    fit: BoxFit.cover,
+                    fadeInDuration: const Duration(milliseconds: 140),
+                    placeholder: (context, url) => fallback,
+                    errorWidget: (context, url, error) => fallback,
+                  ),
+          ),
         ),
       ),
     );
@@ -128,20 +128,20 @@ class CommunityAvatar extends StatelessWidget {
         child: Container(
           width: size,
           height: size,
-        decoration: const BoxDecoration(shape: BoxShape.circle),
-        child: ClipOval(
-          child: imageUrl == null || imageUrl!.isEmpty
-              ? fallback
-              : CachedNetworkImage(
-                  imageUrl: imageUrl!,
-                  width: size,
-                  height: size,
-                  fit: BoxFit.cover,
-                  fadeInDuration: const Duration(milliseconds: 140),
-                  placeholder: (context, url) => fallback,
-                  errorWidget: (context, url, error) => fallback,
-                ),
-        ),
+          decoration: const BoxDecoration(shape: BoxShape.circle),
+          child: ClipOval(
+            child: imageUrl == null || imageUrl!.isEmpty
+                ? fallback
+                : CachedNetworkImage(
+                    imageUrl: imageUrl!,
+                    width: size,
+                    height: size,
+                    fit: BoxFit.cover,
+                    fadeInDuration: const Duration(milliseconds: 140),
+                    placeholder: (context, url) => fallback,
+                    errorWidget: (context, url, error) => fallback,
+                  ),
+          ),
         ),
       ),
     );

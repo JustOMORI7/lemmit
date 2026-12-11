@@ -256,9 +256,8 @@ class _ConversationScreenState extends State<ConversationScreen>
       if (editing != null) {
         await _controller.editMessage(editing.message.id, rawText);
       } else {
-        final payload = replyTo != null
-            ? _formatReplyPayload(replyTo, rawText)
-            : rawText;
+        final payload =
+            replyTo != null ? _formatReplyPayload(replyTo, rawText) : rawText;
         await _controller.send(payload);
         _scrollToBottomSoon(force: true);
       }
@@ -486,62 +485,62 @@ class _ConversationScreenState extends State<ConversationScreen>
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
                     child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _composer,
-                        focusNode: _composerFocus,
-                        minLines: 1,
-                        maxLines: 5,
-                        textCapitalization: TextCapitalization.sentences,
-                        keyboardType: TextInputType.multiline,
-                        style: TextStyle(
-                          color: context.colors.textPrimary,
-                          fontSize: 13.5,
-                        ),
-                        decoration: const InputDecoration(
-                          hintText: 'Write a private message…',
-                          isDense: true,
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 11,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    SizedBox(
-                      width: 42,
-                      height: 42,
-                      child: FilledButton(
-                        onPressed: _controller.sending ? null : _send,
-                        style: FilledButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          minimumSize: const Size(42, 42),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(13),
-                          ),
-                        ),
-                        child: _controller.sending
-                            ? const SizedBox(
-                                width: 17,
-                                height: 17,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : const Icon(
-                                Icons.send_rounded,
-                                size: 18,
-                                color: Colors.white,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _composer,
+                            focusNode: _composerFocus,
+                            minLines: 1,
+                            maxLines: 5,
+                            textCapitalization: TextCapitalization.sentences,
+                            keyboardType: TextInputType.multiline,
+                            style: TextStyle(
+                              color: context.colors.textPrimary,
+                              fontSize: 13.5,
+                            ),
+                            decoration: const InputDecoration(
+                              hintText: 'Write a private message…',
+                              isDense: true,
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 11,
                               ),
-                      ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        SizedBox(
+                          width: 42,
+                          height: 42,
+                          child: FilledButton(
+                            onPressed: _controller.sending ? null : _send,
+                            style: FilledButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              minimumSize: const Size(42, 42),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(13),
+                              ),
+                            ),
+                            child: _controller.sending
+                                ? const SizedBox(
+                                    width: 17,
+                                    height: 17,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const Icon(
+                                    Icons.send_rounded,
+                                    size: 18,
+                                    color: Colors.white,
+                                  ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
+                  ),
                 ],
               )
             : Padding(

@@ -627,7 +627,7 @@ class _CommunityHeaderState extends State<_CommunityHeader> {
           SizedBox(
             height: 118,
             child: CachedNetworkImage(
-              imageUrl: banner!,
+              imageUrl: banner,
               fit: BoxFit.cover,
               placeholder: (context, url) =>
                   ColoredBox(color: context.colors.surfaceRaised),

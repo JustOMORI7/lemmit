@@ -659,48 +659,6 @@ abstract class AppLocalizations {
   /// **'New chat messages'**
   String get notifMessagesSubtitle;
 
-  /// No description provided for @unifiedPush.
-  ///
-  /// In en, this message translates to:
-  /// **'UnifiedPush'**
-  String get unifiedPush;
-
-  /// No description provided for @pushEndpoint.
-  ///
-  /// In en, this message translates to:
-  /// **'Push endpoint'**
-  String get pushEndpoint;
-
-  /// No description provided for @endpointCopied.
-  ///
-  /// In en, this message translates to:
-  /// **'Endpoint copied'**
-  String get endpointCopied;
-
-  /// No description provided for @registerDistributor.
-  ///
-  /// In en, this message translates to:
-  /// **'Register with distributor'**
-  String get registerDistributor;
-
-  /// No description provided for @noDistributor.
-  ///
-  /// In en, this message translates to:
-  /// **'No distributor selected yet'**
-  String get noDistributor;
-
-  /// No description provided for @pushGateway.
-  ///
-  /// In en, this message translates to:
-  /// **'Push gateway'**
-  String get pushGateway;
-
-  /// No description provided for @optionalGateway.
-  ///
-  /// In en, this message translates to:
-  /// **'Optional self-hosted gateway URL'**
-  String get optionalGateway;
-
   /// No description provided for @testNotification.
   ///
   /// In en, this message translates to:
@@ -976,18 +934,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'remmy is a native Android client for Lemmy, the federated link aggregator and discussion platform.\n\nBuilt with Flutter and the Lemmy v3 API. It supports browsing, searching, voting, commenting, posting, following communities, saved posts, private messages and an inbox for replies and mentions.\n\nSensitive content is hidden by default; you can choose to blur or show it in Settings. No tracking or telemetry.'**
   String get aboutBody;
-
-  /// No description provided for @gatewayBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Optional server that polls your Lemmy account and pushes to your UnifiedPush endpoint. Leave empty to rely on local background polling only.'**
-  String get gatewayBody;
-
-  /// No description provided for @gatewayUrlLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Gateway URL'**
-  String get gatewayUrlLabel;
 
   /// No description provided for @downloadFolderBody.
   ///

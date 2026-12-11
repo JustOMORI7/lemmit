@@ -96,8 +96,6 @@ void main() {
       await controller.setLiveNotificationsEnabled(true);
       await controller.setLiveNotificationIntervalSeconds(5);
       await controller.setNotifyMentions(false);
-      await controller.setUnifiedPushEnabled(true);
-      await controller.setGatewayUrl('https://push.example.com');
 
       final reloaded = SettingsController();
       await reloaded.load();
@@ -109,8 +107,6 @@ void main() {
       expect(reloaded.liveNotificationsEnabled, isTrue);
       expect(reloaded.liveNotificationIntervalSeconds, 15);
       expect(reloaded.notifyMentions, isFalse);
-      expect(reloaded.unifiedPushEnabled, isTrue);
-      expect(reloaded.gatewayUrl, 'https://push.example.com');
     });
 
     test('persists data saver and image height modes', () async {

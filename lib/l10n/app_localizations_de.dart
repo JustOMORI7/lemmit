@@ -295,27 +295,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get notifMessagesSubtitle => 'Neue Chat-Nachrichten';
 
   @override
-  String get unifiedPush => 'UnifiedPush';
-
-  @override
-  String get pushEndpoint => 'Push-Endpunkt';
-
-  @override
-  String get endpointCopied => 'Endpunkt kopiert';
-
-  @override
-  String get registerDistributor => 'Beim Verteiler registrieren';
-
-  @override
-  String get noDistributor => 'Noch kein Verteiler gewählt';
-
-  @override
-  String get pushGateway => 'Push-Gateway';
-
-  @override
-  String get optionalGateway => 'Optionale eigene Gateway-URL';
-
-  @override
   String get testNotification => 'Teste-Benachrichtigung senden';
 
   @override
@@ -466,13 +445,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get aboutBody =>
       'remmy ist ein nativer Android-Client für Lemmy, die föderierte Link- und Diskussionsplattform.\n\nGebaut mit Flutter und der Lemmy v3 API. Er unterstützt Stöbern, Suchen, Abstimmen, Kommentieren, Posten, Communities folgen, Beiträge speichern, private Nachrichten und einen Posteingang für Antworten und Erwähnungen.\n\nSensible Inhalte sind standardmäßig ausgeblendet; du kannst sie in den Einstellungen verwischen oder anzeigen. Kein Tracking oder Telemetrie.';
-
-  @override
-  String get gatewayBody =>
-      'Optionaler Server, der dein Lemmy-Konto abfragt und an deinen UnifiedPush-Endpunkt pusht. Leer lassen, um nur lokales Hintergrund-Polling zu nutzen.';
-
-  @override
-  String get gatewayUrlLabel => 'Gateway-URL';
 
   @override
   String get downloadFolderBody =>

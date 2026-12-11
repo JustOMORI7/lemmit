@@ -286,7 +286,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       icon: Icons.notifications_active_outlined,
                       title: l.notifications,
                       subtitle: settings.notificationsEnabled
-                          ? 'Every ${settings.pollMinutes} min${settings.unifiedPushEnabled ? ' \u00b7 UnifiedPush on' : ''}'
+                          ? 'Every ${settings.pollMinutes} min'
                           : l.off,
                       onTap: () => _openPage(
                         _NotificationsSettingsPage(
@@ -384,62 +384,6 @@ Future<void> _editDownloadFolder(
   if (result != null) await settings.setDownloadFolder(result);
 }
 
-Future<void> _editGatewayUrl(
-    BuildContext context, SettingsController settings) async {
-  final l = AppLocalizations.of(context);
-  final controller = TextEditingController(text: settings.gatewayUrl);
-  final result = await showDialog<String>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(l.pushGateway),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l.gatewayBody,
-            style: TextStyle(fontSize: 12, height: 1.45),
-          ),
-          SizedBox(height: 12),
-          TextField(
-            controller: controller,
-            keyboardType: TextInputType.url,
-            autocorrect: false,
-            decoration: InputDecoration(
-              labelText: l.gatewayUrlLabel,
-              hintText: 'https://push.example.com',
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l.cancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, controller.text),
-          child: Text(l.save),
-        ),
-      ],
-    ),
-  );
-  controller.dispose();
-  if (result != null) await settings.setGatewayUrl(result);
-}
-
-String _languageNameFor(String code) => switch (code) {
-      'en' => 'English',
-      'fr' => 'Français',
-      'de' => 'Deutsch',
-      'ja' => '日本語',
-      'tr' => 'Türkçe',
-      _ => 'System',
-    };
-
-String _cachedAppVersion = '1.2.0';
-
-/// Loads the real package version once; call early from main().
 Future<void> loadAppVersion() async {
   try {
     _cachedAppVersion = (await PackageInfo.fromPlatform()).version;
@@ -452,6 +396,17 @@ String _appVersionOf(BuildContext context) => _cachedAppVersion;
 
 String _appVersionLabel(BuildContext context) =>
     'remmy ${_appVersionOf(context)}';
+
+String _cachedAppVersion = '1.2.0';
+
+String _languageNameFor(String code) => switch (code) {
+      'en' => 'English',
+      'fr' => 'Français',
+      'de' => 'Deutsch',
+      'ja' => '\u65e5\u672c\u8a9e',
+      'tr' => 'Türkçe',
+      _ => 'System',
+    };
 
 Future<void> _pickTheme(
     BuildContext context, SettingsController settings) async {
@@ -2047,59 +2002,6 @@ class _NotificationsSettingsPage extends StatelessWidget {
                       value: settings.notifyMessages,
                       onChanged: settings.setNotifyMessages,
                     ),
-                    Divider(height: 1),
-                    _SwitchRow(
-                      icon: Icons.push_pin_outlined,
-                      title: l.unifiedPush,
-                      subtitle: notifications.hasEndpoint
-                          ? 'Registered${notifications.distributor == null ? '' : ' via ${notifications.distributor}'}'
-                          : notifications.status,
-                      value: settings.unifiedPushEnabled,
-                      onChanged: (value) =>
-                          notifications.setUnifiedPushEnabled(value),
-                    ),
-                    if (notifications.hasEndpoint) ...[
-                      Divider(height: 1),
-                      _SettingRow(
-                        icon: Icons.link_rounded,
-                        title: l.pushEndpoint,
-                        subtitle: notifications.endpoint!,
-                        onTap: () {
-                          Clipboard.setData(
-                            ClipboardData(text: notifications.endpoint!),
-                          );
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(l.endpointCopied)),
-                          );
-                        },
-                      ),
-                    ],
-                    if (settings.unifiedPushEnabled &&
-                        !notifications.hasEndpoint) ...[
-                      Divider(height: 1),
-                      _SettingRow(
-                        icon: Icons.how_to_reg_rounded,
-                        title: notifications.busy
-                            ? 'Registering…'
-                            : l.registerDistributor,
-                        subtitle: notifications.distributor == null
-                            ? l.noDistributor
-                            : 'Via ${notifications.distributor}',
-                        onTap: notifications.busy
-                            ? null
-                            : () => notifications.registerUnifiedPush(),
-                      ),
-                    ],
-                    Divider(height: 1),
-                    _SettingRow(
-                      icon: Icons.public_rounded,
-                      title: l.pushGateway,
-                      subtitle: settings.gatewayUrl.isEmpty
-                          ? l.optionalGateway
-                          : settings.gatewayUrl,
-                      onTap: () => _editGatewayUrl(context, settings),
-                    ),
-                    Divider(height: 1),
                     _SettingRow(
                       icon: Icons.notifications_outlined,
                       title: l.testNotification,

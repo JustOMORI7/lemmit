@@ -288,27 +288,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notifMessagesSubtitle => '新しいチャットメッセージ';
 
   @override
-  String get unifiedPush => 'UnifiedPush';
-
-  @override
-  String get pushEndpoint => 'プッシュエンドポイント';
-
-  @override
-  String get endpointCopied => 'エンドポイントをコピーしました';
-
-  @override
-  String get registerDistributor => 'ディストリビュータに登録';
-
-  @override
-  String get noDistributor => 'ディストリビュータ未選択';
-
-  @override
-  String get pushGateway => 'プッシュゲートウェイ';
-
-  @override
-  String get optionalGateway => '任意のセルフホストゲートウェイURL';
-
-  @override
   String get testNotification => 'テスト通知を送信';
 
   @override
@@ -452,13 +431,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get aboutBody =>
       'remmyは、フェデレーテッドなリンク集約・ディスカッションプラットフォームLemmy向けのネイティブAndroidクライアントです。\n\nFlutterとLemmy v3 APIで構築。閲覧、検索、投票、コメント、投稿、コミュニティのフォロー、投稿の保存、プライベートメッセージ、返信とメンション用の受信トレイに対応しています。\n\nセンシティブなコンテンツはデフォルトで非表示です。設定でぼかし表示や通常表示に変更できます。トラッキングやテレメトリはありません。';
-
-  @override
-  String get gatewayBody =>
-      'LemmyアカウントをポーリングしてUnifiedPushエンドポイントへプッシュする任意のサーバー。空欄の場合はローカルポーリングのみになります。';
-
-  @override
-  String get gatewayUrlLabel => 'ゲートウェイURL';
 
   @override
   String get downloadFolderBody =>

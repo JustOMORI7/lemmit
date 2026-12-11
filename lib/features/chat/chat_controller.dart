@@ -220,8 +220,7 @@ class ConversationController extends BaseController {
     if (!_session.isAuthenticated) return false;
     _refreshing = true;
     try {
-      final prevLastId =
-          _messages.isEmpty ? null : _messages.last.message.id;
+      final prevLastId = _messages.isEmpty ? null : _messages.last.message.id;
       final collected = await _fetchThread();
       final changed = _hasThreadChanged(_messages, collected);
       if (changed) {
@@ -230,8 +229,7 @@ class ConversationController extends BaseController {
         notifySafely();
       }
       await _markReceivedRead();
-      final nextLastId =
-          _messages.isEmpty ? null : _messages.last.message.id;
+      final nextLastId = _messages.isEmpty ? null : _messages.last.message.id;
       return nextLastId != null && nextLastId != prevLastId;
     } on Object {
       return false;
