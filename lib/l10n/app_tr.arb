@@ -629,5 +629,10 @@
   "imageAltHint": "Alt metin (isteğe bağlı)",
   "linkOptional": "Bağlantı (isteğe bağlı)",
   "bodyOptional": "İçerik (isteğe bağlı)",
-  "uploadingImage": "Görsel yükleniyor…"
+  "uploadingImage": "Görsel yükleniyor…",
+  "postLayout": "Gönderi düzeni",
+  "layoutWide": "Geniş",
+  "layoutWideDesc": "Gönderiler tam genişlikte, kenardan kenara",
+  "layoutCards": "Kartlar",
+  "layoutCardsDesc": "Her gönderi kendi yuvarlatılmış kartında"
 }

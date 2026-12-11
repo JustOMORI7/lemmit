@@ -1559,4 +1559,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get uploadingImage => 'Görsel yükleniyor…';
+
+  @override
+  String get postLayout => 'Gönderi düzeni';
+
+  @override
+  String get layoutWide => 'Geniş';
+
+  @override
+  String get layoutWideDesc => 'Gönderiler tam genişlikte, kenardan kenara';
+
+  @override
+  String get layoutCards => 'Kartlar';
+
+  @override
+  String get layoutCardsDesc => 'Her gönderi kendi yuvarlatılmış kartında';
 }

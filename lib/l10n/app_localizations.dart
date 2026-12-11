@@ -2998,6 +2998,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Uploading image…'**
   String get uploadingImage;
+
+  /// No description provided for @postLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Post layout'**
+  String get postLayout;
+
+  /// No description provided for @layoutWide.
+  ///
+  /// In en, this message translates to:
+  /// **'Wide'**
+  String get layoutWide;
+
+  /// No description provided for @layoutWideDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Posts span the full width, edge to edge'**
+  String get layoutWideDesc;
+
+  /// No description provided for @layoutCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get layoutCards;
+
+  /// No description provided for @layoutCardsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Each post in its own rounded card'**
+  String get layoutCardsDesc;
 }
 
 class _AppLocalizationsDelegate

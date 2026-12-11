@@ -193,6 +193,17 @@ void main() {
       expect(reloaded.locale?.languageCode, 'tr');
     });
 
+    test('persists post layout mode (wide by default)', () async {
+      final controller = SettingsController();
+      await controller.load();
+      expect(controller.postLayout, PostLayoutMode.wide);
+
+      await controller.setPostLayout(PostLayoutMode.cards);
+      final reloaded = SettingsController();
+      await reloaded.load();
+      expect(reloaded.postLayout, PostLayoutMode.cards);
+    });
+
     test('font scale is clamped to a safe range', () async {
       final controller = SettingsController();
       await controller.load();

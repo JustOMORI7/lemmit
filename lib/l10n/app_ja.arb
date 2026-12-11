@@ -629,5 +629,10 @@
   "imageAltHint": "代替テキスト（任意）",
   "linkOptional": "リンク（任意）",
   "bodyOptional": "本文（任意）",
-  "uploadingImage": "画像をアップロード中…"
+  "uploadingImage": "画像をアップロード中…",
+  "postLayout": "投稿のレイアウト",
+  "layoutWide": "ワイド",
+  "layoutWideDesc": "投稿が画面いっぱいに広がります",
+  "layoutCards": "カード",
+  "layoutCardsDesc": "各投稿が個別の丸みのあるカードに入ります"
 }

@@ -629,5 +629,10 @@
   "imageAltHint": "Texte alternatif (optionnel)",
   "linkOptional": "Lien (optionnel)",
   "bodyOptional": "Contenu (optionnel)",
-  "uploadingImage": "Téléversement de l'image…"
+  "uploadingImage": "Téléversement de l'image…",
+  "postLayout": "Mise en page des posts",
+  "layoutWide": "Large",
+  "layoutWideDesc": "Les posts occupent toute la largeur",
+  "layoutCards": "Cartes",
+  "layoutCardsDesc": "Chaque post dans sa propre carte arrondie"
 }

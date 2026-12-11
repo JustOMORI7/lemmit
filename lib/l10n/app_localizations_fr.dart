@@ -1579,4 +1579,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get uploadingImage => 'Téléversement de l\'image…';
+
+  @override
+  String get postLayout => 'Mise en page des posts';
+
+  @override
+  String get layoutWide => 'Large';
+
+  @override
+  String get layoutWideDesc => 'Les posts occupent toute la largeur';
+
+  @override
+  String get layoutCards => 'Cartes';
+
+  @override
+  String get layoutCardsDesc => 'Chaque post dans sa propre carte arrondie';
 }

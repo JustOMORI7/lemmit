@@ -1512,4 +1512,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get uploadingImage => '画像をアップロード中…';
+
+  @override
+  String get postLayout => '投稿のレイアウト';
+
+  @override
+  String get layoutWide => 'ワイド';
+
+  @override
+  String get layoutWideDesc => '投稿が画面いっぱいに広がります';
+
+  @override
+  String get layoutCards => 'カード';
+
+  @override
+  String get layoutCardsDesc => '各投稿が個別の丸みのあるカードに入ります';
 }

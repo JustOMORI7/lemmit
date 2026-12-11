@@ -1579,4 +1579,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get uploadingImage => 'Bild wird hochgeladen…';
+
+  @override
+  String get postLayout => 'Beitragslayout';
+
+  @override
+  String get layoutWide => 'Breit';
+
+  @override
+  String get layoutWideDesc => 'Beiträge in voller Breite, randlos';
+
+  @override
+  String get layoutCards => 'Karten';
+
+  @override
+  String get layoutCardsDesc =>
+      'Jeder Beitrag in einer eigenen abgerundeten Karte';
 }

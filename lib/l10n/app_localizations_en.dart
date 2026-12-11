@@ -1555,4 +1555,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uploadingImage => 'Uploading image…';
+
+  @override
+  String get postLayout => 'Post layout';
+
+  @override
+  String get layoutWide => 'Wide';
+
+  @override
+  String get layoutWideDesc => 'Posts span the full width, edge to edge';
+
+  @override
+  String get layoutCards => 'Cards';
+
+  @override
+  String get layoutCardsDesc => 'Each post in its own rounded card';
 }

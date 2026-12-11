@@ -45,6 +45,7 @@ class SettingsController extends ChangeNotifier {
   static const _keyDownloadFolder = 'settings.downloadFolder';
   static const _keyLocale = 'settings.localeCode';
   static const _keyVideoAutoplay = 'settings.videoAutoplay';
+  static const _keyPostLayout = 'settings.postLayout';
   static const _keyCardRadius = 'settings.cardRadius';
   static const _keyCardSpacing = 'settings.cardSpacing';
   static const _keyShowAvatars = 'settings.showAvatars';
@@ -185,6 +186,7 @@ class SettingsController extends ChangeNotifier {
   String get downloadFolder => _settings.downloadFolder;
   String get localeCode => _settings.localeCode;
   bool get videoAutoplay => _settings.videoAutoplay;
+  PostLayoutMode get postLayout => _settings.postLayout;
   double get cardRadius => _settings.cardRadius;
   double get cardSpacing => _settings.cardSpacing;
   bool get showAvatars => _settings.showAvatars;
@@ -489,6 +491,12 @@ class SettingsController extends ChangeNotifier {
     return cleaned.length > 32 ? cleaned.substring(0, 32) : cleaned;
   }
 
+  Future<void> setPostLayout(PostLayoutMode value) => _update(
+        _settings.copyWith(postLayout: value),
+        _keyPostLayout,
+        value.name,
+      );
+
   Future<void> setVideoAutoplay(bool value) => _update(
         _settings.copyWith(videoAutoplay: value),
         _keyVideoAutoplay,
@@ -582,6 +590,8 @@ class SettingsController extends ChangeNotifier {
       _keyDownloadFolder,
       _keyLocale,
       _keyVideoAutoplay,
+      _keyPostLayout,
+      _keyPostLayout,
       _keyCardRadius,
       _keyCardSpacing,
       _keyShowAvatars,

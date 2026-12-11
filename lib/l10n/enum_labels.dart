@@ -152,3 +152,14 @@ String localizeInstanceDescription(AppLocalizations l, String description) =>
       'Software development and technology' => l.recommendationSoftware,
       _ => description,
     };
+
+String postLayoutLabel(AppLocalizations l, PostLayoutMode m) => switch (m) {
+      PostLayoutMode.wide => l.layoutWide,
+      PostLayoutMode.cards => l.layoutCards,
+    };
+
+String postLayoutDescription(AppLocalizations l, PostLayoutMode m) =>
+    switch (m) {
+      PostLayoutMode.wide => l.layoutWideDesc,
+      PostLayoutMode.cards => l.layoutCardsDesc,
+    };

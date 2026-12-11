@@ -244,6 +244,7 @@ class PostCard extends StatelessWidget {
     final showBodyPreview = settings?.showBodyPreview ?? true;
     final showShareButton = settings?.showShareButton ?? true;
     final cardRadius = settings?.cardRadius ?? 16.0;
+    final cardsMode = settings?.postLayout == PostLayoutMode.cards;
     final cardSpacing = settings?.cardSpacing ?? 5.0;
     final instanceBase =
         session?.instanceUrl ?? 'https://${post.community.instanceLabel}';
@@ -469,28 +470,40 @@ class PostCard extends StatelessWidget {
         ),
         if (imageUrl != null && !compact) ...[
           const SizedBox(height: 10),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: _withPlayBadge(PostMedia(
-                imageUrl: imageUrl,
-                aspectRatio: imageAspect,
-                altText: post.post.altText,
-                blurred: settings?.blurMedia ?? false,
-                onTap: onOpen,
-              )),
-            ),
-          ),
+          if (cardsMode)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: _withPlayBadge(PostMedia(
+                  imageUrl: imageUrl,
+                  aspectRatio: imageAspect,
+                  altText: post.post.altText,
+                  blurred: settings?.blurMedia ?? false,
+                  onTap: onOpen,
+                )),
+              ),
+            )
+          else
+            _withPlayBadge(PostMedia(
+              imageUrl: imageUrl,
+              aspectRatio: imageAspect,
+              altText: post.post.altText,
+              blurred: settings?.blurMedia ?? false,
+              onTap: onOpen,
+            )),
         ] else if (post.isVideoPost && !compact) ...[
           const SizedBox(height: 10),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: _videoPlaceholder(context, aspectRatio: imageAspect),
-            ),
-          ),
+          if (cardsMode)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: _videoPlaceholder(context, aspectRatio: imageAspect),
+              ),
+            )
+          else
+            _videoPlaceholder(context, aspectRatio: imageAspect),
         ],
         Padding(
           padding:
@@ -549,10 +562,10 @@ class PostCard extends StatelessWidget {
             ],
           ),
         ),
-        if (compact) const Divider(height: 1),
+        if (compact || !cardsMode) const Divider(height: 1),
       ],
     );
-    if (compact) return column;
+    if (compact || !cardsMode) return column;
     return Container(
       margin: EdgeInsets.symmetric(
         horizontal: cardSpacing > 0 ? 10 : 0,

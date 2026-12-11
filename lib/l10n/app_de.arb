@@ -629,5 +629,10 @@
   "imageAltHint": "Alt-Text (optional)",
   "linkOptional": "Link (optional)",
   "bodyOptional": "Text (optional)",
-  "uploadingImage": "Bild wird hochgeladen…"
+  "uploadingImage": "Bild wird hochgeladen…",
+  "postLayout": "Beitragslayout",
+  "layoutWide": "Breit",
+  "layoutWideDesc": "Beiträge in voller Breite, randlos",
+  "layoutCards": "Karten",
+  "layoutCardsDesc": "Jeder Beitrag in einer eigenen abgerundeten Karte"
 }

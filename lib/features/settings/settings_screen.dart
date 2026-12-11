@@ -1699,6 +1699,25 @@ class _FeedSettingsPage extends StatelessWidget {
                       onChanged: settings.setVideoAutoplay,
                     ),
                     Divider(height: 1),
+                    const Divider(height: 1),
+                    _SettingRow(
+                      icon: Icons.view_agenda_outlined,
+                      title: l.postLayout,
+                      subtitle: postLayoutDescription(l, settings.postLayout),
+                      trailing: _StaticBadge(
+                          label: postLayoutLabel(l, settings.postLayout)),
+                      onTap: () => _pickOption<PostLayoutMode>(
+                        context,
+                        title: l.postLayout,
+                        values: PostLayoutMode.values,
+                        selected: settings.postLayout,
+                        label: (v) =>
+                            postLayoutLabel(AppLocalizations.of(context), v),
+                        subtitle: (v) => postLayoutDescription(
+                            AppLocalizations.of(context), v),
+                        onSelected: settings.setPostLayout,
+                      ),
+                    ),
                     _SettingRow(
                       icon: Icons.aspect_ratio_rounded,
                       title: l.postImageHeight,

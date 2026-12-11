@@ -41,6 +41,17 @@ enum SwipeAction {
   final String label;
 }
 
+/// How posts are presented in feeds: full-width rows or individual cards.
+enum PostLayoutMode {
+  wide('Wide', 'Posts span the full width, edge to edge'),
+  cards('Cards', 'Each post in its own rounded card');
+
+  const PostLayoutMode(this.label, this.description);
+
+  final String label;
+  final String description;
+}
+
 /// How post images are sized in feeds.
 enum PostImageHeight {
   cropped('Cropped', 'Uniform height — images are center-cropped'),
@@ -84,6 +95,7 @@ class AppSettings {
     this.downloadFolder = 'remmy',
     this.localeCode = '',
     this.videoAutoplay = false,
+    this.postLayout = PostLayoutMode.wide,
     this.cardRadius = 16.0,
     this.cardSpacing = 5.0,
     this.showAvatars = true,
@@ -123,6 +135,7 @@ class AppSettings {
   final String downloadFolder;
   final String localeCode;
   final bool videoAutoplay;
+  final PostLayoutMode postLayout;
   final double cardRadius;
   final double cardSpacing;
   final bool showAvatars;
@@ -162,6 +175,7 @@ class AppSettings {
     String? downloadFolder,
     String? localeCode,
     bool? videoAutoplay,
+    PostLayoutMode? postLayout,
     double? cardRadius,
     double? cardSpacing,
     bool? showAvatars,
@@ -201,6 +215,7 @@ class AppSettings {
       downloadFolder: downloadFolder ?? this.downloadFolder,
       localeCode: localeCode ?? this.localeCode,
       videoAutoplay: videoAutoplay ?? this.videoAutoplay,
+      postLayout: postLayout ?? this.postLayout,
       cardRadius: cardRadius ?? this.cardRadius,
       cardSpacing: cardSpacing ?? this.cardSpacing,
       showAvatars: showAvatars ?? this.showAvatars,
