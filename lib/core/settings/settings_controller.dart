@@ -298,6 +298,11 @@ class SettingsController extends ChangeNotifier {
       downloadFolder: prefs.getString(_keyDownloadFolder) ?? 'remmy',
       localeCode: prefs.getString(_keyLocale) ?? '',
       videoAutoplay: prefs.getBool(_keyVideoAutoplay) ?? false,
+      postLayout: _enumByName(
+        PostLayoutMode.values,
+        prefs.getString(_keyPostLayout),
+        PostLayoutMode.wide,
+      ),
       cardRadius: (prefs.getDouble(_keyCardRadius) ?? 16.0).clamp(0.0, 24.0),
       cardSpacing: (prefs.getDouble(_keyCardSpacing) ?? 5.0).clamp(0.0, 14.0),
       showAvatars: prefs.getBool(_keyShowAvatars) ?? true,
